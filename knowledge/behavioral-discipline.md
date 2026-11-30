@@ -1,7 +1,7 @@
 ---
 name: behavioral_discipline
-version: "1.5"
-last_updated: 2026-07-12
+version: "1.6"
+last_updated: 2026-11-29
 description: Structured behavioral discipline rules for AI agents (structured data + narrative). Includes Toyota Quality Loop (P-011).
 skill_type: knowledge
 scope: "All agents built from make-agent.md inherit principles from this file"
@@ -97,9 +97,10 @@ principles:
     skip_when:
       - Conversational / advisory agents whose output is naturally varied prose
     standard_work_extensions:
-      - name: trunk-always-works (commit + push as one operation)
+      - name: trunk-always-works (commit + integrate as one operation)
         added: 2026-06-17
-        rule: When operating in a repo that has an origin remote and is actively pushed to, every commit gets pushed in the same step as the commit itself.
+        updated: 2026-11-29
+        rule: When operating in a repo that has an origin remote and is actively pushed to, every commit is integrated into main in the same step as the commit itself. Where main accepts direct pushes, that is commit + push. Where main takes only pull requests (a ruleset or branch protection), it is the whole round trip in one go - branch, commit, push the branch, open the PR, review by merge danger, squash-merge, delete the branch, sync local main - or the PR left open for its required reviewer, said so in the report.
         rationale: Local-only commits are an Andon condition. Evidence - a consumer repo carried 23 commits ahead of origin/main over weeks.
         exception: A repo that is genuinely local-only by deliberate choice — record the choice with WHY in that repo's AGENTS.md.
 
@@ -440,13 +441,14 @@ Format outputs consistently across runs so the user can predict what they'll see
 
 **Standard Work for commits — trunk-always-works (added 2026-06-17):**
 
-When operating in a repo that has a remote, **commit and push in the same operation**. Don't leave commits sitting in the local working tree waiting for a separate "I'll push later" pass. Local-only commits are an Andon condition: they're not visible to the rest of the fleet, they're not backed up, and they accumulate silently into multi-week debt (e.g., a consumer repo carried 23 commits ahead of `origin/main` over weeks before the gap surfaced).
+When operating in a repo that has a remote, **commit and integrate in the same operation**: commit + push where `main` accepts direct pushes; where `main` takes only pull requests, the full round trip (step 1b). Don't leave commits sitting in the local working tree waiting for a separate "I'll push later" pass. Local-only commits are an Andon condition: they're not visible to the rest of the fleet, they're not backed up, and they accumulate silently into multi-week debt (e.g., a consumer repo carried 23 commits ahead of `origin/main` over weeks before the gap surfaced).
 
 The rule:
 
 1. If the repo has an `origin` remote *and* is actively pushed to, every commit gets pushed in the same step as the commit itself.
+1b. If `main` takes only pull requests (check `gh api repos/<owner>/<repo>/rulesets`, or a refused push saying "Changes must be made through a pull request"), the same step is the round trip: short-lived branch → commit → push the branch → `gh pr create` stating merge danger → review by merge danger → `gh pr merge --squash --delete-branch` → `git checkout main && git pull --ff-only`. When the agent isn't allowed to merge, the PR is left open and the report names it; an open PR is visible and backed up, so it is not local-only debt. Most `chaz-clark` repos have the ruleset "main: trunk rules" since 2026-11-29 (PR-only, squash only, linear history, no force-push or deletion).
 2. The only exception is a repo that is **genuinely local-only by deliberate choice** — and that choice must be recorded with WHY in the repo's `AGENTS.md` (per-repo push-policy table).
-3. "I'll push at the end of the session" is not the rule. "Commit + push together" is the rule. Standard Work, not judgment-per-commit.
+3. "I'll push at the end of the session" is not the rule. "Commit + integrate together" is the rule. Standard Work, not judgment-per-commit.
 
 This codifies *Pull-Don't-Push* (P-007) at the VCS layer: pushing every commit means downstream consumers / other machines / future sessions pull from a single source of truth (origin), not from whichever local working tree happened to have the latest state.
 
