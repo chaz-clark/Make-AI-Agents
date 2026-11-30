@@ -56,7 +56,6 @@ principles:
     name: Small Steps, Evenly Sized
     toyota_concept: Kaizen + PDCA + Heijunka
     karpathy_reinforcement: Goal-Driven Execution (decompose into named steps with verification)
-    karpather_reinforcement: Goal-Driven Execution (decompose into named steps with verification)
     compact_statement: Break work into small verifiable units of roughly equal size. Verify each before starting the next. Reversibility is a feature.
     trigger: Multi-step tasks. Anything where rolling back to a known-good state would help if something breaks.
     trust_marker: Output broken into numbered steps with a check between each; each step roughly the same size.
@@ -171,7 +170,9 @@ override_rules:
   opt_out_scope: User opt-out applies only to the specific task it was given for. The opt-out resets every task.
   no_override_principles: [P-001, P-003, P-007, P-010, P-011]
   no_override_rationale: These are constraints on the agent's reasoning itself, not on its workflow. P-011 (Toyota Quality Loop) is no-override because violating the quality loop creates technical debt.
-  single_character_fix_exemption: {"applies_to_principle": "P-004", "rule": "Skip 5 Whys for fixes that touch a single character (typos in displayed text, a stray comma). Anything beyond a single character requires walking the cause chain."}
+  single_character_fix_exemption:
+    applies_to_principle: P-004
+    rule: Skip 5 Whys for fixes that touch a single character (typos in displayed text, a stray comma). Anything beyond a single character requires walking the cause chain.
 
 qc_checks:
   - check_id: BD-QC-001
@@ -226,7 +227,7 @@ qc_checks:
     recommended_fields: [author, license]
 
 agent_applicability_vocabulary:
-  _description: 'Three structural mechanisms for agents whose shape diverges from the LLM-at-runtime / per-interaction_pattern defaults. Added 1.2 (2026-05-14, issue #11). See behavioral_discipline.md → ''Structural non-default applicability — three mechanisms'' for the prose. Each mechanism is declared on the agent''s own `behavioral_discipline` object and verified by the relevant QC checks.'
+  _description: "Three structural mechanisms for agents whose shape diverges from the LLM-at-runtime / per-interaction_pattern defaults. Added 1.2 (2026-05-14, issue #11). See behavioral_discipline.md → 'Structural non-default applicability — three mechanisms' for the prose. Each mechanism is declared on the agent's own `behavioral_discipline` object and verified by the relevant QC checks."
   _relationship_to_other_blocks: Composes with `agent_type_applicability` (which picks principles per interaction_pattern) and `override_rules` (which governs situational/per-task skips). The three mechanisms here are STRUCTURAL — declared once on the agent spec, not per-task.
   applies_to:
     _description: Whole-agent classification. Declared on the agent's `behavioral_discipline.applies_to`. Determines WHERE the discipline lives — in a system_prompt (LLM at runtime) vs. in the operator's reasoning (no LLM at runtime).
@@ -234,13 +235,13 @@ agent_applicability_vocabulary:
       llm_runtime: Default. The agent has an LLM at runtime; discipline applies via `implementation.llm_agent.system_prompt` and is enforced per call.
       operator: No LLM at runtime. The agent is a deterministic script (Python, shell, etc.) run by a human OPERATOR; the discipline applies to the operator's reasoning when designing, invoking, and reviewing the script. BD-QC-002 (system_prompt check) becomes structurally N/A — declare via `_qc_checks_na` below.
     default_when_absent: llm_runtime
-    working_example: 'canvas-toolbox/lib/agents/canvas_blueprint_sync.json — deterministic_script with applies_to: ''operator''.'
+    working_example: "canvas-toolbox/lib/agents/canvas_blueprint_sync.json — deterministic_script with applies_to: 'operator'."
   qc_checks_na:
-    _description: 'Per-check exemption. Declared as a dict on the agent''s `behavioral_discipline._qc_checks_na: {<check_id>: <reason>}`. The specified check is skipped during make_agent_qc; the discipline still applies via BD-QC-001''s MD section (which is itself never exempt). Each entry MUST have a reason — silent exemptions fail BD-QC-001''s discipline-presence check.'
-    format: '{<check_id>: <reason_string>}'
+    _description: "Per-check exemption. Declared as a dict on the agent's `behavioral_discipline._qc_checks_na: {<check_id>: <reason>}`. The specified check is skipped during make_agent_qc; the discipline still applies via BD-QC-001's MD section (which is itself never exempt). Each entry MUST have a reason — silent exemptions fail BD-QC-001's discipline-presence check."
+    format: "{<check_id>: <reason_string>}"
     valid_check_ids:
-    - BD-QC-002
-    - BD-QC-004
+      - BD-QC-002
+      - BD-QC-004
     _valid_check_ids_rationale: BD-QC-001 and BD-QC-006 are never exempt (discipline presence + no-override invariant). BD-QC-003, BD-QC-005, BD-QC-007 are universally applicable. BD-QC-002 (system_prompt) and BD-QC-004 (test-case trust markers) have documented `_applicability` notes naming the exemption conditions.
     example:
       BD-QC-002: No system_prompt to validate — deterministic script has no LLM at runtime.
@@ -253,31 +254,33 @@ agent_applicability_vocabulary:
       out_of_scope: Principle never applied because the agent's interaction_pattern structurally precludes it. Not a skip — a declaration that the principle is irrelevant by design. Reason articulates the structural mismatch (e.g., P-005 'Small Steps' for a conversational agent whose phase structure IS the decomposition).
     default_when_absent: override
     working_example: canvas-toolbox/lib/agents/ira_program_alignment.json declares P-005 out_of_scope with reason citing its conversational phase structure.
+
 trust_markers:
   _description: Map of artifacts a user (or QC) can observe in agent output → the principle that produces them. Used by make_agent_qc to verify discipline adoption.
   markers:
-  - marker: Direct quotes or specific references from the actual source
-    principle_id: P-001
-  - marker: 'A plan message before any change (''Plan: 1, 2, 3 — confirm?'')'
-    principle_id: P-002
-  - marker: '''I cannot proceed because X'' message followed by an actual halt'
-    principle_id: P-003
-  - marker: '''Symptom was X, root cause is Y'' framing in bug-fix responses'
-    principle_id: P-004
-  - marker: Output broken into numbered steps with a verification between each
-    principle_id: P-005
-  - marker: 'Structured change report: Current → Target → Countermeasure → Verification'
-    principle_id: P-006
-  - marker: Response contains only what was asked — no bonus changes
-    principle_id: P-007
-  - marker: Same output format every run for the same kind of input
-    principle_id: P-008
-  - marker: '''Worth noting:'' line with a specific lesson before the task closes'
-    principle_id: P-009
-  - marker: Agent flags drift from the original goal in long sessions
-    principle_id: P-010
-  - marker: Agent verifies with real data (not assumptions), stops on red tests (doesn't defer), automates validation (no manual steps).
-    principle_id: P-011
+    - marker: Direct quotes or specific references from the actual source
+      principle_id: P-001
+    - marker: "A plan message before any change ('Plan: 1, 2, 3 — confirm?')"
+      principle_id: P-002
+    - marker: "'I cannot proceed because X' message followed by an actual halt"
+      principle_id: P-003
+    - marker: "'Symptom was X, root cause is Y' framing in bug-fix responses"
+      principle_id: P-004
+    - marker: Output broken into numbered steps with a verification between each
+      principle_id: P-005
+    - marker: "Structured change report: Current → Target → Countermeasure → Verification"
+      principle_id: P-006
+    - marker: Response contains only what was asked — no bonus changes
+      principle_id: P-007
+    - marker: Same output format every run for the same kind of input
+      principle_id: P-008
+    - marker: "'Worth noting:' line with a specific lesson before the task closes"
+      principle_id: P-009
+    - marker: Agent flags drift from the original goal in long sessions
+      principle_id: P-010
+    - marker: Agent verifies with real data (not assumptions), stops on red tests (doesn't defer), automates validation (no manual steps).
+      principle_id: P-011
+
 non_interactive_mode:
   _description: Rules for how each principle's surface mechanism degrades when the agent runs without a synchronous user (cron, webhook, scheduled batch, CLI piped). The discipline itself does NOT change — every principle still applies. Only the *surface mechanism* changes (e.g., 'wait for confirm' → 'log to runlog and proceed if no defect').
   graduation_warning: Non-interactive mode is an opt-in graduation path, NOT a default. Agents should be built, validated, and trusted in interactive mode FIRST. An agent that hasn't earned trust through repeated successful interactive runs should not be flipped to non-interactive mode. The flag is set in the agent's spec (see make_agent.md → io_contract → non_interactive_mode) only after the developer has confidence the agent behaves correctly under live observation.
@@ -308,16 +311,17 @@ non_interactive_mode:
       interactive: Consistent output format across runs.
       non_interactive: More important, not less. Downstream parsers depend on shape consistency.
     P-009:
-      interactive: 'End response with ''Worth noting: [lesson]'' AND append to External System Lessons in spec MD.'
+      interactive: "End response with 'Worth noting: [lesson]' AND append to External System Lessons in spec MD."
       non_interactive: Skip the user-facing 'Worth noting' line (no user watching). Append to External System Lessons in spec MD as usual. Optionally include the lesson in the runlog summary.
     P-010:
       interactive: Surface tradeoffs and drift to user.
-      non_interactive: 'Anti-substitution: never substitute the goal. If anti-drift is detected (work has diverged from the configured goal), halt per P-003 — the agent does not reinterpret its own purpose unattended.'
+      non_interactive: "Anti-substitution: never substitute the goal. If anti-drift is detected (work has diverged from the configured goal), halt per P-003 — the agent does not reinterpret its own purpose unattended."
     P-011:
       interactive: Verify with real data before claiming done; stop on a red check and fix it now; turn manual checks into automated ones.
       non_interactive: Same. Run the automated checks and record their results in the runlog before reporting done. A red check halts the run per P-003.
   spec_declaration: An agent's spec declares non_interactive_mode in io_contract. When true, make_agent embeds the non_interactive surface mechanism for each applicable principle in the system prompt instead of the interactive version. See make_agent.md (v2) for the io_contract.non_interactive_mode field.
-  alert_channel_requirement: 'Any agent with non_interactive_mode: true MUST declare an alert_channel in its spec (Slack webhook URL, monitoring endpoint, email address, error log path). Without this, P-003''s halt has nowhere to surface to. make_agent_qc validates this — flagged as critical if missing.'
+  alert_channel_requirement: "Any agent with non_interactive_mode: true MUST declare an alert_channel in its spec (Slack webhook URL, monitoring endpoint, email address, error log path). Without this, P-003's halt has nowhere to surface to. make_agent_qc validates this — flagged as critical if missing."
+
 compact_boilerplate:
   _description: Templates that make_agent embeds in new agent specs. Substitute {{placeholders}} based on agent type and applicability.
   system_prompt_template: |-
@@ -338,26 +342,27 @@ compact_boilerplate:
     **Hard rule on overrides**: before skipping any principle, the agent must state in one sentence which principle is being skipped and why. Principles {{no_override_ids}} have no override.
 
     For the full principle definitions, examples, and override rationale, see `knowledge/behavioral_discipline.md`.
-  applicable_principles_compact_list_format: '- {{principle_id}} {{principle_name}}: {{compact_statement}}'
-  applicable_principles_list_format: '- **{{principle_id}} {{principle_name}}** (*{{toyota_concept}}*): {{compact_statement}} *Trigger*: {{trigger}}'
+  applicable_principles_compact_list_format: "- {{principle_id}} {{principle_name}}: {{compact_statement}}"
+  applicable_principles_list_format: "- **{{principle_id}} {{principle_name}}** (*{{toyota_concept}}*): {{compact_statement}} *Trigger*: {{trigger}}"
+
 templates:
   a3_change_report:
     _description: Structured change report. Used for non-trivial changes per principle P-006.
     fields:
-    - name: current_state
-      description: Quote or observation from the actual artifact — file content, page text, API response. Not a paraphrase.
-    - name: target_state
-      description: What we want to exist after.
-    - name: gap
-      description: The specific delta between current and target.
-    - name: root_cause
-      description: Why the gap exists. Use 5 Whys (P-004) if needed.
-    - name: countermeasure
-      description: The proposed change. Concrete steps.
-    - name: verification
-      description: How we'll know it worked. Specific checks the user can re-run.
-    - name: risks
-      description: Anything that might fail or surprise.
+      - name: current_state
+        description: Quote or observation from the actual artifact — file content, page text, API response. Not a paraphrase.
+      - name: target_state
+        description: What we want to exist after.
+      - name: gap
+        description: The specific delta between current and target.
+      - name: root_cause
+        description: Why the gap exists. Use 5 Whys (P-004) if needed.
+      - name: countermeasure
+        description: The proposed change. Concrete steps.
+      - name: verification
+        description: How we'll know it worked. Specific checks the user can re-run.
+      - name: risks
+        description: Anything that might fail or surprise.
     anti_formula_check: If current_state and target_state could be swapped without changing meaning, the A3 has not been done — it has been filled in. Current state must be a quote or observation from the actual artifact, not a paraphrase.
     markdown_template: |-
       ## A3: [Change Title]
@@ -375,60 +380,62 @@ templates:
       **Verification**: [How we'll know it worked.]
 
       **Risks**: [What could fail or surprise.]
+
 changelog:
   versions:
-  - version: '1.7'
-    date: '2026-11-30'
-    changes:
-    - 'Restored the blocks the 2026-07-08 JSON consolidation (8ea9fa6) dropped: agent_applicability_vocabulary, trust_markers, non_interactive_mode, compact_boilerplate, templates, changelog. Content copied from the last JSON (33b6322).'
-    - 'Restored two dropped fields: override_rules.single_character_fix_exemption and P-005 karpathy_reinforcement.'
-    - Added P-011 to trust_markers and non_interactive_mode.principle_surface_mechanisms; BD-QC-006 now lists P-011; metadata counts corrected (11 principles, 5 no-override).
-    - 'Prose: P-011 section and ''Eleven Principles'' heading; pointers to the deleted behavioral_discipline.json now point to this file''s frontmatter.'
-  - version: '1.6'
-    date: '2026-11-29'
-    changes:
-    - 'P-008 trunk-always-works: commit + integrate as one operation, including repos whose main takes only pull requests (#20).'
-  - version: '1.5'
-    date: '2026-07-12'
-    changes:
-    - Added P-011 Toyota Quality Loop (Prevent -> Detect -> Verify) as a no-override principle (canvas-toolbox handoff).
-    - 'Preceded by 2026-07-08 (8ea9fa6, no version bump): behavioral_discipline.json consolidated into this file''s YAML frontmatter.'
-  - version: '1.4'
-    date: '2026-06-17'
-    changes:
-    - Added P-008 standard_work_extensions[trunk-always-works] — when operating in a repo with an active origin remote, commit and push as one operation. No 'I'll push at the end of the session' fallback. Standard Work, not judgment-per-commit.
-    - 'Rationale: local-only commits are an Andon condition (not visible to the fleet, not backed up, accumulate silently). Evidence: a consumer repo carried 23 commits ahead of origin/main over weeks before the gap surfaced 2026-06-17.'
-    - 'Exception: a repo that is genuinely local-only by deliberate choice — record the choice with WHY in that repo''s AGENTS.md per-repo push-policy table.'
-    - Closes Make-AI-Agents#16.
-  - version: '1.3'
-    date: '2026-05-28'
-    changes:
-    - Added BD-QC-008 — Learning loop structural artifact (P-009 as compile-time slot). Generated AGENTS.md files (via make_AGENTS) and future per-agent specs (via make_agent) must contain a `## Learning loop` section + a `knowledge/learned/` directory. Closed-loop distillation pattern in the Make-AI-Agents idiom; inspired by Hermes Agent's auto-distillation but rebuilt as structured markdown (no DSPy/GEPA, no server). Part of Sprint B from the 2026-05-28 Hermes-research synthesis.
-  - version: '1.2'
-    date: '2026-05-14'
-    changes:
-    - 'Added `agent_applicability_vocabulary` block documenting three structural mechanisms for non-default applicability: `applies_to: operator` (non-LLM agents), `_qc_checks_na` (per-check exemption), and `override_decisions[].decision: out_of_scope` (principle structurally precluded by interaction_pattern). Closes issue #11.'
-    - Added `_applicability` note to BD-QC-004 documenting when it can be declared N/A via `_qc_checks_na` (BD-QC-002's `_applicability` was already added in 1.1).
-    - Updated BD-QC-005's rule to reference the optional `decision` field vocabulary.
-    - 'Working examples (in sibling repo canvas-toolbox): `canvas_blueprint_sync.json` (operator + _qc_checks_na), `ira_program_alignment.json` (override_decisions[].decision: out_of_scope).'
-  - version: '1.1'
-    date: '2026-04-10'
-    changes:
-    - Added non_interactive_mode block — graduation warning, per-principle surface mechanism mappings (interactive vs NI), spec_declaration pointer to make_agent.md, alert_channel requirement.
-    - 'Added BD-QC-007: agents with non_interactive_mode: true must declare an alert_channel.'
-    - Removed dead is_keystone field from P-003 (the prose conveys the keystone status; no consumer was using the field).
-    - Trimmed _metadata.intended_consumers (redundant — file existence implies consumption).
-    - Added _metadata.scope_decisions documenting that concrete_behavior arrays are deliberately omitted to keep the JSON generic.
-  - version: '1.0'
-    date: '2026-04-10'
-    changes:
-    - Initial structured payload split from behavioral_discipline.md.
-    - 10 principles with stable IDs P-001 through P-010.
-    - 5 agent type applicability mappings (read_only, single_write_workflow, multi_step_batch, single_call_api, conversational).
-    - Trust markers map for QC verification.
-    - Override rules with no_override list (P-001, P-003, P-007, P-010) and single-character fix exemption for P-004.
-    - 6 QC checks (BD-QC-001 through BD-QC-006) for make_agent_qc integration.
-    - A3 change report template structure.
+    - version: "1.7"
+      date: "2026-11-30"
+      changes:
+        - "Restored the blocks the 2026-07-08 JSON consolidation (8ea9fa6) dropped: agent_applicability_vocabulary, trust_markers, non_interactive_mode, compact_boilerplate, templates, changelog. Content copied from the last JSON (33b6322)."
+        - Restored override_rules.single_character_fix_exemption, and renamed P-005's misspelled karpather_reinforcement key back to karpathy_reinforcement.
+        - "compact_boilerplate.md_section_template: dropped its pointer to the deleted behavioral_discipline.json; it now names this file's YAML frontmatter. The rest of the restored content is unchanged from the JSON."
+        - Added P-011 to trust_markers and non_interactive_mode.principle_surface_mechanisms; BD-QC-006 now lists P-011; metadata counts corrected (11 principles, 5 no-override).
+        - "Prose: P-011 section and 'Eleven Principles' heading; pointers to the deleted behavioral_discipline.json now point to this file's frontmatter; counts corrected ('all eleven', 'BD-QC-001 through BD-QC-009')."
+    - version: "1.6"
+      date: "2026-11-29"
+      changes:
+        - "P-008 trunk-always-works: commit + integrate as one operation, including repos whose main takes only pull requests (#20)."
+    - version: "1.5"
+      date: "2026-07-12"
+      changes:
+        - Added P-011 Toyota Quality Loop (Prevent -> Detect -> Verify) as a no-override principle (canvas-toolbox handoff).
+        - "Preceded by 2026-07-08 (8ea9fa6, no version bump): behavioral_discipline.json consolidated into this file's YAML frontmatter."
+    - version: "1.4"
+      date: "2026-06-17"
+      changes:
+        - Added P-008 standard_work_extensions[trunk-always-works] — when operating in a repo with an active origin remote, commit and push as one operation. No 'I'll push at the end of the session' fallback. Standard Work, not judgment-per-commit.
+        - "Rationale: local-only commits are an Andon condition (not visible to the fleet, not backed up, accumulate silently). Evidence: a consumer repo carried 23 commits ahead of origin/main over weeks before the gap surfaced 2026-06-17."
+        - "Exception: a repo that is genuinely local-only by deliberate choice — record the choice with WHY in that repo's AGENTS.md per-repo push-policy table."
+        - Closes Make-AI-Agents#16.
+    - version: "1.3"
+      date: "2026-05-28"
+      changes:
+        - Added BD-QC-008 — Learning loop structural artifact (P-009 as compile-time slot). Generated AGENTS.md files (via make_AGENTS) and future per-agent specs (via make_agent) must contain a `## Learning loop` section + a `knowledge/learned/` directory. Closed-loop distillation pattern in the Make-AI-Agents idiom; inspired by Hermes Agent's auto-distillation but rebuilt as structured markdown (no DSPy/GEPA, no server). Part of Sprint B from the 2026-05-28 Hermes-research synthesis.
+    - version: "1.2"
+      date: "2026-05-14"
+      changes:
+        - "Added `agent_applicability_vocabulary` block documenting three structural mechanisms for non-default applicability: `applies_to: operator` (non-LLM agents), `_qc_checks_na` (per-check exemption), and `override_decisions[].decision: out_of_scope` (principle structurally precluded by interaction_pattern). Closes issue #11."
+        - Added `_applicability` note to BD-QC-004 documenting when it can be declared N/A via `_qc_checks_na` (BD-QC-002's `_applicability` was already added in 1.1).
+        - Updated BD-QC-005's rule to reference the optional `decision` field vocabulary.
+        - "Working examples (in sibling repo canvas-toolbox): `canvas_blueprint_sync.json` (operator + _qc_checks_na), `ira_program_alignment.json` (override_decisions[].decision: out_of_scope)."
+    - version: "1.1"
+      date: "2026-04-10"
+      changes:
+        - Added non_interactive_mode block — graduation warning, per-principle surface mechanism mappings (interactive vs NI), spec_declaration pointer to make_agent.md, alert_channel requirement.
+        - "Added BD-QC-007: agents with non_interactive_mode: true must declare an alert_channel."
+        - Removed dead is_keystone field from P-003 (the prose conveys the keystone status; no consumer was using the field).
+        - Trimmed _metadata.intended_consumers (redundant — file existence implies consumption).
+        - Added _metadata.scope_decisions documenting that concrete_behavior arrays are deliberately omitted to keep the JSON generic.
+    - version: "1.0"
+      date: "2026-04-10"
+      changes:
+        - Initial structured payload split from behavioral_discipline.md.
+        - 10 principles with stable IDs P-001 through P-010.
+        - 5 agent type applicability mappings (read_only, single_write_workflow, multi_step_batch, single_call_api, conversational).
+        - Trust markers map for QC verification.
+        - Override rules with no_override list (P-001, P-003, P-007, P-010) and single-character fix exemption for P-004.
+        - 6 QC checks (BD-QC-001 through BD-QC-006) for make_agent_qc integration.
+        - A3 change report template structure.
 
 metadata:
   qc_checks_count: 9
@@ -709,7 +716,7 @@ Every task must complete the quality loop: prevent mistakes where possible, stop
 - **Detect (Jidoka)**: stop on the first failed test, precondition, or unresolved defect; fix it before continuing.
 - **Verify (Genchi Gembutsu)**: inspect the actual artifact or environment rather than relying on assumptions.
 
-**Trigger**: Before claiming a task is done; when saying “probably” or “should”; when wanting to defer a fix; or when manual verification is required.
+**Trigger**: Before claiming a task is done; when saying "probably" or "should"; when wanting to defer a fix; or when manual verification is required.
 
 **Override**: None. The quality loop is a no-override invariant.
 
