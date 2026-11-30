@@ -235,6 +235,8 @@ Original framing: every consumer repo (public + local masters) likely had an AGE
 | `m119-master` | `chaz-clark/m119-master` | yes (active) | **yes** |
 | *(any future repo with no remote)* | — | n/a | **n/a — but say WHY here** |
 
+**PR-only `main` (2026-11-29):** `ds250-class-code`, `itm327-master-course` and `m119-master` (and this repo) now carry the ruleset "main: trunk rules", so "push after every commit" there means the PR round trip in `knowledge/behavioral-discipline.md` → P-008 step 1b; `ds460-master` still takes direct pushes. Check with `gh api repos/chaz-clark/<repo>/rulesets` before assuming either.
+
 All four "master" repos have active remotes. The old "apply locally and do NOT push" guidance produced unpushed-commit debt (e.g., `itm327-master` accumulated 23 commits ahead of `origin/main` over weeks before being surfaced 2026-06-17). The trunk-always-works discipline now governs: **when a repo has a remote, every commit is pushed in the same operation as the commit itself** (see `knowledge/behavioral-discipline.md` → P-008 Standard Work). If a repo IS genuinely local-only, that's a deliberate choice — record it in this table with WHY.
 
 ## Existing Tooling

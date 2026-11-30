@@ -5,7 +5,7 @@ sources:
   - https://martinfowler.com/articles/branching-patterns.html
   - https://trunkbaseddevelopment.com/
   - https://martinfowler.com/articles/continuousIntegration.html
-last_updated: 2026-07-10
+last_updated: 2026-11-29
 ---
 
 # Trunk-Based Development
@@ -72,7 +72,7 @@ Before committing/pushing to trunk:
 
 ### For Solo Developers or Very Small Teams
 
-**Direct commits to trunk.** No feature branches needed — the overhead isn't worth it.
+**Direct commits to trunk** when `main` accepts them. No feature branches needed — the overhead isn't worth it. When `main` takes only pull requests (a ruleset, as on most `chaz-clark` repos since 2026-11-29), use the short-lived branch pattern below even solo: the PR is the integration step, and it stays hours long, not days.
 
 ```bash
 # Make change
@@ -228,9 +228,20 @@ Canvas-toolbox's **P-008 (Standard Work for commits)** operationalizes trunk-bas
 git add . && git commit -m "..." && git push
 ```
 
-**Why:** Local-only commits violate the trunk-based principle. Integration happens when you push. Commits without pushes accumulate as hidden technical debt.
+On a PR-only `main`, the same atomic operation is the round trip:
 
-**Goal:** `git log --branches --not --remotes` shows **zero commits** at all times.
+```bash
+git switch -c <type>/<slug> && git add <files> && git commit -m "..." \
+  && git push -u origin HEAD && gh pr create --base main --fill \
+  && gh pr merge --squash --delete-branch \
+  && git checkout main && git pull --ff-only
+```
+
+(When the agent may not merge, stop after `gh pr create` and name the open PR in the report.)
+
+**Why:** Local-only commits violate the trunk-based principle. Integration happens when the change reaches mainline: the push, or the PR merge. Commits without that accumulate as hidden technical debt.
+
+**Goal:** `git log --branches --not --remotes` shows **zero commits** at all times, and no PR branch lives longer than a day.
 
 ---
 
