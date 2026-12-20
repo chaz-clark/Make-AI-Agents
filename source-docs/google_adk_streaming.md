@@ -1,86 +1,116 @@
-[ ](<https://github.com/google/adk-docs/edit/main/docs/streaming/index.md> "Edit this page on GitHub") [ ](<./index.md> "View this page as Markdown")
+---
+platform: Google ADK
+label: google_adk_streaming
+source_url: https://adk.dev/live
+last_fetched: 2026-12-20
+fetch_status: success
+notes: "Upstream redirected /streaming/ to /live/."
+---
 
-# ADK Gemini Live API Toolkit¶
+# Live and voice agents
 
-Supported in ADKPython v0.5.0Experimental
+Supported in ADKPython v0.5.0Java v0.2.0Kotlin v2.0.0
 
-Gemini Live API Toolkit in ADK adds the low-latency bidirectional voice and video interaction capability of [Gemini Live API](<https://ai.google.dev/gemini-api/docs/live>) to AI agents.
+ADK is the framework for building live and voice agents. A live agent holds an open, two-way connection with the user: instead of sending a message and waiting for a reply, the user and the agent both speak, listen, and respond at the same time, and the user can interrupt the agent mid-sentence the way people interrupt each other in real conversation. Live agents accept text, audio, and video input and reply with text or speech.
 
-With ADK Gemini Live API Toolkit, you can provide end users with the experience of natural, human-like voice conversations, including the ability for the user to interrupt the agent's responses with voice commands. Agents with streaming can process text, audio, and video inputs, and they can provide text and audio output.
+A live agent is an ADK agent, built with the same agent, tool, and session abstractions you use everywhere else. You describe the agent's behavior; ADK manages the real-time connection, tool execution, and session state underneath. You can run a live agent end-to-end on the [Gemini Live API](https://ai.google.dev/gemini-api/docs/live-api) with a [speech-to-speech](https://adk.dev/live/architectures/speech-to-speech/index.md) model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded pipeline](https://adk.dev/live/architectures/cascade/index.md).
 
-## Live Demos¶
+## Build live agents
 
-  * **LensMosaic: Visual Shopping with Live AI**
+- **Get started**
 
-* * *
+  ______________________________________________________________________
 
-[](<https://lens-mosaic-nhhfh7g7iq-uc.a.run.app>)
+  Build your first live agent and talk to it in the browser.
 
-A demo app that merges live camera input, voice interaction, and intelligent product discovery. Point your camera at any object to find similar products, combine visual and voice input for personalized recommendations, or chat with a real-time AI shopping assistant. Built with ADK Gemini Live API Toolkit, Gemini Embedding, Vector Search, and FastAPI.
+  - [Start here](https://adk.dev/live/get-started/index.md) — pick a language and build one
+  - Jump straight to [Python](https://adk.dev/live/get-started/streaming-python/index.md), [Go](https://adk.dev/live/get-started/streaming-go/index.md), [Java](https://adk.dev/live/get-started/streaming-java/index.md), or [Kotlin](https://adk.dev/live/get-started/streaming-kotlin/index.md)
+  - [Choose an architecture](https://adk.dev/live/architectures/index.md): [speech-to-speech](https://adk.dev/live/architectures/speech-to-speech/index.md) or [cascade](https://adk.dev/live/architectures/cascade/index.md)
 
-    * [LensMosaic Demo](<https://lens-mosaic-nhhfh7g7iq-uc.a.run.app>)
-    * [Source Code](<https://github.com/kazunori279/lens-mosaic>)
-  * **ADK Gemini Live API Toolkit Demo**
+- **Building**
 
-* * *
+  ______________________________________________________________________
 
-[](<https://bidi-demo-761793285222.us-central1.run.app/>)
+  The capability pages, roughly in the order you will need them.
 
-A production-ready reference implementation showcasing ADK Gemini Live API Toolkit with multimodal support \(text, audio, image\). This FastAPI-based demo demonstrates real-time WebSocket communication, automatic transcription, tool calling with Google Search, and complete streaming lifecycle management.
+  - [Sessions](https://adk.dev/live/sessions/index.md) — `run_live()`, resumption, scale
+  - [Events](https://adk.dev/live/events/index.md) — what comes back and how to handle it
+  - [Tools](https://adk.dev/live/tools/index.md) — automatic execution and streaming tools
+  - [Workflows](https://adk.dev/live/workflows/index.md) — multi-agent under a live connection
+  - [Audio and video](https://adk.dev/live/audio-video/index.md) — formats and streaming
+  - [Configuration](https://adk.dev/live/configuration/index.md) — `RunConfig`, voice, transcription, turn detection
 
-    * [Bidi Demo](<https://bidi-demo-761793285222.us-central1.run.app/>)
-    * [Source Code](<https://github.com/google/adk-samples/tree/main/python/agents/bidi-demo>)
+- **Production**
 
-  * **Quickstart \(Gemini Live API Toolkit\)**
+  ______________________________________________________________________
 
-* * *
+  Take a live agent beyond `adk web`.
 
-In this quickstart, you'll build a simple agent and use streaming in ADK to implement low-latency and bidirectional voice and video communication.
+  - [Guardrails](https://adk.dev/live/guardrails/index.md) — screen what the user says and what the agent says back
+  - [Evaluation](https://adk.dev/live/evaluation/index.md) — score voice conversations before you ship
+  - [Build a custom server](https://adk.dev/live/custom-server/index.md)
+  - [LiveKit](https://adk.dev/integrations/livekit/index.md) — WebRTC and telephony without a custom server
+  - [Supported models](https://adk.dev/live/models/index.md)
 
-    * [Quickstart \(Gemini Live API Toolkit\)](<../get-started/streaming/quickstart-streaming/>)
-  * **Gemini Live API Toolkit Demo Application**
+## Which kind of streaming do you need?
 
-* * *
+"Streaming" covers three different things in ADK, and picking the wrong one is a common source of confusion.
 
-A production-ready reference implementation showcasing ADK Gemini Live API Toolkit with multimodal support \(text, audio, image\). This FastAPI-based demo demonstrates real-time WebSocket communication, automatic transcription, tool calling with Google Search, and complete streaming lifecycle management. This demo is extensively referenced throughout the development guide series.
+|                             | What it does                                                                  | User can interrupt? | Use it when                                             | Where                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Server-side streaming**   | One-way flow from server to client, like a live feed.                         | No                  | You push dashboard or feed updates, not a conversation. | Outside ADK                                                                                          |
+| **Token-level streaming**   | Text arrives word by word, but you wait for it to finish before sending more. | No                  | You want a responsive text chat.                        | `StreamingMode.SSE` ([Configuration](https://adk.dev/live/configuration/#streamingmode-bidi-or-sse)) |
+| **Bidirectional streaming** | Both sides speak, listen, and respond at once over one open connection.       | **Yes**             | You are building voice or video conversation.           | `runner.run_live()` — these pages                                                                    |
 
-    * [ADK Gemini Live API Toolkit Demo](<https://github.com/google/adk-samples/tree/main/python/agents/bidi-demo>)
-  * **Blog post: ADK Gemini Live API Toolkit Visual Guide**
+These pages are about the third row.
 
-* * *
+```
+sequenceDiagram
+    participant Client as User
+    participant Agent
 
-A visual guide to real-time multimodal AI agent development with ADK Gemini Live API Toolkit. This article provides intuitive diagrams and illustrations to help you understand how streaming works and how to build interactive AI agents.
+    Client->>Agent: "Explain the history of Japan"
+    Agent->>Client: "Sure! Japan's history is a..." (partial)
+    Client->>Agent: "Ah, wait."
+    Agent->>Client: "OK, how can I help?" [interrupted: true]
+```
 
-    * [Blog post: ADK Gemini Live API Toolkit Visual Guide](<https://medium.com/google-cloud/adk-bidi-streaming-a-visual-guide-to-real-time-multimodal-ai-agent-development-62dd08c81399>)
-  * **Gemini Live API Toolkit development guide series**
+## Why build live agents on ADK
 
-* * *
+The Live API gives you the streaming protocol. ADK gives you everything around it, so you write agent behavior instead of streaming infrastructure.
 
-A series of articles for diving deeper into the Gemini Live API Toolkit development with ADK. You can learn basic concepts and use cases, the core API, and end-to-end application design.
+|                     | Raw Live API (`google-genai`) | ADK                                                                               |
+| ------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| Tool execution      | Manual                        | [Automatic](https://adk.dev/live/tools/#automatic-tool-execution)                 |
+| Reconnection        | Manual                        | [Automatic session resumption](https://adk.dev/live/sessions/#session-resumption) |
+| Events              | Custom structures             | [Unified event model](https://adk.dev/live/events/index.md)                       |
+| Async coordination  | Manual                        | [`LiveRequestQueue` + `run_live()`](https://adk.dev/live/sessions/index.md)       |
+| Session persistence | Manual                        | [SQL, Google Cloud, in-memory](https://adk.dev/sessions/index.md)                 |
+| Multi-agent         | Not available                 | [Workflows, sub-agents, transfer](https://adk.dev/live/workflows/index.md)        |
 
-    * [Part 1: Introduction to ADK Gemini Live API Toolkit](<dev-guide/part1/>) \- Fundamentals of streaming, Live API technology, ADK architecture components, and complete application lifecycle with FastAPI examples
-    * [Part 2: Sending messages with LiveRequestQueue](<dev-guide/part2/>) \- Upstream message flow, sending text/audio/video, activity signals, and concurrency patterns
-    * [Part 3: Event handling with run\_live\(\)](<dev-guide/part3/>) \- Processing events, handling text/audio/transcriptions, automatic tool execution, and multi-agent workflows
-    * [Part 4: Understanding RunConfig](<dev-guide/part4/>) \- Response modalities, streaming modes, session management, session resumption, context window compression, and quota management
-    * [Part 5: How to Use Audio, Image and Video](<dev-guide/part5/>) \- Audio specifications, model architectures, audio transcription, voice activity detection, and proactive/affective dialog features
-  * **Streaming Tools**
+## Demos and resources
 
-* * *
+- **LensMosaic: Visual Shopping with Live AI**
 
-Streaming tools allow tools \(functions\) to stream intermediate results back to agents and agents can respond to those intermediate results. For example, we can use streaming tools to monitor the changes of the stock price and have the agent react to it. Another example is we can have the agent monitor the video stream, and when there are changes in video stream, the agent can report the changes.
+  ______________________________________________________________________
 
-    * [Streaming Tools](<streaming-tools/>)
-  * **Blog post: Google ADK + Gemini Live API**
+  Merges live camera input, voice, and product discovery. Point your camera at any object to find similar products. Built with ADK live agents, Gemini Embedding, Vector Search, and FastAPI.
 
-* * *
+  - [Live demo](https://lens-mosaic-nhhfh7g7iq-uc.a.run.app)
+  - [Source](https://github.com/kazunori279/lens-mosaic)
 
-This article shows how to use Gemini Live API Toolkit in ADK for real-time audio/video streaming. It offers a Python server example using LiveRequestQueue to build custom, interactive AI agents.
+- **A Visual Guide to Bidi-streaming**
 
-    * [Blog post: Google ADK + Gemini Live API](<https://medium.com/google-cloud/google-adk-vertex-ai-live-api-125238982d5e>)
-  * **Blog post: Supercharge ADK Development with Claude Code Skills**
+  ______________________________________________________________________
 
-* * *
+  Diagrams and illustrations covering how streaming works and how to build interactive agents with ADK.
 
-This article demonstrates how to use Claude Code Skills to accelerate ADK development, with an example of building a streaming chat app. Learn how to leverage AI-powered coding assistance to build better agents faster.
+  - [Read the post](https://medium.com/google-cloud/adk-bidi-streaming-a-visual-guide-to-real-time-multimodal-ai-agent-development-62dd08c81399)
 
-    * [Blog post: Supercharge ADK Development with Claude Code Skills](<https://medium.com/@kazunori279/supercharge-adk-development-with-claude-code-skills-d192481cbe72>)
+- **Google ADK + Gemini Live API**
+
+  ______________________________________________________________________
+
+  Using live agents for real-time audio/video, with a Python server example built on `LiveRequestQueue`.
+
+  - [Read the post](https://medium.com/google-cloud/google-adk-vertex-ai-live-api-125238982d5e)

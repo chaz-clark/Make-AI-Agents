@@ -1,6 +1,26 @@
+---
+platform: Google Gemini
+label: google_gems_overview
+source_url: https://support.google.com/gemini/answer/15146780
+last_fetched: 2026-12-20
+fetch_status: success
+notes: ""
+---
+
 # Use Gems in Gemini Apps
 
 You can create and save Gems to customize responses in Gemini Apps to your specific needs.
+
+* * *
+
+| 
+
+#### Gems will soon transition to skills
+
+Starting in November 2026, Gems will go away on personal Google accounts and automatically transition to skills. [Learn more about the Gems transition](</gemini/answer/18560919>).  
+---|---  
+  
+* * *
 
 ## What you need
 
@@ -25,13 +45,11 @@ To use this feature, you must be signed in to Gemini Apps. [Learn how to sign in
 **Important:** When you create a Gem in the Gemini web app, it will appear in the Gemini mobile app and the Gemini side panel in Google Workspace.
 
   1. On your computer, go to [gemini.google.com](<https://gemini.google.com>).
-  2. Click Open Sidebar .
-  3. Click Gems . 
-     * If you’ve never made a Gem before, first click Settings and help  Gems **.**
-  4. Click **New Gem**.
-  5. Enter a name and instructions for your Gem.
-  6. \(Optional\) To add sources, under "Knowledge," click Add files .
-  7. Click **Save**.
+  2. At the bottom, click Settings  **Gems** .
+  3. Click **New Gem**.
+  4. Enter a name and instructions for your Gem.
+  5. \(Optional\) To add sources, under "Knowledge," click Add files .
+  6. Click **Save**.
 
 #### Other optional steps to improve your Gem
 
@@ -47,7 +65,7 @@ After you add instructions, you can upload files. Under "Knowledge," click Add f
 
   * **To upload a file from your device:** click Upload files.
   * **To add a file from your Google Drive:** click Add from Drive . 
-    * To add files from your Drive, you need to have [Keep Activity](<https://myactivity.google.com/product/gemini?utm_source=help>) on and connect Google Workspace to Gemini Apps. If it’s not connected, you'll get the option to connect it. [Learn about your Gemini Apps and Google Workspace data](</gemini/answer/13594961#data_exchange>).
+    * To add files from your Drive, you need to have [History](<https://myactivity.google.com/product/gemini?utm_source=help>) on and connect Google Workspace to Gemini Apps. If it’s not connected, you'll get the option to connect it. [Learn about your Gemini Apps and Google Workspace data](</gemini/answer/13594961#data_exchange>).
     * If you add a file from your Drive, Gemini will use the most recent version of the file. If you make changes to the file, these changes will be reflected in your Gem.
   * **To add a NotebookLM notebook:** click **More uploads** Notebooks .
 
@@ -65,29 +83,25 @@ Preview your Gem
 ### Use a Gem in a chat
 
   1. On your computer, go to [gemini.google.com](<https://gemini.google.com>).
-  2. Click Open Sidebar .
-  3. Click **Gems** . 
-     * If you’ve never made a Gem before, first click Settings and help  Gems **.**
-  4. Under "My Gems," select the Gem you want to use.
-  5. In the text box at the bottom, enter your question or prompt.
-  6. Click Submit .
+  2. At the bottom, click Settings  **Gems** .
+  3. Under "My Gems," select the Gem you want to use.
+  4. In the text box at the bottom, enter your question or prompt.
+  5. Click Submit .
 
 ### Edit a Gem
 
   1. Go to [gemini.google.com](<https://gemini.google.com>).
-  2. Click Open Sidebar .
-  3. Click **Gems** .
-  4. Under “My Gems,” click the Gem that you want to edit.
-  5. Make edits.
-  6. Click Submit .
+  2. At the bottom, click Settings  **Gems** .
+  3. Under “My Gems,” click the Gem that you want to edit.
+  4. Make edits.
+  5. Click Submit .
 
 ### Delete a Gem
 
   1. Go to [gemini.google.com](<https://gemini.google.com>).
-  2. Click Open Sidebar .
-  3. Click Gems .
-  4. Under “My Gems,” find the Gem that you want to delete.
-  5. Click Options  Delete .
+  2. At the bottom, click Settings  **Gems** .
+  3. Under “My Gems,” find the Gem that you want to delete.
+  4. Click Options  **Delete** .
 
 ## Share a Gem or a conversation with a Gem
 
@@ -115,6 +129,6 @@ Users with a school account or a work account that has Gemini Apps as a core ser
   * [Manage your Google AI plan from Gemini Apps](</gemini/answer/14517446>)
   * [Gemini Apps Privacy Hub](</gemini/answer/13594961>)
 
-[Computer](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DDesktop>) [Android](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DAndroid>)[iPhone & iPad](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DiOS>)
+[Computer](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DDesktop>) [Android phone & tablet](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DAndroid>)[iPhone & iPad](<https://support.google.com/gemini/answer/15146780?co=GENIE.Platform%3DiOS>)
 
 More

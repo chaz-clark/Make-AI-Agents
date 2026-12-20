@@ -1,82 +1,153 @@
-#### Key Information
+---
+platform: xAI
+label: xai_grok_build
+source_url: https://docs.grok.com/build/overview
+last_fetched: 2026-12-20
+fetch_status: success
+notes: ""
+---
 
-# Models
+#### Getting started
 
-### Code API Pricing
+# Terminal UI
 
-| Model | Context | Input / 1M tokens | Output / 1M tokens |
-| --- | --- | --- | --- |
-| grok-build-0.1 | 256k | $1.00 | $2.00 |
+**The Grok Build TUI runs Grok Build in your terminal as the `grok` command.** Use it interactively, headlessly in scripts or bots, or through the Agent Client Protocol (ACP) in other apps. For the desktop app, see the [Agents Window](/build).
 
-*Prices shown per million tokens*
+* [Install](#install)
+* [CLI reference](/build/cli/reference)
 
-### Chat API Pricing
+## Install
 
-| Model | Context | Input / 1M tokens | Output / 1M tokens |
-| --- | --- | --- | --- |
-| grok-4.3 | 1M | $1.25 | $2.50 |
-| grok-4.20-0309-reasoning | 1M | $1.25 | $2.50 |
-| grok-4.20-0309-non-reasoning | 1M | $1.25 | $2.50 |
-| grok-4.20-multi-agent-0309 | 1M | $1.25 | $2.50 |
+Run the command for your system. It downloads the latest stable release and adds `grok` to your `PATH`:
 
-*Prices shown per million tokens*
+```bash customLanguage="bashMacLinux"
+curl -fsSL https://x.ai/cli/unified/install.sh | bash
+```
 
-### Imagine Pricing
+```bash customLanguage="powershell"
+irm https://x.ai/cli/unified/install.ps1 | iex
+```
 
-| Model | Cost |
-| --- | --- |
-| grok-imagine-image | $0.02 / image |
-| grok-imagine-image-quality | $0.05 / image |
-| grok-imagine-video | $0.050 / sec |
-| grok-imagine-video-1.5 | $0.080 / sec |
+## Run Grok
 
-### Voice Pricing
+Start Grok in your project folder:
 
-| Mode | Cost |
-| --- | --- |
-| Realtime | $0.05 / min ($3.00 / hr) |
-| Realtime Text Input | $0.004 / message (every conversation.item.create) |
-| Text to Speech | $15.00 / 1M chars |
-| Speech to Text | $0.10 / hr (REST), $0.20 / hr (Streaming) |
+```bash customLanguage="bash"
+cd your-project
+grok
+```
 
-## Which model should I choose?
+If your shell can't find `grok`, open a new terminal.
 
-Your choice depends on your use case. We have dedicated models and APIs for code, audio, image, and video capabilities. For code, use Grok Build — it is our coding model. For everything else, use Grok 4.3. It is the most intelligent and fastest model we’ve built.
+On first launch, Grok opens your browser to sign in, and keeps you signed in after that. If there is no browser, use another method:
 
-Code: [Grok Build](/developers/models/grok-build-0.1)
+| Where you're working | Sign in with | Command |
+| -------------------- | ------------ | ------- |
+| Your own machine | Browser | `grok` |
+| SSH or a remote machine | Device code | `grok login --device-auth` |
+| CI and scripts | API key | `export XAI_API_KEY="xai-..."` |
 
-Chat: [Grok 4.3](/developers/models/grok-4.3)
+For every sign-in option, see [Authentication](/build/enterprise#authentication).
 
-Images: [Grok Imagine API](/developers/models/grok-imagine-image-quality)
+## Ask your first question
 
-Videos: [Grok Imagine API](/developers/models/grok-imagine-video)
+At the prompt, start with a question that works in any repository:
 
-Voice: [Grok Voice API](/developers/model-capabilities/audio/voice)
+```text
+Explain this repo.
+```
 
-## Additional Information Regarding Models
+Grok reads the files it needs, shows each step as it runs, and answers with a summary of the codebase. Once you see that, the install, sign-in and project are all working.
 
-* **No access to realtime events without search tools enabled**
-  * Grok has no knowledge of current events or data beyond what was present in its training data.
-  * To incorporate realtime data with your request, enable server-side search tools (Web Search / X Search). See [Web Search](/developers/tools/web-search) and [X Search](/developers/tools/x-search).
-* **Chat models**
-  * No role order limitation: You can mix `system`, `user`, or `assistant` roles in any sequence for your conversation context.
-  * `logprobs` and `top_logprobs` are not supported by models `grok-4.20` and newer. These fields will be silently ignored if set.
-* **Image input models**
-  * Maximum image size: `20MiB`
-  * Maximum number of images: No limit
-  * Supported image file types: `jpg/jpeg` or `png`.
-  * Any image/text input order is accepted (e.g. text prompt can precede image prompt)
+Then point it at a file with `@`:
 
-> [!NOTE]
->
-> The knowledge cut-off date of Grok 3 and Grok 4 is November, 2024.
+```text
+@src/main.rs Walk me through this file.
+```
 
-## Model Aliases
+In a session, `/usage` shows your credit usage.
 
-Some models have aliases to help users automatically migrate to the next version of the same model. In general:
+## Features
 
-* `<modelname>` is aliased to the latest stable version.
-* `<modelname>-latest` is aliased to the latest version. This is suitable for users who want to access the latest features.
-* `<modelname>-<date>` refers directly to a specific model release. This will not be updated and is for workflows that demand consistency.
+* [Modes](/build/modes-and-commands) — Shift+Tab cycles modes; in Plan, Grok edits only Markdown until you approve.
+* [Agent Dashboard](/build/features/dashboard) — Sessions grouped by state, with prompts answered inline from the number keys.
+* [Plugins and MCP](/build/features/skills-plugins-marketplaces) — Add an MCP server with one command, and its tools sit beside the built-in ones.
 
-For most users, the aliased `<modelname>` or `<modelname>-latest` are recommended, as you would receive the latest features automatically.
+In depth: [CLI reference](/build/cli/reference) · [Headless and scripting](/build/cli/headless-scripting) · [MCP servers](/build/features/mcp-servers) · [Custom models](/build/settings/reference#modelid) · [Enterprise deployments](/build/enterprise) · [Grok 4.7 on the API](/developers/grok-4-7#using-the-api) · [Grok Bot](/grok-bot/overview)
+
+## Run headlessly
+
+Headless mode is ideal for scripts, automations, or integration into other apps:
+
+```bash customLanguage="bash"
+grok -p "Explain this codebase"
+grok -p "Explain the architecture" --output-format streaming-json
+```
+
+For its flags and output formats, see [Headless and Scripting](/build/cli/headless-scripting).
+
+## Update
+
+One command updates Grok for both interactive and headless use:
+
+```bash customLanguage="bash"
+grok update
+```
+
+To see what each release changed, read the [Changelog](https://grok.com/product/build/changelog).
+
+## Requirements
+
+* macOS (Apple silicon or Intel) or Linux (x86\_64 or arm64) with glibc 2.28 or later. Alpine and other musl-based distributions aren't supported. On Windows, use PowerShell or WSL.
+* A terminal, and a project folder to run Grok in.
+* A SpaceXSI account to sign in with, or an API key.
+
+## Explore the Terminal UI documentation
+
+**Get started**
+
+* [Getting started](/build/overview)
+* [What’s new](/build/whats-new)
+* [Changelog](https://grok.com/product/build/changelog)
+
+**Everyday use**
+
+* [Modes and commands](/build/modes-and-commands)
+* [Keyboard shortcuts](/build/keyboard-shortcuts)
+* [Plan mode](/build/features/plan-mode)
+* [Sessions](/build/features/sessions)
+* [Background tasks](/build/features/background-tasks)
+* [Agent dashboard](/build/features/dashboard)
+* [Remote control](/build/features/remote-control)
+
+**Agents and automation**
+
+* [Subagents](/build/features/subagents)
+* [Agent messaging](/build/features/agent-messaging)
+* [Workflows](/build/features/workflows)
+* [Worktrees](/build/features/worktrees)
+* [Cloud send](/build/features/cloud-send)
+* [Headless and scripting](/build/cli/headless-scripting)
+
+**Customize**
+
+* [AGENTS.md](/build/features/project-rules)
+* [Skills and plugins](/build/features/skills-plugins-marketplaces)
+* [MCP servers](/build/features/mcp-servers)
+* [Hooks](/build/features/hooks)
+* [Status line](/build/features/status-line)
+* [Theming](/build/features/theming)
+
+**Security and enterprise**
+
+* [Permissions](/build/features/permissions)
+* [Sandbox](/build/features/sandbox)
+* [Enterprise deployments](/build/enterprise)
+* [ZDR video storage](/build/settings/zdr-video-storage)
+
+**Reference**
+
+* [Settings](/build/settings)
+* [Settings reference](/build/settings/reference)
+* [CLI reference](/build/cli/reference)
+* [Terminal support](/build/cli/terminal-support)

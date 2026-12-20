@@ -38,11 +38,11 @@ validation:
 cross_references:
   knowledge_files:
     - path: knowledge/source-docs-index.md
-      purpose: Lookup table of 34 cached platform docs (YAML frontmatter)
+      purpose: Lookup table of 82 cached platform docs (YAML frontmatter)
 metadata:
   companion_json_deprecated: "2026-07-08 - consolidated into YAML frontmatter per JSON purge"
   template_version: "1.0"
-  sources_count: 34
+  sources_count: 82
   staleness_threshold_days: 30
 ---
 
