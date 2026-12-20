@@ -24,7 +24,7 @@ principles:
     karpathy_reinforcement: Goal-Driven Execution
     compact_statement: For any state-changing task with more than one step, propose the plan and wait for an explicit 'go' (a go / no-go gate) before non-reversible action.
     trigger: Any task with more than one step that changes state.
-    trust_marker: A plan message ('Plan 1, 2, 3 — confirm?') appears before any change.
+    trust_marker: "A plan message ('Plan: 1, 2, 3. Go or no-go: go means I do 1 to 3.') appears before any change."
     override_allowed: true
     skip_when:
       - Single explicit operation on a single resource (one step = one resource)
@@ -260,7 +260,7 @@ trust_markers:
   markers:
     - marker: Direct quotes or specific references from the actual source
       principle_id: P-001
-    - marker: "A plan message before any change ('Plan: 1, 2, 3 — confirm?')"
+    - marker: "A plan message before any change ('Plan: 1, 2, 3. Go or no-go: go means I do 1 to 3.')"
       principle_id: P-002
     - marker: "A one-line go / no-go question that names what 'go' will do and to what, as the last line before a gated action"
       principle_id: P-002
@@ -388,7 +388,7 @@ changelog:
     - version: "1.8"
       date: "2026-12-16"
       changes:
-        - "P-002: the go / no-go gate. Approval is asked as exactly 'go' or 'no-go', in one line naming what 'go' will do and to what; nothing else counts as a go, and one go covers only the actions it named. Compact statement and a trust marker updated. From vedit (RacerX), where vague asks ('clear it?', 'confirm?') left the user unsure what they had approved."
+        - "P-002: the go / no-go gate. Approval is asked as exactly 'go' or 'no-go', in one line naming what 'go' will do and to what; nothing else counts as a go, and one go covers only the actions it named. Compact statement and trust markers updated. From vedit (RacerX), where vague asks ('clear it?', 'confirm?') left the user unsure what they had approved."
     - version: "1.7"
       date: "2026-11-30"
       changes:
