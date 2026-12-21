@@ -95,7 +95,11 @@ CONTENT_SELECTORS = [
 MARKDOWN_HOSTS = {
     "platform.claude.com", "code.claude.com", "agentskills.io",
     "developers.openai.com", "learn.chatgpt.com", "docs.x.ai", "docs.grok.com",
+    "code.visualstudio.com", "kiro.dev",
 }
+
+# Sites that serve Markdown when the request asks for it in the Accept header
+ACCEPT_MARKDOWN_HOSTS = {"docs.github.com", "agent-plugins.org"}
 
 CHROME_SELECTORS = (
     "nav, header, footer, .sidebar, .toc, .navigation, "
@@ -213,9 +217,11 @@ def try_github_api_fetch(url, quiet=False):
 
 def fetch_url(url, timeout=30, retries=3):
     """HTTP GET with retries on 429/503."""
+    wants_md = urlparse(url).netloc in ACCEPT_MARKDOWN_HOSTS
     headers = {
         "User-Agent": USER_AGENT,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept": "text/markdown, text/plain;q=0.9" if wants_md
+        else "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         "Cache-Control": "no-cache",
     }

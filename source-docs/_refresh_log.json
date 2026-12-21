@@ -1,6 +1,6 @@
 {
   "_description": "Refresh-attempt log for source_docs/*.md cache files. Distinct from each cache file's metadata header (which records when CONTENT last changed). This log records when a REFRESH was attempted and what happened.",
-  "last_refresh_run": "2026-12-20",
+  "last_refresh_run": "2026-12-21",
   "sources": {
     "anthropic_agent_sdk": {
       "last_attempted": "2026-12-20",
@@ -657,6 +657,158 @@
       "size_after": 66814,
       "fetch_status": "success",
       "notes": ""
+    },
+    "github_copilot_agent_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 3164,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 12730,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_custom_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 14890,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_repo_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 23069,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_agent_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 20281,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_agent_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 25396,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_custom_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 17431,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_hooks": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 22172,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_agents_window_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 22087,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_agents_window_rules": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 18315,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 16151,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_powers": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 8401,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_steering": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 18532,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_hooks": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 13875,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_custom_agents": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 7591,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_overview": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 3275,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_specification": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 122276,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_build": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 2975,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_clients": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 6228,
+      "fetch_status": "success",
+      "notes": "Fetched from HTML: the Markdown version omits the client list, which a web component renders."
     }
   }
 }

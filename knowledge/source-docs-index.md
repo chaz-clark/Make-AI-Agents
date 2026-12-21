@@ -1,12 +1,12 @@
 ---
 name: source_docs_index
 version: "1.0"
-last_updated: 2026-12-20
-description: Lookup table of the 82 cached platform documentation files in source_docs/.
+last_updated: 2026-12-21
+description: Lookup table of the 101 cached platform documentation files in source_docs/.
 shape: reference
 generated_by: make_agent_knowledge v1.0 (dogfood pass 2026-05-13)
 runtime_strategy: read_at_runtime
-runtime_strategy_rationale: 82 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
+runtime_strategy_rationale: 101 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
 consumed_by:
   - update_agents/doc_analysis_agent.md
   - update_agents/merge_agent.md
@@ -587,14 +587,146 @@ facts:
     source_url: https://docs.grok.com/developers/model-capabilities/audio/speech-to-speech
     runtime_strategy: platform_cached
 
+  - id: github_copilot_agent_skills
+    short_name: github_copilot_agent_skills
+    platform: Microsoft/GitHub
+    topic_keywords: "Copilot agent skills, where they work, sources of shared skills"
+    source_url: https://docs.github.com/en/copilot/concepts/customizations/agent-skills
+    runtime_strategy: platform_cached
+
+  - id: github_copilot_plugins
+    short_name: github_copilot_plugins
+    platform: Microsoft/GitHub
+    topic_keywords: "Copilot plugins, what they bundle, installing and sharing"
+    source_url: https://docs.github.com/en/copilot/concepts/customizations/plugins
+    runtime_strategy: platform_cached
+
+  - id: github_copilot_custom_instructions
+    short_name: github_copilot_custom_instructions
+    platform: Microsoft/GitHub
+    topic_keywords: "Copilot custom instruction types, AGENTS.md, precedence"
+    source_url: https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions
+    runtime_strategy: platform_cached
+
+  - id: github_copilot_repo_instructions
+    short_name: github_copilot_repo_instructions
+    platform: Microsoft/GitHub
+    topic_keywords: "repository-wide and path-specific instructions, AGENTS.md support"
+    source_url: https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions
+    runtime_strategy: platform_cached
+
+  - id: vscode_agent_skills
+    short_name: vscode_agent_skills
+    platform: Microsoft/GitHub
+    topic_keywords: "VS Code agent skills, locations, SKILL.md format, invocation"
+    source_url: https://code.visualstudio.com/docs/agent-customization/agent-skills
+    runtime_strategy: platform_cached
+
+  - id: vscode_agent_plugins
+    short_name: vscode_agent_plugins
+    platform: Microsoft/GitHub
+    topic_keywords: "VS Code agent plugins, plugin formats, marketplaces, workspace recommendations"
+    source_url: https://code.visualstudio.com/docs/agent-customization/agent-plugins
+    runtime_strategy: platform_cached
+
+  - id: vscode_custom_instructions
+    short_name: vscode_custom_instructions
+    platform: Microsoft/GitHub
+    topic_keywords: "VS Code instruction files, AGENTS.md, CLAUDE.md, scope"
+    source_url: https://code.visualstudio.com/docs/agent-customization/custom-instructions
+    runtime_strategy: platform_cached
+
+  - id: vscode_hooks
+    short_name: vscode_hooks
+    platform: Microsoft/GitHub
+    topic_keywords: "VS Code agent hooks, events, configuration"
+    source_url: https://code.visualstudio.com/docs/agent-customization/hooks
+    runtime_strategy: platform_cached
+
+  - id: xai_grok_agents_window_plugins
+    short_name: xai_grok_agents_window_plugins
+    platform: xAI
+    topic_keywords: "Grok Build (formerly Cursor) plugins, marketplace, components"
+    source_url: https://docs.grok.com/build/agents-window/plugins
+    runtime_strategy: platform_cached
+
+  - id: xai_grok_agents_window_rules
+    short_name: xai_grok_agents_window_rules
+    platform: xAI
+    topic_keywords: "Grok Build (formerly Cursor) project rules, AGENTS.md"
+    source_url: https://docs.grok.com/build/agents-window/rules
+    runtime_strategy: platform_cached
+
+  - id: kiro_skills
+    short_name: kiro_skills
+    platform: Amazon
+    topic_keywords: "Kiro agent skills, locations, format"
+    source_url: https://kiro.dev/docs/skills
+    runtime_strategy: platform_cached
+
+  - id: kiro_powers
+    short_name: kiro_powers
+    platform: Amazon
+    topic_keywords: "Kiro powers: bundled MCP, steering and hooks"
+    source_url: https://kiro.dev/docs/powers
+    runtime_strategy: platform_cached
+
+  - id: kiro_steering
+    short_name: kiro_steering
+    platform: Amazon
+    topic_keywords: "Kiro steering files, inclusion modes, AGENTS.md"
+    source_url: https://kiro.dev/docs/steering
+    runtime_strategy: platform_cached
+
+  - id: kiro_hooks
+    short_name: kiro_hooks
+    platform: Amazon
+    topic_keywords: "Kiro agent hooks, triggers and actions"
+    source_url: https://kiro.dev/docs/hooks
+    runtime_strategy: platform_cached
+
+  - id: kiro_custom_agents
+    short_name: kiro_custom_agents
+    platform: Amazon
+    topic_keywords: "Kiro custom agents and subagents"
+    source_url: https://kiro.dev/docs/custom-agents
+    runtime_strategy: platform_cached
+
+  - id: agent_plugins_overview
+    short_name: agent_plugins_overview
+    platform: Open standards
+    topic_keywords: "open Agent Plugins format, package layout, steering committee"
+    source_url: https://agent-plugins.org/
+    runtime_strategy: platform_cached
+
+  - id: agent_plugins_specification
+    short_name: agent_plugins_specification
+    platform: Open standards
+    topic_keywords: "Agent Plugins 1.1.0 spec: manifest, skills, mcp.json, hooks.json, extensions, conformance"
+    source_url: https://agent-plugins.org/specification
+    runtime_strategy: platform_cached
+
+  - id: agent_plugins_build
+    short_name: agent_plugins_build
+    platform: Open standards
+    topic_keywords: "building a minimal Agent Plugin, adding components"
+    source_url: https://agent-plugins.org/plugin-authors/build-an-agent-plugin
+    runtime_strategy: platform_cached
+
+  - id: agent_plugins_clients
+    short_name: agent_plugins_clients
+    platform: Open standards
+    topic_keywords: "clients that load Agent Plugins and which components each supports"
+    source_url: https://agent-plugins.org/compatible-clients
+    runtime_strategy: platform_cached
 provenance:
   sources:
-    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 82 cached docs)
+    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 101 cached docs)
     - update_agents/doc_refresh_agent.md frontmatter → primary_data.sources[] (platform, label, source_url, section_focus)
   last_reviewed: 2026-05-13
 
 metadata:
-  facts_count: 82
+  facts_count: 101
   platforms: [Anthropic, Google Gemini, Google ADK, OpenAI, xAI]
   platform_breakdown:
     Anthropic: 7
@@ -606,7 +738,7 @@ metadata:
 
 # Source Docs Index
 
-> Reference. Lookup table of the 82 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
+> Reference. Lookup table of the 101 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
 
 **Scope**: Catalogs every doc currently cached in `source_docs/*.md` so consumers (`doc_analysis_agent`, `merge_agent`, future agents) can resolve a short_name to its platform / topic / URL without grepping the cache or re-reading `_refresh_log.json` and `doc_refresh_agent.md` frontmatter together. Bounds OUT: live-doc fetching (that's `doc_refresh_agent`), proposal generation (that's `doc_analysis_agent`), and any per-doc body content (the cached `.md` files themselves remain the body authority).
 
@@ -632,15 +764,19 @@ _Last updated: 2026-05-13_
 
 ## Entries
 
-The 82 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 82, since each is already cached locally in `source_docs/`).
+The 101 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 101, since each is already cached locally in `source_docs/`).
 
 Below is a per-platform summary for human scanning; the authoritative list is in the frontmatter.
 
-### Open standards (3 docs)
+### Open standards (7 docs)
 
 - `agents_md_standard`: AGENTS.md open format, nested files, precedence, tool support
 - `agentskills_overview`: open Agent Skills standard, adopters, progressive disclosure
 - `agentskills_specification`: SKILL.md format, frontmatter fields, scripts/references/assets, validation
+- `agent_plugins_overview`: open Agent Plugins format, package layout, steering committee
+- `agent_plugins_specification`: Agent Plugins 1.1.0 spec: manifest, skills, mcp.json, hooks.json, extensions, conformance
+- `agent_plugins_build`: building a minimal Agent Plugin, adding components
+- `agent_plugins_clients`: clients that load Agent Plugins and which components each supports
 
 ### Anthropic (22 docs)
 
@@ -725,7 +861,7 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `openai_sandbox_guide`: SandboxAgent options, sandbox clients, memory, composition
 - `openai_tracing`: Trace/Span, agent_span, handoff_span, parent_id (peer of Anthropic parent_tool_use_id), sensitive-data controls, 30+ integrations
 
-### xAI (11 docs)
+### xAI (13 docs)
 
 - `xai_collections`: collections_search tool (RAG), citation URI collections://<collection_id>/files/<file_id>, peer of OpenAI file_search
 - `xai_files`: chat with files, public URLs and file IDs, streaming
@@ -738,9 +874,30 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `xai_speech_to_text`: speech-to-text API, streaming, redaction
 - `xai_text_to_speech`: text-to-speech API, voices, speech tags
 - `xai_voice_agent`: speech-to-speech API, events, sessions, tools
+- `xai_grok_agents_window_plugins`: Grok Build (formerly Cursor) plugins, marketplace, components
+- `xai_grok_agents_window_rules`: Grok Build (formerly Cursor) project rules, AGENTS.md
 
-Total: **82 docs**.
+### Microsoft/GitHub (8 docs)
+
+- `github_copilot_agent_skills`: Copilot agent skills, where they work, sources of shared skills
+- `github_copilot_plugins`: Copilot plugins, what they bundle, installing and sharing
+- `github_copilot_custom_instructions`: Copilot custom instruction types, AGENTS.md, precedence
+- `github_copilot_repo_instructions`: repository-wide and path-specific instructions, AGENTS.md support
+- `vscode_agent_skills`: VS Code agent skills, locations, SKILL.md format, invocation
+- `vscode_agent_plugins`: VS Code agent plugins, plugin formats, marketplaces, workspace recommendations
+- `vscode_custom_instructions`: VS Code instruction files, AGENTS.md, CLAUDE.md, scope
+- `vscode_hooks`: VS Code agent hooks, events, configuration
+
+### Amazon (5 docs)
+
+- `kiro_skills`: Kiro agent skills, locations, format
+- `kiro_powers`: Kiro powers: bundled MCP, steering and hooks
+- `kiro_steering`: Kiro steering files, inclusion modes, AGENTS.md
+- `kiro_hooks`: Kiro agent hooks, triggers and actions
+- `kiro_custom_agents`: Kiro custom agents and subagents
+
+Total: **101 docs**.
 
 ## Why this is `read_at_runtime`
 
-With 82 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.
+With 101 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.
