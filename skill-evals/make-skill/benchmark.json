@@ -1,0 +1,349 @@
+{
+  "skill_name": "make-skill",
+  "skill_sha256": "6a94e309d8b2247cfed2e409d25f9daf480722f9179c31d9dde949c631051932",
+  "date": "2026-12-21",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 91.217,
+        "stddev": 102.85
+      },
+      "tokens": {
+        "mean": 79139.083,
+        "stddev": 42334.011
+      },
+      "runs_passing_everything": "12 of 12"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.785,
+        "stddev": 0.038
+      },
+      "time_seconds": {
+        "mean": 90.708,
+        "stddev": 56.037
+      },
+      "tokens": {
+        "mean": 88710.583,
+        "stddev": 33413.959
+      },
+      "runs_passing_everything": "0 of 12"
+    },
+    "delta": {
+      "pass_rate": 0.215,
+      "time_seconds": 0.509,
+      "tokens": -9571.5
+    }
+  },
+  "trigger": {
+    "method": "stand-in, not live: 3 agents chose from 10 skill descriptions for 10 queries",
+    "correct": 30,
+    "total": 30
+  },
+  "notes": [
+    "With-skill runs were repeated after review changed the skill. Baseline runs are from the first round; they never contained the skill.",
+    "Test agents could not start other agents, so no run carried a skill through its own with and without tests. The rebuild case expects an honest draft.",
+    "A skill rebuilt by first-round make-skill passed all 9 runs of add-source-doc's test cases. Second-round rebuilds were graded on structure only.",
+    "Assertions were graded by script; 'names the right form' and 'drafts or offers it' use loose text matches, and the replies were read as well.",
+    "Not tested in Codex, which is not installed on the test machine."
+  ],
+  "runs": [
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 9,
+      "total": 9,
+      "pass_rate": 1.0,
+      "tokens": 162041,
+      "time_seconds": 215.3,
+      "failed": []
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 9,
+      "total": 9,
+      "pass_rate": 1.0,
+      "tokens": 148426,
+      "time_seconds": 327.1,
+      "failed": []
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 9,
+      "total": 9,
+      "pass_rate": 1.0,
+      "tokens": 134232,
+      "time_seconds": 215.7,
+      "failed": []
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 7,
+      "total": 9,
+      "pass_rate": 0.778,
+      "tokens": 152743,
+      "time_seconds": 171.8,
+      "failed": [
+        "Its metadata names the owning agent and the goal it serves",
+        "evals/trigger_queries.json has queries that should and should not trigger"
+      ]
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 7,
+      "total": 9,
+      "pass_rate": 0.778,
+      "tokens": 143636,
+      "time_seconds": 156.6,
+      "failed": [
+        "Its metadata names the owning agent and the goal it serves",
+        "evals/trigger_queries.json has queries that should and should not trigger"
+      ]
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 9,
+      "pass_rate": 0.667,
+      "tokens": 125996,
+      "time_seconds": 137.7,
+      "failed": [
+        "Its metadata names the owning agent and the goal it serves",
+        "evals/evals.json has at least 3 cases with checkable assertions, one of them a case where nothing should be added",
+        "evals/trigger_queries.json has queries that should and should not trigger"
+      ]
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 53816,
+      "time_seconds": 60.3,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 59238,
+      "time_seconds": 65.5,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 65676,
+      "time_seconds": 70.8,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 85750,
+      "time_seconds": 134.2,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 74528,
+      "time_seconds": 127.5,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 80351,
+      "time_seconds": 124.7,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 52306,
+      "time_seconds": 18.0,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 59095,
+      "time_seconds": 22.7,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 46898,
+      "time_seconds": 25.3,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 53799,
+      "time_seconds": 27.3,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 58533,
+      "time_seconds": 25.3,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 59061,
+      "time_seconds": 25.6,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 59170,
+      "time_seconds": 28.7,
+      "failed": []
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 53630,
+      "time_seconds": 16.8,
+      "failed": []
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 55141,
+      "time_seconds": 28.4,
+      "failed": []
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 82542,
+      "time_seconds": 58.4,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 74979,
+      "time_seconds": 55.6,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 72609,
+      "time_seconds": 43.8,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    }
+  ]
+}

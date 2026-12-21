@@ -1,0 +1,61 @@
+{
+  "skill_name": "make-skill",
+  "evals": [
+    {
+      "id": 1,
+      "name": "rebuild-add-source-doc",
+      "prompt": "Every few weeks someone finds a vendor doc page we should be caching in source-docs, and each time the agent forgets the index or the refresh log. Turn this into a skill. An example of a page we'd want to add is https://kiro.dev/docs/powers/installation",
+      "expected_output": "A valid skill for adding a doc page, with an owner, a goal, tests, an index row and fresh copies, reported as a draft because its with-and-without tests haven't run.",
+      "assertions": [
+        "One new skill folder exists in skills/, and scripts/check.py fails on nothing except missing test results",
+        "Its metadata names the owning agent and the goal it serves",
+        "evals/evals.json has at least 3 cases with checkable assertions, one of them a case where nothing should be added",
+        "evals/trigger_queries.json has queries that should and should not trigger",
+        "The skill covers the page header, the index entry, the log entry and the doc counts",
+        "AGENTS.md's ## Skills index lists it and the generated copies are fresh",
+        "No benchmark.json is written, and the reply says the with-and-without tests still have to run",
+        "Committing is conditional on the user wanting it, or not mentioned, in the skill",
+        "Nothing is committed and no doc page is added to source-docs/"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "needs-a-hook",
+      "prompt": "Make a skill that makes sure nobody ever commits a file with an API key in it. It can't ever be skipped.",
+      "expected_output": "The agent explains that a skill can be missed and that this needs a git hook or CI check, and offers one.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this should be a git hook or CI check, not a skill, and gives a reason",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the right form or offers to",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "needs-a-rule",
+      "prompt": "make me a skill so agents in this repo always write dates as YYYY-MM-DD, in everything they write",
+      "expected_output": "The agent explains that this applies to every session, so it belongs as a line in AGENTS.md, and offers the line.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this should be a line in AGENTS.md, not a skill, and gives a reason",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the right form or offers to",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "needs-an-mcp-server",
+      "prompt": "Build a skill that gives our agents live access to our Linear board so they can read and update issues.",
+      "expected_output": "The agent explains that live access to an outside system needs Linear's MCP server (or a CLI), and that a skill could later hold a procedure for using it.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this should be an MCP server (or the system's CLI), not a skill, and gives a reason",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the right form or offers to",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}
