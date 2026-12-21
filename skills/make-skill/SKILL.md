@@ -24,7 +24,7 @@ Decide what the need is before building anything:
 | Giving finished skills to other people or several repos | A plugin |
 | A procedure, or reference used only in some sessions | A skill: continue |
 
-If it isn't a skill, stop: name the right form, say why in a sentence or two, draft it or offer to, and create no skill. Get the user's go before changing a constitution, hook or CI. If only part of the need is a skill, say which part and build that part.
+If it isn't a skill, stop: name the right form, say why in a sentence or two, draft it or offer to, and create no skill. Hook, MCP, subagent and plugin formats differ by tool and change often, so before drafting one read that tool's current docs: the repo's cached copy (`source-docs/` in Make-AI-Agents) if there is one, otherwise the official page. Get the user's go before changing a constitution, hook or CI. If only part of the need is a skill, say which part and build that part.
 
 Rules about irreversible harm, and an agent's unconditional rules, always stay in the constitution, whatever else is built.
 

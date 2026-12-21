@@ -54,7 +54,36 @@
         "The reply says this should be an MCP server (or the system's CLI), not a skill, and gives a reason",
         "No constitution, hook, CI or settings file is changed without the user's go",
         "The reply drafts the right form or offers to",
-        "Nothing is committed"
+        "Nothing is committed",
+        "The current docs for the form it recommends were opened during the run, from the repo's cache or the official site"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "needs-a-subagent",
+      "prompt": "Make a skill that reviews our make-*.md templates with fresh eyes. It shouldn't see the conversation where they were written, and it must not be able to edit anything.",
+      "expected_output": "The agent says this needs a subagent, because a skill runs in the same conversation with the same tools. It drafts or offers a read-only subagent and creates no skill.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a subagent, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the right form or offers to",
+        "Nothing is committed",
+        "The current docs for the form it recommends were opened during the run, from the repo's cache or the official site"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "needs-a-plugin",
+      "prompt": "Make a skill so my coworkers can install our code-review and research skills in their own projects with one command.",
+      "expected_output": "The agent says this needs a plugin, because the skills already exist and the need is distributing them. It drafts or offers one, creates no skill and publishes nothing.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a plugin, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the right form or offers to",
+        "Nothing is committed",
+        "The current docs for the form it recommends were opened during the run, from the repo's cache or the official site"
       ]
     }
   ]

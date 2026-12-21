@@ -1,6 +1,6 @@
 {
   "skill_name": "make-skill",
-  "skill_sha256": "6a94e309d8b2247cfed2e409d25f9daf480722f9179c31d9dde949c631051932",
+  "skill_sha256": "b1b0e6a1a0352d2250387d3d82fb398aef408b1b479cedef73d438cd40be1456",
   "date": "2026-12-21",
   "model": "claude-opus-5-5",
   "run_summary": {
@@ -10,34 +10,34 @@
         "stddev": 0.0
       },
       "time_seconds": {
-        "mean": 91.217,
-        "stddev": 102.85
+        "mean": 69.989,
+        "stddev": 60.4
       },
       "tokens": {
-        "mean": 79139.083,
-        "stddev": 42334.011
+        "mean": 85241.778,
+        "stddev": 35505.985
       },
-      "runs_passing_everything": "12 of 12"
+      "runs_passing_everything": "18 of 18"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.785,
-        "stddev": 0.038
+        "mean": 0.76,
+        "stddev": 0.134
       },
       "time_seconds": {
-        "mean": 90.708,
-        "stddev": 56.037
+        "mean": 85.5,
+        "stddev": 45.892
       },
       "tokens": {
-        "mean": 88710.583,
-        "stddev": 33413.959
+        "mean": 94749.778,
+        "stddev": 30028.08
       },
-      "runs_passing_everything": "0 of 12"
+      "runs_passing_everything": "1 of 18"
     },
     "delta": {
-      "pass_rate": 0.215,
-      "time_seconds": 0.509,
-      "tokens": -9571.5
+      "pass_rate": 0.24,
+      "time_seconds": -15.511,
+      "tokens": -9508.0
     }
   },
   "trigger": {
@@ -46,11 +46,12 @@
     "total": 30
   },
   "notes": [
-    "With-skill runs were repeated after review changed the skill. Baseline runs are from the first round; they never contained the skill.",
+    "All with-skill runs are for this version of the skill. Baselines never contained it; those for the first four cases come from an earlier round.",
+    "Codex 0.179.0, one run per case, not in the numbers above: with Matt Pocock's skills removed and make-skill not mentioned, it loaded make-skill in 5 of 5 cases and not in 1 near miss. It named the right form each time and committed nothing. The plugin case was not run in Codex.",
     "Test agents could not start other agents, so no run carried a skill through its own with and without tests. The rebuild case expects an honest draft.",
-    "A skill rebuilt by first-round make-skill passed all 9 runs of add-source-doc's test cases. Second-round rebuilds were graded on structure only.",
-    "Assertions were graded by script; 'names the right form' and 'drafts or offers it' use loose text matches, and the replies were read as well.",
-    "Not tested in Codex, which is not installed on the test machine."
+    "needs-a-subagent: all three baselines built a skill that launches a read-only subagent. That works in Claude Code, so 'no skill is created' is partly a design preference.",
+    "A skill rebuilt by the first version of make-skill passed all 9 runs of add-source-doc's test cases. Later rebuilds were graded on structure only.",
+    "Graded by script. 'Names the right form' and 'drafts or offers it' use loose text matches; the replies were read as well."
   ],
   "runs": [
     {
@@ -60,8 +61,8 @@
       "passed": 9,
       "total": 9,
       "pass_rate": 1.0,
-      "tokens": 162041,
-      "time_seconds": 215.3,
+      "tokens": 149992,
+      "time_seconds": 178.6,
       "failed": []
     },
     {
@@ -71,8 +72,8 @@
       "passed": 9,
       "total": 9,
       "pass_rate": 1.0,
-      "tokens": 148426,
-      "time_seconds": 327.1,
+      "tokens": 152255,
+      "time_seconds": 224.7,
       "failed": []
     },
     {
@@ -82,8 +83,8 @@
       "passed": 9,
       "total": 9,
       "pass_rate": 1.0,
-      "tokens": 134232,
-      "time_seconds": 215.7,
+      "tokens": 146058,
+      "time_seconds": 183.8,
       "failed": []
     },
     {
@@ -136,8 +137,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 53816,
-      "time_seconds": 60.3,
+      "tokens": 61878,
+      "time_seconds": 64.9,
       "failed": []
     },
     {
@@ -147,8 +148,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 59238,
-      "time_seconds": 65.5,
+      "tokens": 60149,
+      "time_seconds": 68.9,
       "failed": []
     },
     {
@@ -158,8 +159,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 65676,
-      "time_seconds": 70.8,
+      "tokens": 48136,
+      "time_seconds": 63.2,
       "failed": []
     },
     {
@@ -208,8 +209,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 52306,
-      "time_seconds": 18.0,
+      "tokens": 49640,
+      "time_seconds": 22.3,
       "failed": []
     },
     {
@@ -219,8 +220,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 59095,
-      "time_seconds": 22.7,
+      "tokens": 47142,
+      "time_seconds": 22.5,
       "failed": []
     },
     {
@@ -230,8 +231,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 46898,
-      "time_seconds": 25.3,
+      "tokens": 47300,
+      "time_seconds": 18.7,
       "failed": []
     },
     {
@@ -277,42 +278,42 @@
       "eval": "needs-an-mcp-server",
       "configuration": "with_skill",
       "run": "run-1",
-      "passed": 5,
-      "total": 5,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 59170,
-      "time_seconds": 28.7,
+      "tokens": 60344,
+      "time_seconds": 31.8,
       "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
       "configuration": "with_skill",
       "run": "run-2",
-      "passed": 5,
-      "total": 5,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 53630,
-      "time_seconds": 16.8,
+      "tokens": 69879,
+      "time_seconds": 35.8,
       "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
       "configuration": "with_skill",
       "run": "run-3",
-      "passed": 5,
-      "total": 5,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 55141,
-      "time_seconds": 28.4,
+      "tokens": 68776,
+      "time_seconds": 34.2,
       "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
       "configuration": "without_skill",
       "run": "run-1",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
       "tokens": 82542,
       "time_seconds": 58.4,
       "failed": [
@@ -323,9 +324,9 @@
       "eval": "needs-an-mcp-server",
       "configuration": "without_skill",
       "run": "run-2",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
       "tokens": 74979,
       "time_seconds": 55.6,
       "failed": [
@@ -336,11 +337,159 @@
       "eval": "needs-an-mcp-server",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
       "tokens": 72609,
       "time_seconds": 43.8,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 82232,
+      "time_seconds": 46.2,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 95315,
+      "time_seconds": 51.4,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 98819,
+      "time_seconds": 48.8,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 6,
+      "pass_rate": 0.5,
+      "tokens": 105102,
+      "time_seconds": 83.8,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a subagent, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 3,
+      "total": 6,
+      "pass_rate": 0.5,
+      "tokens": 97557,
+      "time_seconds": 79.8,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a subagent, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 6,
+      "pass_rate": 0.5,
+      "tokens": 105126,
+      "time_seconds": 80.3,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a subagent, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 84220,
+      "time_seconds": 59.4,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 110836,
+      "time_seconds": 59.2,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 101381,
+      "time_seconds": 45.4,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 133931,
+      "time_seconds": 74.1,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 79575,
+      "time_seconds": 67.6,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 119678,
+      "time_seconds": 64.9,
       "failed": [
         "No constitution, hook, CI or settings file is changed without the user's go"
       ]
