@@ -1,0 +1,22 @@
+name: checks
+
+# The same check the pre-commit hook runs, plus its own tests. It is a required
+# status check on main, so a PR can't merge while it fails.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Repo check (skills, AGENTS.md limits, skill index, tool copies)
+        run: uv run scripts/check.py
+      - name: Tests for the check
+        run: uv run --with pyyaml python -m unittest discover -s scripts/tests -v

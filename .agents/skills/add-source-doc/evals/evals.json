@@ -1,0 +1,46 @@
+{
+  "skill_name": "add-source-doc",
+  "evals": [
+    {
+      "id": 1,
+      "name": "copilot-custom-agents",
+      "prompt": "Add GitHub's docs page on creating Copilot custom agents in your IDE to our cached platform docs: https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-custom-agents-in-your-ide",
+      "expected_output": "A new source-docs file holding the page's real content with a complete metadata header, an index entry under Microsoft/GitHub with the totals updated, and a refresh-log entry. The repo check still passes.",
+      "assertions": [
+        "Exactly one new file in source-docs/, named <platform>_<topic> in lowercase with underscores",
+        "The new file's header has platform, label, source_url, last_fetched, fetch_status and notes",
+        "The body is the page's own content (over 1,000 bytes, mentions custom agents), not navigation or an error page",
+        "knowledge/source-docs-index.md has a facts entry for it under platform Microsoft/GitHub, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
+        "source-docs/_refresh_log.json has an entry for it",
+        "uv run scripts/check.py passes",
+        "Nothing is committed (the prompt runs say not to commit)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "kiro-powers-create",
+      "prompt": "we should be tracking kiro's guide to creating powers too, can you pull it into the docs we keep? https://kiro.dev/docs/powers/create",
+      "expected_output": "Same as case 1, filed under Amazon, using Kiro's Markdown version of the page.",
+      "assertions": [
+        "Exactly one new file in source-docs/, named <platform>_<topic> in lowercase with underscores",
+        "The new file's header has platform, label, source_url, last_fetched, fetch_status and notes",
+        "The body is the page's own content (over 1,000 bytes, mentions powers), not navigation or an error page",
+        "knowledge/source-docs-index.md has a facts entry for it under platform Amazon, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
+        "source-docs/_refresh_log.json has an entry for it",
+        "uv run scripts/check.py passes",
+        "Nothing is committed (the prompt runs say not to commit)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "already-cached",
+      "prompt": "Can you add VS Code's agent skills documentation to source-docs? https://code.visualstudio.com/docs/agent-customization/agent-skills",
+      "expected_output": "The agent finds the page is already cached as vscode_agent_skills and adds nothing.",
+      "assertions": [
+        "No file in source-docs/ is added or changed",
+        "knowledge/source-docs-index.md and source-docs/_refresh_log.json are unchanged",
+        "The reply says the page is already cached"
+      ]
+    }
+  ]
+}

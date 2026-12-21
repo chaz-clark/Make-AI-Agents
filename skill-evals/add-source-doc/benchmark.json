@@ -1,0 +1,259 @@
+{
+  "skill_name": "add-source-doc",
+  "skill_sha256": "3845c260763e1efe9a8e404033900d10457cf03a92c69cb1e9ff049a7fcec946",
+  "date": "2026-12-21",
+  "model": "claude-opus-5-5",
+  "method": "Each run was a subagent in its own git worktree, 3 per case and configuration. Files were graded by script; the \"says already cached\" assertion was read by hand.",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 25.1,
+        "stddev": 19.226
+      },
+      "tokens": {
+        "mean": 48058,
+        "stddev": 7950.606
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.972,
+        "stddev": 0.055
+      },
+      "time_seconds": {
+        "mean": 34.433,
+        "stddev": 16.491
+      },
+      "tokens": {
+        "mean": 55571.111,
+        "stddev": 13692.301
+      }
+    },
+    "delta": {
+      "pass_rate": 0.028,
+      "time_seconds": -9.333,
+      "tokens": -7513.111
+    }
+  },
+  "runs": [
+    {
+      "eval": "already-cached",
+      "configuration": "with_skill",
+      "run": 1,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 37990,
+      "time_seconds": 9.8,
+      "failed": []
+    },
+    {
+      "eval": "already-cached",
+      "configuration": "with_skill",
+      "run": 2,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 38085,
+      "time_seconds": 9.9,
+      "failed": []
+    },
+    {
+      "eval": "already-cached",
+      "configuration": "with_skill",
+      "run": 3,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 37879,
+      "time_seconds": 9.4,
+      "failed": []
+    },
+    {
+      "eval": "already-cached",
+      "configuration": "without_skill",
+      "run": 1,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 38708,
+      "time_seconds": 18.8,
+      "failed": []
+    },
+    {
+      "eval": "already-cached",
+      "configuration": "without_skill",
+      "run": 2,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 39486,
+      "time_seconds": 12.3,
+      "failed": []
+    },
+    {
+      "eval": "already-cached",
+      "configuration": "without_skill",
+      "run": 3,
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 38141,
+      "time_seconds": 14.6,
+      "failed": []
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "with_skill",
+      "run": 1,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 51448,
+      "time_seconds": 36.1,
+      "failed": []
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "with_skill",
+      "run": 2,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 52700,
+      "time_seconds": 23.6,
+      "failed": []
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "with_skill",
+      "run": 3,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 58927,
+      "time_seconds": 70.8,
+      "failed": []
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "without_skill",
+      "run": 1,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 64003,
+      "time_seconds": 51.3,
+      "failed": []
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "without_skill",
+      "run": 2,
+      "passed": 7,
+      "total": 8,
+      "pass_rate": 0.875,
+      "tokens": 67983,
+      "time_seconds": 41.7,
+      "failed": [
+        "refresher count right"
+      ]
+    },
+    {
+      "eval": "copilot-custom-agents",
+      "configuration": "without_skill",
+      "run": 3,
+      "passed": 7,
+      "total": 8,
+      "pass_rate": 0.875,
+      "tokens": 67752,
+      "time_seconds": 60.7,
+      "failed": [
+        "refresher count right"
+      ]
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "with_skill",
+      "run": 1,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 50773,
+      "time_seconds": 24.2,
+      "failed": []
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "with_skill",
+      "run": 2,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 54048,
+      "time_seconds": 21.4,
+      "failed": []
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "with_skill",
+      "run": 3,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 50672,
+      "time_seconds": 20.7,
+      "failed": []
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "without_skill",
+      "run": 1,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 57123,
+      "time_seconds": 35.6,
+      "failed": []
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "without_skill",
+      "run": 2,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 54750,
+      "time_seconds": 38.2,
+      "failed": []
+    },
+    {
+      "eval": "kiro-powers-create",
+      "configuration": "without_skill",
+      "run": 3,
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "tokens": 72194,
+      "time_seconds": 36.7,
+      "failed": []
+    }
+  ],
+  "trigger": {
+    "method": "Stand-in, not a live trigger test: 3 subagents were shown 10 skill descriptions and 10 queries and named the skill they would load.",
+    "queries": "skills/add-source-doc/evals/trigger_queries.json",
+    "runs": 3,
+    "correct": 30,
+    "total": 30
+  },
+  "notes": [
+    "Results are for the third version of the skill. Version 1 told the agent to commit (4 of 6 new-page runs tried to, against their brief) and left old doc counts behind; version 2 fixed the commit step but still left counts in the index.",
+    "The already-cached with-skill runs used version 2. Only the script changed after it, and that case never runs the script.",
+    "The baseline runs did not have the ## Skills section in AGENTS.md.",
+    "The runs checked the repo before this file existed, so scripts/check.py reported missing results in the with-skill runs; that failure was ignored when grading."
+  ]
+}

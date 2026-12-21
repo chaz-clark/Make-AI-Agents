@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the repo's one check before every commit. CI runs the same check on
+# every PR, so skipping this hook only moves the failure to the PR.
+# One-time setup per clone: git config core.hooksPath .githooks
+command -v uv >/dev/null 2>&1 || { echo "pre-commit: uv not found; install it (https://docs.astral.sh/uv/)"; exit 1; }
+exec uv run --quiet scripts/check.py

@@ -1,0 +1,12 @@
+[
+  {"query": "can you start pulling OpenAI's codex hooks docs into the repo along with the others? https://learn.chatgpt.com/docs/hooks", "should_trigger": true},
+  {"query": "Add https://kiro.dev/docs/powers/create to source-docs.", "should_trigger": true},
+  {"query": "We're missing Microsoft's page on VS Code custom agents in our local doc cache. Grab it so the analysis agent can use it.", "should_trigger": true},
+  {"query": "Gemini CLI just shipped extensions docs, we should keep a copy with the rest of the vendor docs we track", "should_trigger": true},
+  {"query": "save Anthropic's new plugin dependencies page locally with our other platform docs pls", "should_trigger": true},
+  {"query": "The cached OpenAI agents SDK page is 3 months old, refresh it.", "should_trigger": false},
+  {"query": "Summarize what the cached Claude Code hooks doc says about PreToolUse.", "should_trigger": false},
+  {"query": "Research how Kiro powers compare to Claude Code plugins and write up the findings.", "should_trigger": false},
+  {"query": "fetch_doc.py crashes on docs.github.com pages, can you debug it?", "should_trigger": false},
+  {"query": "Write a new skill that adds pages to a team wiki.", "should_trigger": false}
+]
