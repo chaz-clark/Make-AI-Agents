@@ -1,286 +1,814 @@
 {
   "_description": "Refresh-attempt log for source_docs/*.md cache files. Distinct from each cache file's metadata header (which records when CONTENT last changed). This log records when a REFRESH was attempted and what happened.",
-  "last_refresh_run": "2026-05-13",
+  "last_refresh_run": "2026-12-21",
   "sources": {
     "anthropic_agent_sdk": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 7245,
-      "size_after": 25492,
+      "size_before": 16253,
+      "size_after": 7586,
       "fetch_status": "success",
-      "notes": "Renamed from Claude Code SDK to Claude Agent SDK. URL history: docs.anthropic.com/en/docs/claude-code/sdk (until 2026-04) → code.claude.com/docs/en/agent-sdk/overview (current; WebFetch hit a redirect..."
+      "notes": "The upstream page is now much shorter than the previous cached copy; the fetch is complete."
     },
     "anthropic_agents": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 11476,
-      "size_after": 18981,
+      "size_before": 19311,
+      "size_after": 25501,
       "fetch_status": "success",
-      "notes": "Covers Agent Skills architecture, 3-level progressive disclosure (metadata / instructions / resources), Skill structure (YAML frontmatter + SKILL.md), surfaces where Skills work (API, Claude Code, cla..."
+      "notes": "Despite the file name, this is the Agent Skills overview."
     },
     "anthropic_tool_use": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 8707,
-      "size_after": 8652,
+      "size_before": 10097,
+      "size_after": 35391,
       "fetch_status": "success",
-      "notes": "Covers client tools vs server tools, the agentic loop, MCP connector reference, strict tool use, and per-model token costs for tool_choice variants. URL history: docs.anthropic.com/en/docs/build-with-..."
+      "notes": ""
     },
     "google_gemini_agentic": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 3652,
-      "size_after": 81522,
+      "size_before": 45727,
+      "size_after": 160154,
       "fetch_status": "success",
-      "notes": "Google RETIRED the standalone agentic-capabilities page in 2026 (between 2026-03-27 and 2026-04-30 refresh cycles). Original URL https://ai.google.dev/gemini-api/docs/agentic-capabilities now returns ..."
+      "notes": ""
     },
     "google_gems_overview": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 14460,
-      "size_after": 24799,
-      "fetch_status": "manual",
-      "notes": "JS-rendered support pages — not WebFetch-automatable. Manually downloaded as HTML on 2026-05-12, converted to markdown via html2text. Covers Gem creation workflow, 4-pillar instructions (persona/task/..."
+      "size_before": 6529,
+      "size_after": 6808,
+      "fetch_status": "success",
+      "notes": ""
     },
     "google_structured_output": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 2978,
-      "size_after": 22864,
+      "size_before": 27389,
+      "size_after": 69542,
       "fetch_status": "success",
-      "notes": "JSON Schema configuration for Gemini responses. URL unchanged; manual fetch on 2026-05-12 needed because 2026-04-30 WebFetch returned a small-model summary (54% size shrink) rather than raw markdown."
+      "notes": ""
     },
     "google_system_instructions": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 4542,
-      "size_after": 37651,
+      "size_before": 38477,
+      "size_after": 56816,
       "fetch_status": "success",
-      "notes": "Google folded the standalone system-instructions page into the broader text-generation page; visiting /system-instructions now returns the text-generation page. Covers generateContent API + system ins..."
+      "notes": ""
     },
     "openai_agents_sdk": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 4526,
-      "size_after": 13235,
+      "size_before": 5660,
+      "size_after": 5881,
       "fetch_status": "success",
-      "notes": "Production framework for agentic AI: agents (LLMs+instructions+tools), handoffs (agent-to-agent), guardrails. Includes built-in agent loop, sandbox agents, sessions, tracing, voice. URL unchanged; man..."
+      "notes": ""
     },
     "xai_overview": {
-      "last_attempted": "2026-05-12",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 3312,
-      "size_after": 15413,
+      "size_before": 5282,
+      "size_after": 3835,
       "fetch_status": "success",
-      "notes": "Four APIs (Responses, Voice, Imagine Images, Imagine Video) on grok-4.3. OpenAI-compatible client libraries; base URL https://api.x.ai/v1. URL unchanged; manual fetch on 2026-05-12 needed because 2026..."
+      "notes": "Landing page, converted from HTML; mostly links."
     },
     "anthropic_subagents": {
-      "last_attempted": "2026-05-12",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 21787,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 25802,
+      "size_after": 41261,
       "fetch_status": "success",
-      "notes": "WAVE-2 ADD for Skill A (orchestrator). Programmatic AgentDefinition fields (description/prompt/tools/disallowedTools/model/skills/memory/mcpServers/maxTurns/background/effort/permissionMode), filesystem-based agents, general-purpose subagent via Agent tool. What subagents inherit. Detecting via tool_use blocks with name='Agent' (renamed from 'Task' in v2.1.63). Resuming via session_id+agentId. Subagents cannot spawn subagents."
+      "notes": ""
     },
     "anthropic_prompt_caching": {
-      "last_attempted": "2026-05-12",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 100697,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 42364,
+      "size_after": 166641,
       "fetch_status": "success",
-      "notes": "WAVE-2 ADD for Skill B (knowledge). Automatic caching vs explicit cache_control breakpoints, ephemeral cache lifetime (5 min default, 1h beta), cache hit/miss accounting in usage fields, pricing model (cache_creation_input_tokens vs cache_read_input_tokens), prompt structure best practices for cache reuse. Full 100KB body."
+      "notes": ""
     },
     "anthropic_citations": {
-      "last_attempted": "2026-05-12",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 16744,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 16831,
+      "size_after": 84019,
       "fetch_status": "success",
-      "notes": "WAVE-2 ADD for Skill B (knowledge). Document types (plain text/PDF/custom content), citation indices, citations.enabled per document (all-or-none), cited_text not counted toward output tokens. INCOMPATIBLE with Structured Outputs (returns 400). Streaming via citations_delta. Files API integration via file_id source."
+      "notes": ""
     },
     "anthropic_files": {
-      "last_attempted": "2026-05-12",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 12085,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 12157,
+      "size_after": 43790,
       "fetch_status": "success",
-      "notes": "WAVE-2 ADD for Skill B (knowledge). Beta (anthropic-beta: files-api-2025-04-14). Create-once use-many model. 500MB per file, 500GB per org. File types (PDF/text/images/datasets). Workspace-scoped. Available on Claude API, AWS Platform, Microsoft Foundry; NOT Bedrock or Vertex AI. Only files created by skills/code-execution are downloadable."
+      "notes": ""
     },
     "google_adk_multi_agents": {
-      "last_attempted": "2026-05-13",
+      "last_attempted": "2026-12-20",
       "action": "updated",
-      "size_before": 0,
-      "size_after": 82878,
+      "size_before": 2588,
+      "size_after": 2698,
       "fetch_status": "success",
-      "notes": "Re-fetched 2026-05-13 via fetch_doc.py (Tier 1) — body grew from 69KB to 83KB (+20%) due to ADK adding multi-language (Java/Go/TypeScript) code-sample variants upstream. || PRIOR: Manual dropbox/ fetch on 2026-05-13 merged in (69KB). Full ADK multi-agents doc body now cached. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). WebFetch returned small-model summary (~1.5KB raw, expanded to 2.9KB with metadata+checklist). Placeholder preserves key concepts (SequentialAgent/ParallelAgent/LoopAgent, sub_agents tree, transfer_to_agent, AgentTool, 7 patterns). Material-for-MkDocs site likely triggering summarization. Manual fetch needed via dropbox/."
+      "notes": "Upstream redirected /agents/multi-agents/ to /workflows/."
     },
     "google_adk_a2a": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 1753,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 1682,
+      "size_after": 2169,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 confirmed: hub page with 7 child page links; no substantive body. Child pages remain ungathered. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). /a2a/ root is a navigation hub; substantive content lives in 7 child pages (intro, quickstart-exposing for Python/Go/Java, quickstart-consuming for Python/Go/Java, a2a-extension V2). Placeholder lists all child URLs for manual follow-up via dropbox/."
+      "notes": ""
     },
     "xai_multi_agent": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 19563,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 20310,
+      "size_after": 21934,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (19KB). Full multi-agent reference now cached. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). WebFetch returned small-model summary (~1.3KB raw). Key facts captured: model grok-4.20-multi-agent; agent_count=4 (quick) or 16 (deep); reasoning.effort low/medium→4, high/xhigh→16; leader agent + encrypted sub-agents; built-in tools (web_search, x_search, code_execution, collections_search); no client-side tools; incompatible with OpenAI Chat Completions; max_tokens unsupported. Manual fetch needed."
+      "notes": ""
     },
     "xai_grok_multi_agent_model_card": {
-      "last_attempted": "2026-05-12",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 1410,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 1781,
+      "size_after": 1390,
       "fetch_status": "success",
-      "notes": "WAVE-2 ADD for Skill A (orchestrator). Small model card page — dense and complete. 2M context window, $1.25/$0.20/$2.50 in/cache/out per 1M tokens, 1800 RPM, 10M TPM, us-east-1 + eu-west-1, supports function calling + structured outputs + reasoning. Captures all 6 aliases."
+      "notes": ""
     },
     "xai_collections": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 20547,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 22191,
+      "size_after": 24282,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (20KB). Full collections_search tool reference + curl/SDK examples now cached. || PRIOR: WAVE-2 ADD for Skill B (knowledge). WebFetch returned small-model summary (~1.4KB raw). Tool name collections_search (xAI SDK) / file_search (OpenAI Responses API). Citation URI pattern collections://[collection_id]/files/[file_id]. Combinable with web_search/x_search. Per research report, higher-value than plain xai_files for the knowledge skill. Manual fetch needed for curl/SDK examples."
+      "notes": ""
     },
     "openai_multi_agent": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 4934,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 4901,
+      "size_after": 6041,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (5KB after html→md conversion). Page is genuinely short (overview + decision matrix). || PRIOR: WAVE-2 ADD for Skill A (orchestrator). WebFetch returned small-model summary (~1.6KB raw). Matches OpenAI SDK summarization pattern noted in research report + existing openai_agents_sdk.md fetch note. Key facts captured: LLM-driven vs code-based orchestration; agents-as-tools (Agent.as_tool) vs handoffs patterns; 5 LLM tactics; deterministic patterns (structured output classification, chaining, asyncio.gather, evaluator loops). Manual fetch needed."
+      "notes": ""
     },
     "openai_handoffs": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 12894,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 10589,
+      "size_after": 14772,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (13KB). Full handoffs reference with all params + code samples now cached. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). Partial fetch (~3KB raw) — some code samples captured but meta-prose framing suggests summarization. Key facts captured: handoffs represented as tools (transfer_to_<agent_name>); handoff() params (agent, tool_name_override, tool_description_override, on_handoff, input_type, input_filter, is_enabled, nest_handoff_history); HandoffInputData fields; handoff_filters.remove_all_tools; RECOMMENDED_PROMPT_PREFIX. Manual fetch recommended."
+      "notes": ""
     },
     "openai_agents_class": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 18215,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 16913,
+      "size_after": 18352,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (18KB). Full Agent class reference + Agent.as_tool() pattern now cached. || PRIOR: WAVE-2 ADD for Skill A+B grounding. WebFetch returned small-model summary (~2.5KB raw). Captured all Agent class properties (name, instructions, prompt, handoff_description, handoffs, model, model_settings, tools, mcp_servers, input_guardrails, output_guardrails, output_type, hooks, tool_use_behavior, reset_tool_choice); manager pattern vs handoffs; RunHooks vs AgentHooks; tool_choice values; tool_use_behavior values (run_llm_again/stop_on_first_tool/StopAtTools/ToolsToFinalOutputFunction). Manual fetch needed for full type signatures."
+      "notes": ""
     },
     "openai_running_agents": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 34473,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 32037,
+      "size_after": 42220,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (34KB). Full Runner reference, exception hierarchy, persistence strategies now cached. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). WebFetch returned structured summary (~5KB raw) — best of the OpenAI fetches. Captures Runner.run/run_sync/run_streamed; agent loop; input types; RunConfig categories; 4 persistence strategies (to_input_list, session, conversation_id, previous_response_id); call_model_input_filter; error_handlers; tool_execution vs ModelSettings.parallel_tool_calls; reasoning_item_id_policy; durable integrations (Dapr/Temporal/Restate/DBOS); exception hierarchy. Manual fetch still recommended for full RunConfig type signatures."
+      "notes": ""
     },
     "openai_tracing": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 13582,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 12528,
+      "size_after": 18217,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (14KB). Full tracing API + integration list now cached. || PRIOR: WAVE-2 ADD for Skill A (orchestrator). WebFetch returned small-model summary (~1.5KB raw). Captures Traces vs Spans; auto-wrapped operations; disable mechanisms; trace() context manager; contextvar concurrency; generation_span()/function_span() sensitive data control via RunConfig.trace_include_sensitive_data and OPENAI_AGENTS_TRACE_INCLUDE_SENSITIVE_DATA; add_trace_processor vs set_trace_processors; 30+ ecosystem integrations (Weights & Biases, Datadog, LangSmith, Braintrust, others). Manual fetch needed for full integrations list with URLs."
+      "notes": ""
     },
     "openai_file_search": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 14202,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 14202,
+      "size_after": 30594,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (14KB). Full File Search tool reference now cached. URL note retained: hyphenated /tools-file-search (not /tools/file-search which 404s). || PRIOR: WAVE-2 ADD for Skill B (knowledge). URL CORRECTION: research report's /tools/file-search 404s; working URL is /tools-file-search (hyphen). platform.openai.com alternate returns 403 (anti-bot, matches existing openai_agents_sdk.md note). WebFetch returned small-model summary (~1.5KB raw). Key facts captured: Responses API tool with semantic+keyword search over OpenAI-managed vector stores; setup = vector store + File API upload + add to store; 30+ formats; max_num_results/metadata filtering/include params; file_search_call response + message with citations; Tier 1 100 RPM, Tier 4-5 1000 RPM. Manual fetch needed."
+      "notes": ""
     },
     "google_files": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 28053,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 26355,
+      "size_after": 36744,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (28KB). Full Files API doc body now cached. || PRIOR: WAVE-2 ADD for Skill B (knowledge). WebFetch returned small-model summary (~1.5KB raw). Key facts captured: 2GB per file, 20GB per project, 48-hour retention, PDFs ≤50MB, use Files API >100MB total request; free across regions; files.upload/get/list/delete; multimodal prompting best practices (image-before-text, few-shot, sequential decomposition, output-format specification; troubleshooting via describe-first/element-references/step-by-step/lower-temperature). Manual fetch needed for full Python/JS/REST code samples."
+      "notes": ""
     },
     "google_caching": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 19366,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 1676,
+      "size_after": 48165,
       "fetch_status": "success",
-      "notes": "Manual dropbox/ fetch on 2026-05-13 merged in (19KB). Full caching doc body now cached. || PRIOR: WAVE-2 ADD for Skill B (knowledge). WebFetch returned small-model summary (~1.3KB raw). Key facts captured: implicit caching (default for Gemini 2.5+, 1024-4096 token minimums by model) vs explicit caching (manual, default TTL 1h, Gemini 3 Flash 1024 / Gemini 3 Pro 4096 minimums, supports videos/PDFs/text/system-instructions); hit-rate strategies (large-common content first, similar-prefix bursts); cache_hit visible in usage_metadata; billing = cached tokens at reduced rates + storage duration + standard non-cached. Manual fetch needed for full Python/JS code samples and cache management API."
+      "notes": ""
     },
     "google_adk_a2a_intro": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 12806,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 12761,
+      "size_after": 12822,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Agent2Agent (A2A) protocol overview, when to use, key concepts: AgentCard, Skills, Messages, Tasks, RemoteA2aAgent. Source: https://adk.dev/a2a/intro/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_exposing": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 16271,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 16685,
+      "size_after": 19333,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Expose an ADK agent via A2A in Python: AgentCard authoring, to_a2a() wrapper, agent_executor, app_builder. Source: https://adk.dev/a2a/quickstart-exposing/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_exposing_go": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 7445,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 7383,
+      "size_after": 7022,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Go implementation of A2A agent exposure. Source: https://adk.dev/a2a/quickstart-exposing-go/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_exposing_java": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 5544,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5480,
+      "size_after": 5237,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Java implementation of A2A agent exposure. Source: https://adk.dev/a2a/quickstart-exposing-java/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_consuming": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 13215,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 13167,
+      "size_after": 13652,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Consume a remote A2A agent in Python: RemoteA2aAgent, AGENT_CARD_WELL_KNOWN_PATH, task lifecycle. Source: https://adk.dev/a2a/quickstart-consuming/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_consuming_go": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 8104,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 8041,
+      "size_after": 8084,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Go implementation of A2A remote-agent consumption. Source: https://adk.dev/a2a/quickstart-consuming-go/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_quickstart_consuming_java": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 5946,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5881,
+      "size_after": 5671,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. Java implementation of A2A remote-agent consumption. Source: https://adk.dev/a2a/quickstart-consuming-java/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "google_adk_a2a_extension": {
-      "last_attempted": "2026-05-13",
-      "action": "added",
-      "size_before": 0,
-      "size_after": 3667,
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 3615,
+      "size_after": 3610,
       "fetch_status": "success",
-      "notes": "WAVE-2 a2a deep-fetch 2026-05-13. ADK-specific extension to the A2A protocol: state propagation, artifact transfer, ADK metadata in AgentCard. Source: https://adk.dev/a2a/a2a-extension/. Fetched via fetch_doc.py (Tier 1 raw HTTP)."
+      "notes": ""
     },
     "xai_files": {
-      "last_attempted": "2026-05-13",
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 8551,
+      "size_after": 22258,
+      "fetch_status": "success",
+      "notes": "Replaced a removed page: now \"Chat with files\"."
+    },
+    "agents_md_standard": {
+      "last_attempted": "2026-12-20",
       "action": "added",
       "size_before": 0,
-      "size_after": 8352,
+      "size_after": 8277,
       "fetch_status": "success",
-      "notes": "Added 2026-05-13 via update_agents/fetch_doc.py (Tier 1 raw HTTP). Sibling of xai_collections. Documents the xAI Files API used by attachment_search server-side tool. 48MB/file limit; agentic-models-only; benefits from prompt caching when reused. Identified in 2026-05-12 research as a gap (xai_collections was prioritized for the knowledge skill grounding). Now cached for completeness of the xAI surface."
+      "notes": ""
+    },
+    "agentskills_overview": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 3390,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agentskills_specification": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 7858,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_advisor_tool": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 40996,
+      "size_after": 114222,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_managed_agents_multi_agent": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 10196,
+      "size_after": 79394,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_managed_agents_overview": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5819,
+      "size_after": 9146,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_managed_agents_quickstart": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5894,
+      "size_after": 48056,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_managed_agents_tools": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 6349,
+      "size_after": 24866,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_skills_best_practices": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 47308,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_skills_enterprise": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 15747,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "anthropic_skills_quickstart": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 48016,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_features_overview": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 29701,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_hooks": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 306024,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_hooks_guide": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 68435,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_memory": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 54945,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_plugins": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 14568,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_skills": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 109529,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "claude_code_subagents": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 113494,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_2_0_overview": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 13517,
+      "size_after": 1856,
+      "fetch_status": "success",
+      "notes": "Upstream split this page by language; see google_adk_2_0_python."
+    },
+    "google_adk_2_0_python": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 7713,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_bigquery_analytics": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 95893,
+      "size_after": 266839,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_context": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 79188,
+      "size_after": 88187,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_data_agents": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5400,
+      "size_after": 12974,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_sessions": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 18121,
+      "size_after": 19971,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_skills": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 22005,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_adk_streaming": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5826,
+      "size_after": 7791,
+      "fetch_status": "success",
+      "notes": "Upstream redirected /streaming/ to /live/."
+    },
+    "google_adk_tools_integrations": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 11144,
+      "size_after": 14582,
+      "fetch_status": "success",
+      "notes": "Fetched from HTML: the Markdown version of this page is a near-empty stub."
+    },
+    "google_agents_overview": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 5322,
+      "size_after": 8615,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_antigravity_agent": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 29743,
+      "size_after": 115436,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_coding_agents": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 7015,
+      "size_after": 13820,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_deep_research_agent": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 43030,
+      "size_after": 114465,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_gemini_cli_skills": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 6415,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_interactions_api": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 9826,
+      "size_after": 21396,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "google_managed_agents": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 32594,
+      "size_after": 78612,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "nous_hermes_agent": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 6674,
+      "size_after": 7141,
+      "fetch_status": "success",
+      "notes": "Docs moved from hermes-agent.nousresearch.com to hermesagent.com (matches the homepage on the NousResearch/hermes-agent repo)."
+    },
+    "openai_codex_agents_md": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 9336,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "openai_codex_skills": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 12288,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "openai_mcp": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 19596,
+      "size_after": 32016,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "openai_models": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 33355,
+      "size_after": 55898,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "openai_sandbox_agents": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 4816,
+      "size_after": 5434,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "openai_sandbox_guide": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 48204,
+      "size_after": 54805,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_build": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 3249,
+      "size_after": 5037,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_skills": {
+      "last_attempted": "2026-12-20",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 17587,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_imagine": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 9679,
+      "size_after": 8789,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_speech_to_text": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 20897,
+      "size_after": 31442,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_text_to_speech": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 52779,
+      "size_after": 62413,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_voice_agent": {
+      "last_attempted": "2026-12-20",
+      "action": "updated",
+      "size_before": 58774,
+      "size_after": 66814,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_agent_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 3164,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 12730,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_custom_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 14890,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "github_copilot_repo_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 23069,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_agent_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 20281,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_agent_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 25396,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_custom_instructions": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 17431,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "vscode_hooks": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 22172,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_agents_window_plugins": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 22087,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "xai_grok_agents_window_rules": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 18315,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_skills": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 16151,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_powers": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 8401,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_steering": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 18532,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_hooks": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 13875,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "kiro_custom_agents": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 7591,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_overview": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 3275,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_specification": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 122276,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_build": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 2975,
+      "fetch_status": "success",
+      "notes": ""
+    },
+    "agent_plugins_clients": {
+      "last_attempted": "2026-12-21",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 6228,
+      "fetch_status": "success",
+      "notes": "Fetched from HTML: the Markdown version omits the client list, which a web component renders."
     }
   }
 }

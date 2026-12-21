@@ -1,8 +1,17 @@
+---
+platform: OpenAI
+label: openai_agents_class
+source_url: https://openai.github.io/openai-agents-python/agents/
+last_fetched: 2026-12-20
+fetch_status: success
+notes: ""
+---
+
 # Agents
 
 Agents are the core building block in your apps. An agent is a large language model (LLM) configured with instructions, tools, and optional runtime behavior such as handoffs, guardrails, and structured outputs.
 
-Use this page when you want to define or customize a single plain `Agent`. If you are deciding how multiple agents should collaborate, read [Agent orchestration](multi_agent.md). If the agent should run inside an isolated workspace with manifest-defined files and sandbox-native capabilities, read [Sandbox agent concepts](sandbox/guide.md).
+Use this page when you want to define or customize a single base `Agent` rather than a `SandboxAgent`. If you are deciding how multiple agents should collaborate, read [Agent orchestration](multi_agent.md). If the agent should run inside an isolated workspace with manifest-defined files and sandbox-native capabilities, read [Sandbox agent concepts](sandbox/guide.md).
 
 The SDK uses the Responses API by default for OpenAI models, but the distinction here is orchestration: `Agent` plus `Runner` lets the SDK manage turns, tools, guardrails, handoffs, and sessions for you. If you want to own that loop yourself, use the Responses API directly instead.
 
@@ -29,15 +38,14 @@ The most common properties of an agent are:
 | --- | --- | --- |
 | `name` | yes | Human-readable agent name. |
 | `instructions` | no | System prompt or dynamic instructions callback. Strongly recommended. See [Dynamic instructions](#dynamic-instructions). |
-| `prompt` | no | OpenAI Responses API prompt configuration. Accepts a static prompt object or a function. See [Prompt templates](#prompt-templates). |
 | `handoff_description` | no | Short description exposed when this agent is offered as a handoff target. |
 | `handoffs` | no | Delegate the conversation to specialist agents. See [handoffs](handoffs.md). |
 | `model` | no | Which LLM to use. See [Models](models/index.md). |
 | `model_settings` | no | Model tuning parameters such as `temperature`, `top_p`, and `tool_choice`. |
 | `tools` | no | Tools the agent can call. See [Tools](tools.md). |
-| `mcp_servers` | no | MCP-backed tools for the agent. See the [MCP guide](mcp.md). |
-| `mcp_config` | no | Fine-tune how MCP tools are prepared, such as strict schema conversion and MCP failure formatting. See the [MCP guide](mcp.md#agent-level-mcp-configuration). |
-| `input_guardrails` | no | Guardrails that run on the first user input for this agent chain. See [Guardrails](guardrails.md). |
+| `mcp_servers` | no | MCP servers that provide MCP-backed tools to the agent. See the [MCP guide](mcp.md). |
+| `mcp_config` | no | Fine-tune how MCP tools are prepared, such as converting their schemas to strict mode and formatting MCP failures. See the [MCP guide](mcp.md#agent-level-mcp-configuration). |
+| `input_guardrails` | no | Check input when this agent starts the run. To also check input when another agent hands off to this agent, enable [input guardrails after a handoff](guardrails.md#input-guardrails-after-a-handoff). |
 | `output_guardrails` | no | Guardrails that run on the final output for this agent. See [Guardrails](guardrails.md). |
 | `output_type` | no | Structured output type instead of plain text. See [Output types](#output-types). |
 | `hooks` | no | Agent-scoped lifecycle callbacks. See [Lifecycle events (hooks)](#lifecycle-events-hooks). |
@@ -45,81 +53,35 @@ The most common properties of an agent are:
 | `reset_tool_choice` | no | Reset `tool_choice` after a tool call (default: `True`) to avoid tool-use loops. See [Forcing tool use](#forcing-tool-use). |
 
 ```python
-from agents import Agent, ModelSettings, function_tool
+from agents import Agent
+from agents.decorators import tool
 
-@function_tool
+
+@tool
 def get_weather(city: str) -> str:
     """returns weather info for the specified city."""
     return f"The weather in {city} is sunny"
 
+
 agent = Agent(
     name="Haiku agent",
     instructions="Always respond in haiku form",
-    model="gpt-5-nano",
+    model="gpt-6.2-sol",
     tools=[get_weather],
 )
 ```
 
 Everything in this section applies to `Agent`. `SandboxAgent` builds on the same ideas, then adds `default_manifest`, `base_instructions`, `capabilities`, and `run_as` for workspace-scoped runs. See [Sandbox agent concepts](sandbox/guide.md).
 
-## Prompt templates
+## Migrating from saved prompts {#prompt-templates}
 
-You can reference a prompt template created in the OpenAI platform by setting `prompt`. This works with OpenAI models using the Responses API.
+OpenAI stopped supporting saved prompt objects on November 30, 2026. Remove `prompt` from your agent configuration and build the instructions and input in your application code.
 
-To use it, please:
+- Use `Agent.instructions` for trusted instructions. Supply a string or a [function that returns instructions](#dynamic-instructions).
+- Pass the input to `Runner.run()`. Keep user-provided values in user messages. If the saved prompt contained multiple messages, preserve their roles and order in the input list.
+- If the saved prompt specified a model, model settings, or tools, configure them on the agent using `Agent.model`, `Agent.model_settings`, and `Agent.tools`.
 
-1. Go to https://platform.openai.com/playground/prompts
-2. Create a new prompt variable, `poem_style`.
-3. Create a system prompt with the content:
-
-    ```
-    Write a poem in {{poem_style}}
-    ```
-
-4. Run the example with the `--prompt-id` flag.
-
-```python
-from agents import Agent
-
-agent = Agent(
-    name="Prompted assistant",
-    prompt={
-        "id": "pmpt_123",
-        "version": "1",
-        "variables": {"poem_style": "haiku"},
-    },
-)
-```
-
-You can also generate the prompt dynamically at run time:
-
-```python
-from dataclasses import dataclass
-
-from agents import Agent, GenerateDynamicPromptData, Runner
-
-@dataclass
-class PromptContext:
-    prompt_id: str
-    poem_style: str
-
-
-async def build_prompt(data: GenerateDynamicPromptData):
-    ctx: PromptContext = data.context.context
-    return {
-        "id": ctx.prompt_id,
-        "version": "1",
-        "variables": {"poem_style": ctx.poem_style},
-    }
-
-
-agent = Agent(name="Prompted assistant", prompt=build_prompt)
-result = await Runner.run(
-    agent,
-    "Say hello",
-    context=PromptContext(prompt_id="pmpt_123", poem_style="limerick"),
-)
-```
+See the [OpenAI migration guide](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object) for steps to recreate and test each prompt version.
 
 ## Context
 
@@ -128,14 +90,24 @@ Agents are generic on their `context` type. Context is a dependency-injection to
 Read the [context guide](context.md) for the full `RunContextWrapper` surface, shared usage tracking, nested `tool_input`, and serialization caveats.
 
 ```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Purchase:
+    id: str
+
+
 @dataclass
 class UserContext:
     name: str
     uid: str
     is_pro_user: bool
 
-    async def fetch_purchases() -> list[Purchase]:
-        return ...
+    async def fetch_purchases(self) -> list[Purchase]:
+        # implement your logic here
+        return []
+
 
 agent = Agent[UserContext](
     ...,
@@ -155,6 +127,7 @@ class CalendarEvent(BaseModel):
     name: str
     date: str
     participants: list[str]
+
 
 agent = Agent(
     name="Calendar extractor",
@@ -200,14 +173,14 @@ customer_facing_agent = Agent(
         refund_agent.as_tool(
             tool_name="refund_expert",
             tool_description="Handles refund questions and requests.",
-        )
+        ),
     ],
 )
 ```
 
 ### Handoffs
 
-Handoffs are sub‑agents the agent can delegate to. When a handoff occurs, the delegated agent receives the conversation history and takes over the conversation. This pattern enables modular, specialized agents that excel at a single task. Read more in the [handoffs](handoffs.md) documentation.
+Configured handoff targets are sub‑agents to which the agent can delegate. When a handoff occurs, the delegated agent receives the conversation history and takes over the conversation. This pattern enables modular, specialized agents that excel at a single task. Read more in the [handoffs](handoffs.md) documentation.
 
 ```python
 from agents import Agent
@@ -228,12 +201,15 @@ triage_agent = Agent(
 
 ## Dynamic instructions
 
-In most cases, you can provide instructions when you create the agent. However, you can also provide dynamic instructions via a function. The function will receive the agent and context, and must return the prompt. Both regular and `async` functions are accepted.
+To vary the instructions by run, set `Agent.instructions` to a regular or `async` function. The SDK passes the run context wrapper and the agent to the function, in that order. The function returns the instruction text.
+
+The [dynamic instructions example](https://github.com/openai/openai-agents-python/blob/main/examples/basic/dynamic_system_prompt.py) uses the run context to choose a response style and passes the user's message separately to `Runner.run()`.
 
 ```python
-def dynamic_instructions(
-    context: RunContextWrapper[UserContext], agent: Agent[UserContext]
-) -> str:
+from agents import Agent, RunContextWrapper
+
+
+def dynamic_instructions(context: RunContextWrapper[UserContext], agent: Agent[UserContext]) -> str:
     return f"The user's name is {context.context.name}. Help them with their questions."
 
 
@@ -259,12 +235,14 @@ The callback context also changes depending on the event:
 
 Typical hook timing:
 
--   `on_agent_start` / `on_agent_end`: when a specific agent begins or finishes producing a final output.
+-   `on_agent_start`: when a specific agent begins running; `on_agent_end`: when that agent finishes producing a final output.
 -   `on_llm_start` / `on_llm_end`: immediately around each model call.
 - `on_tool_start` / `on_tool_end`: around each local tool invocation. For function tools, the hook `context` is typically a `ToolContext`, so you can inspect tool-call metadata such as `tool_call_id`.
 -   `on_handoff`: when control moves from one agent to another.
 
-Use `RunHooks` when you want a single observer for the whole workflow, and `AgentHooks` when one agent needs custom side effects.
+`AgentHooks.on_handoff` runs on the agent handing off control. Its `agent` parameter is the receiving agent, and `source` is the sending agent that owns the hooks. For example, when Triage hands off to Billing, the SDK calls Triage's hook with `agent=Billing` and `source=Triage`.
+
+Use `RunHooks` when you want a single observer for the whole workflow, and `AgentHooks` when you want lifecycle callbacks scoped to a specific agent.
 
 ```python
 from agents import Agent, RunHooks, Runner
@@ -300,7 +278,7 @@ By using the `clone()` method on an agent, you can duplicate an Agent, and optio
 pirate_agent = Agent(
     name="Pirate",
     instructions="Write like a pirate",
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
 )
 
 robot_agent = pirate_agent.clone(
@@ -309,30 +287,37 @@ robot_agent = pirate_agent.clone(
 )
 ```
 
+`clone()` uses `dataclasses.replace`, so it performs a shallow copy. A list attribute that you do not override, such as `tools`, `handoffs`, `mcp_servers`, `input_guardrails`, or `output_guardrails`, remains the exact list held by the original agent. Mutating that list through either agent therefore affects both agents. To give the clone an independent list container, pass a new list, for example `pirate_agent.clone(tools=[*pirate_agent.tools, extra_tool])`. The entries copied into that new list remain the same tool or handoff objects unless you replace those entries too.
+
 ## Forcing tool use
 
 Supplying a list of tools doesn't always mean the LLM will use a tool. You can force tool use by setting [`ModelSettings.tool_choice`][agents.model_settings.ModelSettings.tool_choice]. Valid values are:
 
 1. `auto`, which allows the LLM to decide whether or not to use a tool.
-2. `required`, which requires the LLM to use a tool (but it can intelligently decide which tool).
+2. `required`, which requires the LLM to use a tool and lets it choose among the available tools.
 3. `none`, which requires the LLM to _not_ use a tool.
 4. Setting a specific string e.g. `my_tool`, which requires the LLM to use that specific tool.
+
+For a read-only request, expose only read-only tools. For example, if a user asks for a ticket's status and the only available tools add a comment or close the ticket, `required` can cause the first tool call to change the ticket. `Agent.reset_tool_choice` takes effect only after the agent has used a tool. Use `auto` when the model should also be able to answer without calling a tool.
 
 When you are using OpenAI Responses tool search, named tool choices are more limited: you cannot target bare namespace names or deferred-only tools with `tool_choice`, and `tool_choice="tool_search"` does not target [`ToolSearchTool`][agents.tool.ToolSearchTool]. In those cases, prefer `auto` or `required`. See [Hosted tool search](tools.md#hosted-tool-search) for the Responses-specific constraints.
 
 ```python
-from agents import Agent, Runner, function_tool, ModelSettings
+from agents import Agent, ModelSettings
+from agents.decorators import tool
 
-@function_tool
+
+@tool
 def get_weather(city: str) -> str:
     """Returns weather info for the specified city."""
     return f"The weather in {city} is sunny"
+
 
 agent = Agent(
     name="Weather Agent",
     instructions="Retrieve weather details.",
     tools=[get_weather],
-    model_settings=ModelSettings(tool_choice="get_weather")
+    model_settings=ModelSettings(tool_choice="get_weather"),
 )
 ```
 
@@ -344,78 +329,84 @@ The `tool_use_behavior` parameter in the `Agent` configuration controls how tool
 - `"stop_on_first_tool"`: The output of the first tool call is used as the final response, without further LLM processing.
 
 ```python
-from agents import Agent, Runner, function_tool, ModelSettings
+from agents import Agent
+from agents.decorators import tool
 
-@function_tool
+
+@tool
 def get_weather(city: str) -> str:
     """Returns weather info for the specified city."""
     return f"The weather in {city} is sunny"
+
 
 agent = Agent(
     name="Weather Agent",
     instructions="Retrieve weather details.",
     tools=[get_weather],
-    tool_use_behavior="stop_on_first_tool"
+    tool_use_behavior="stop_on_first_tool",
 )
 ```
 
 - `StopAtTools(stop_at_tool_names=[...])`: Stops if any specified tool is called, using its output as the final response.
 
 ```python
-from agents import Agent, Runner, function_tool
+from agents import Agent
 from agents.agent import StopAtTools
+from agents.decorators import tool
 
-@function_tool
+
+@tool
 def get_weather(city: str) -> str:
     """Returns weather info for the specified city."""
     return f"The weather in {city} is sunny"
 
-@function_tool
+
+@tool
 def sum_numbers(a: int, b: int) -> int:
     """Adds two numbers."""
     return a + b
+
 
 agent = Agent(
     name="Stop At Stock Agent",
     instructions="Get weather or sum numbers.",
     tools=[get_weather, sum_numbers],
-    tool_use_behavior=StopAtTools(stop_at_tool_names=["get_weather"])
+    tool_use_behavior=StopAtTools(stop_at_tool_names=["get_weather"]),
 )
 ```
 
-- `ToolsToFinalOutputFunction`: A custom function that processes tool results and decides whether to stop or continue with the LLM.
+- `ToolsToFinalOutputFunction`: A custom function that processes tool results and decides whether to end the run with a final output or continue processing with the LLM.
 
 ```python
-from agents import Agent, Runner, function_tool, FunctionToolResult, RunContextWrapper
+from agents import Agent, FunctionToolResult, RunContextWrapper
 from agents.agent import ToolsToFinalOutputResult
+from agents.decorators import tool
 from typing import List, Any
 
-@function_tool
+
+@tool
 def get_weather(city: str) -> str:
     """Returns weather info for the specified city."""
     return f"The weather in {city} is sunny"
 
+
 def custom_tool_handler(
-    context: RunContextWrapper[Any],
-    tool_results: List[FunctionToolResult]
+    context: RunContextWrapper[Any], tool_results: List[FunctionToolResult]
 ) -> ToolsToFinalOutputResult:
     """Processes tool results to decide final output."""
     for result in tool_results:
         if result.output and "sunny" in result.output:
             return ToolsToFinalOutputResult(
-                is_final_output=True,
-                final_output=f"Final weather: {result.output}"
+                is_final_output=True, final_output=f"Final weather: {result.output}"
             )
-    return ToolsToFinalOutputResult(
-        is_final_output=False,
-        final_output=None
-    )
+    return ToolsToFinalOutputResult(is_final_output=False, final_output=None)
+
 
 agent = Agent(
     name="Weather Agent",
     instructions="Retrieve weather details.",
     tools=[get_weather],
-    tool_use_behavior=custom_tool_handler
+    tool_use_behavior=custom_tool_handler,
 )
 ```
 

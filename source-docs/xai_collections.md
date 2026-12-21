@@ -1,16 +1,27 @@
+---
+platform: xAI
+label: xai_collections
+source_url: https://docs.grok.com/developers/tools/collections-search
+last_fetched: 2026-12-20
+fetch_status: success
+notes: ""
+---
+
 #### Tools
 
-# Collections Search Tool
+Tools
 
-[View as Markdown](</developers/tools/collections-search.md>)
+# Collections search tool
 
-[Create API key](<https://console.x.ai/team/default/api-keys>)[Try Playground](<https://console.x.ai/team/default/chat-playground>)
+·[View as Markdown](</developers/tools/collections-search.md>)
+
+[Create API key](<https://console.x.ai/team/default/api-keys?utm_source=docs&utm_medium=referral&utm_campaign=developers-tools-collections-search&utm_content=article-api-key>)[Try Playground](<https://console.x.ai/team/default/chat?utm_source=docs&utm_medium=referral&utm_campaign=developers-tools-collections-search&utm_content=playground-cta>)[Meet grok-4.7](<https://spacexsi.com/news/grok-4-7>)
 
 The collections search tool enables Grok to search through your uploaded knowledge bases \(collections\), allowing it to retrieve relevant information from your documents to provide more accurate and contextually relevant responses. This tool is particularly powerful for analyzing complex documents like financial reports, legal contracts, or technical documentation, where Grok can autonomously search through multiple documents and synthesize information to answer sophisticated analytical questions.
 
 For an introduction to Collections, please check out the [Collections documentation](</developers/files/collections>).
 
-## Key Capabilities
+## Key capabilities
 
   * **Document Retrieval** : Search across uploaded files and collections to find relevant information
   * **Semantic Search** : Find documents based on meaning and context, not just keywords
@@ -18,7 +29,7 @@ For an introduction to Collections, please check out the [Collections documentat
   * **RAG Applications** : Power retrieval-augmented generation workflows
   * **Multi-format Support** : Search across PDFs, text files, CSVs, and other supported formats
 
-## When to Use Collections Search
+## When to use collections search
 
 The collections search tool is particularly valuable for:
 
@@ -31,7 +42,7 @@ The collections search tool is particularly valuable for:
 
 * * *
 
-## SDK Support
+## SDK support
 
 The collections search tool is available across multiple SDKs and APIs with different naming conventions:
 
@@ -42,9 +53,9 @@ OpenAI Responses API| `file_search`| Compatible with OpenAI's API format
   
 This tool is also supported in all Responses API compatible SDKs.
 
-## Implementation Example
+## Implementation example
 
-### End-to-End Financial Analysis Example
+### End-to-end financial analysis example
 
 This comprehensive example demonstrates analyzing Tesla's SEC filings using the collections search tool. It covers:
 
@@ -55,6 +66,133 @@ This comprehensive example demonstrates analyzing Tesla's SEC filings using the 
   5. Receiving cited responses and tool usage information
 
 This pattern is applicable to any document analysis workflow where you need to search through and reason over multiple documents.
+    
+    
+    import { Grok } from '@grok/sdk';
+    import { codeExecution, collectionsSearch } from '@grok/sdk/tools';
+    
+    const client = new Grok();
+    
+    const response = await client.responses.create({
+      model: 'grok-4.7',
+      input:
+        'How many consumer vehicles did Tesla produce in total in 2024 and 2025? ' +
+        'Show your working and cite your sources.',
+      tools: [
+        collectionsSearch({ vector_store_ids: ['your_collection_id_here'], max_num_results: 10 }),
+        codeExecution(),
+      ],
+    });
+    
+    console.log(response.toText());
+    
+    
+    import { createOpenAI } from '@ai-sdk/openai';
+    import { streamText } from 'ai';
+    
+    const openai = createOpenAI({
+      baseURL: 'https://api.grok.com/v1',
+      apiKey: process.env.XAI_API_KEY,
+    });
+    
+    const result = streamText({
+      model: openai('grok-4.7'),
+      prompt: 'What documents do you have access to?',
+      tools: {
+        file_search: openai.tools.fileSearch({
+          vectorStoreIds: ['your-vector-store-id'],
+          maxNumResults: 5,
+        }),
+      },
+    });
+    
+    
+    import os
+    from openai import OpenAI
+    
+    # Using OpenAI SDK with xAI API (requires pre-created collection)
+    api_key = os.getenv("XAI_API_KEY")
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://api.grok.com/v1",
+    )
+    
+    # Note: You must create the collection and upload documents first using either the xAI console (console.x.ai) or the xAI SDK
+    # The collection_id below should be replaced with your actual collection ID
+    response = client.responses.create(
+        model="grok-4.7",
+        input=[
+            {
+                "role": "user",
+                "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources.",
+            },
+        ],
+        tools=[
+            {
+                "type": "file_search",
+                "vector_store_ids": ["your_collection_id_here"],  # Replace with actual collection ID
+                "max_num_results": 10
+            },
+            {"type": "code_interpreter"},  # Enable code execution for calculations
+        ],
+    )
+    
+    print(response)
+    
+    
+    import os
+    import requests
+    
+    # Using raw requests (requires pre-created collection)
+    url = "https://api.grok.com/v1/responses"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
+    }
+    payload = {
+        "model": "grok-4.7",
+        "input": [
+            {
+                "role": "user",
+                "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources."
+            }
+        ],
+        "tools": [
+            {
+                "type": "file_search",
+                "vector_store_ids": ["your_collection_id_here"],  # Replace with actual collection ID
+                "max_num_results": 10,
+            },
+            {"type": "code_interpreter"}  # Enable code execution for calculations
+        ]
+    }
+    response = requests.post(url, headers=headers, json=payload)
+    print(response.json())
+    
+    
+    # Using curl (requires pre-created collection)
+    curl https://api.grok.com/v1/responses \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $XAI_API_KEY" \
+      -d '{
+      "model": "grok-4.7",
+      "input": [
+        {
+          "role": "user",
+          "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources."
+        }
+      ],
+      "tools": [
+        {
+          "type": "file_search",
+          "vector_store_ids": ["your_collection_id_here"],
+          "max_num_results": 10
+        },
+        {
+          "type": "code_interpreter"
+        }
+      ]
+    }'
     
     
     import asyncio
@@ -108,7 +246,7 @@ This pattern is applicable to any document analysis workflow where you need to s
     
         # Step 3: Create a chat with collections search enabled
         chat = client.chat.create(
-            model="grok-4.3",  # Use a reasoning model for better analysis
+            model="grok-4.7",  # Use a reasoning model for better analysis
             tools=[
                 collections_search(
                     collection_ids=[response.collection_id],
@@ -151,116 +289,8 @@ This pattern is applicable to any document analysis workflow where you need to s
         print(latest_response.tool_calls)
     if __name__ == "__main__":
         asyncio.run(main())
-    
-    
-    import os
-    from openai import OpenAI
-    
-    # Using OpenAI SDK with xAI API (requires pre-created collection)
-    api_key = os.getenv("XAI_API_KEY")
-    client = OpenAI(
-        api_key=api_key,
-        base_url="https://api.x.ai/v1",
-    )
-    
-    # Note: You must create the collection and upload documents first using either the xAI console (console.x.ai) or the xAI SDK
-    # The collection_id below should be replaced with your actual collection ID
-    response = client.responses.create(
-        model="grok-4.3",
-        input=[
-            {
-                "role": "user",
-                "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources.",
-            },
-        ],
-        tools=[
-            {
-                "type": "file_search",
-                "vector_store_ids": ["your_collection_id_here"],  # Replace with actual collection ID
-                "max_num_results": 10
-            },
-            {"type": "code_interpreter"},  # Enable code execution for calculations
-        ],
-    )
-    
-    print(response)
-    
-    
-    import { createOpenAI } from '@ai-sdk/openai';
-    import { streamText } from 'ai';
-    
-    const openai = createOpenAI({
-      baseURL: 'https://api.x.ai/v1',
-      apiKey: process.env.XAI_API_KEY,
-    });
-    
-    const result = streamText({
-      model: openai('grok-4.3'),
-      prompt: 'What documents do you have access to?',
-      tools: {
-        file_search: openai.tools.fileSearch({
-          vectorStoreIds: ['your-vector-store-id'],
-          maxNumResults: 5,
-        }),
-      },
-    });
-    
-    
-    import os
-    import requests
-    
-    # Using raw requests (requires pre-created collection)
-    url = "https://api.x.ai/v1/responses"
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
-    }
-    payload = {
-        "model": "grok-4.3",
-        "input": [
-            {
-                "role": "user",
-                "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources."
-            }
-        ],
-        "tools": [
-            {
-                "type": "file_search",
-                "vector_store_ids": ["your_collection_id_here"],  # Replace with actual collection ID
-                "max_num_results": 10,
-            },
-            {"type": "code_interpreter"}  # Enable code execution for calculations
-        ]
-    }
-    response = requests.post(url, headers=headers, json=payload)
-    print(response.json())
-    
-    
-    # Using curl (requires pre-created collection)
-    curl https://api.x.ai/v1/responses \
-      -H "Content-Type: application/json" \
-      -H "Authorization: Bearer $XAI_API_KEY" \
-      -d '{
-      "model": "grok-4.3",
-      "input": [
-        {
-          "role": "user",
-          "content": "How many consumer vehicles did Tesla produce in total in 2024 and 2025? Show your working and cite your sources."
-        }
-      ],
-      "tools": [
-        {
-          "type": "file_search",
-          "vector_store_ids": ["your_collection_id_here"],
-          "max_num_results": 10
-        },
-        {
-          "type": "code_interpreter"
-        }
-      ]
-    }'
 
-## Example Output
+## Example output
 
 When you run the Python xAI SDK example above, you'll see output like this showing the complete workflow from collection creation to the final analyzed response:
 
@@ -312,7 +342,7 @@ Output
     like Model 3, Model Y, Model S, Model X, and Cybertruck (excluding Tesla Semi or other 
     non-consumer products).
     
-    #### Step 1: 2024 Production
+    #### Step 1: 2024 production
     Based on Tesla's official quarterly production and delivery reports (aggregated from SEC 
     filings and press releases referenced in the collections), Tesla produced **1,773,443 
     consumer vehicles in 2024**.
@@ -321,7 +351,7 @@ Output
       - Q3 2024: 469,796 produced
       - Q4 2024: 459,445 produced
     
-    #### Step 2: 2025 Production
+    #### Step 2: 2025 production
     The Q3 2025 10-Q filing explicitly states: "In 2025, we produced approximately 1,220,000 
     consumer vehicles [...] through the third quarter."
       - This is the sum of Q1, Q2, and Q3 2025 production
@@ -348,7 +378,7 @@ Output
     Tool Calls:
     ... (omitted for brevity)
 
-### Understanding Collections Citations
+### Understanding collections citations
 
 When using the collections search tool, citations follow a special URI format that uniquely identifies the source documents:
 
@@ -356,7 +386,6 @@ Text
     
     
     collections://collection_id/files/file_id
-    
 
 For example:
 
@@ -364,18 +393,17 @@ Text
     
     
     collections://collection_3be0eec8-ee8e-4a18-a9d4-fb70a3150d64/files/file_d4d1a968-9037-4caa-8eca-47a1563f28ab
-    
 
 **Format Breakdown:**
 
-  * **`collections://`** : Protocol identifier indicating this is a collection-based citation
-  * **`collection_id`** : The unique identifier of the collection that was searched \(e.g., `collection_3be0eec8-ee8e-4a18-a9d4-fb70a3150d64`\)
+  * **`collections:/ /`**: Protocol identifier indicating this is a collection-based citation
+  * **`collection_ id`**: The unique identifier of the collection that was searched \(e.g., `collection_3be0eec8-ee8e-4a18-a9d4-fb70a3150d64`\)
   * **`files/`** : Path segment indicating file-level reference
-  * **`file_id`** : The unique identifier of the specific document file that was referenced \(e.g., `file_d4d1a968-9037-4caa-8eca-47a1563f28ab`\)
+  * **`file_ id`**: The unique identifier of the specific document file that was referenced \(e.g., `file_d4d1a968-9037-4caa-8eca-47a1563f28ab`\)
 
 These citations represent all the documents from your collections that Grok referenced during its search and analysis. Each citation points to a specific file within a collection, allowing you to trace back exactly which uploaded documents contributed to the final response.
 
-### Key Observations
+### Key observations
 
   1. **Autonomous Search Strategy** : Grok autonomously performs 13 different searches across the documents, progressively refining queries to find specific quarterly and annual production data.
 
@@ -389,15 +417,42 @@ These citations represent all the documents from your collections that Grok refe
 
 * * *
 
-## Combining Collections Search with Web Search/X-Search
+## Combining collections search with web Search/X-search
 
 One of the most powerful patterns is combining the collections search tool with web search/x-search to answer questions that require both your internal knowledge base and real-time external information. This enables sophisticated analysis that grounds responses in your proprietary data while incorporating current market intelligence, news, and public sentiment.
 
-### Example: Internal Data + Market Intelligence
+### Example: Internal data + market intelligence
 
 Building on the Tesla example above, let's analyze how market analysts view Tesla's performance based on the production numbers from our internal documents:
-
-Python
+    
+    
+    import { codeExecution, collectionsSearch, webSearch, xSearch } from '@grok/sdk/tools';
+    
+    async function hybridAnalysis(client, collectionId, model) {
+      const stream = await client.responses.create({
+        model,
+        input:
+          "Based on Tesla's actual production figures in my documents (collection), what is the " +
+          'current market and analyst sentiment on their 2024-2025 vehicle production performance?',
+        tools: [
+          collectionsSearch({ vector_store_ids: [collectionId] }),
+          webSearch(),
+          xSearch(),
+          codeExecution(),
+        ],
+        stream: true,
+      });
+    
+      const citations = [];
+      const response = await stream
+        .on('server_tool_call', (call) => console.log(`\nCalling tool: ${call.type}`))
+        .on('text', (text) => process.stdout.write(text))
+        .on('citation', (citation) => citations.push(citation.url))
+        .done();
+    
+      console.log('\n\nCitations:', citations);
+      console.log('\n\nTool Usage:', response.usage.server_side_tool_usage_details);
+    }
     
     
     import asyncio
@@ -452,7 +507,7 @@ Python
         print("\n\nTool Usage:")
         print(latest_response.server_side_tool_usage)
 
-### How It Works
+### How it works
 
 When you provide both `collections_search()` and `web_search()`/`x_search()` tools, Grok autonomously determines the optimal search strategy:
 
@@ -461,7 +516,7 @@ When you provide both `collections_search()` and `web_search()`/`x_search()` too
   3. **Synthesis** : Combines both data sources to provide a comprehensive analysis comparing actual performance against market expectations
   4. **Cited Sources** : Returns citations from both your internal documents \(using `collections://` URIs\) and external web sources \(using `https://` URLs\)
 
-### Example Output Pattern
+### Example output pattern
 
 Output
     
@@ -479,7 +534,7 @@ Output
     Final Response 
     ... (omitted for brevity)
 
-### Use Cases for Hybrid Search
+### Use cases for hybrid search
 
 This pattern is valuable for:
 
@@ -488,7 +543,3 @@ This pattern is valuable for:
   * **Compliance Verification** : Cross-reference internal policies with current regulatory requirements and industry standards
   * **Strategic Planning** : Ground business decisions in both proprietary data and real-time market conditions
   * **Customer Research** : Combine internal customer data with external reviews, social sentiment, and market trends
-
-* * *
-
-Last updated: February 12, 2026

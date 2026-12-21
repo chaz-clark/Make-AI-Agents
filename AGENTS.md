@@ -274,6 +274,22 @@ There is no CLI or build step. The repo is a knowledge base + prompt library, no
 
 The LLM reads the QC meta-skill, reads the target spec, runs the rule set, and returns a structured report. Save the report to `qc_reports/` if you want to keep it.
 
+## Agent skills
+
+These settings are for Matt Pocock's engineering skills (`mattpocock-skills`).
+
+### Issue tracker
+
+GitHub Issues on `chaz-clark/Make-AI-Agents`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: a root `GLOSSARY.md` and `docs/adr/`, created when first needed. Until then, the Domain Terms section below is the glossary. See `docs/agents/domain.md`.
+
 ## Domain Terms
 
 | Term | Definition |

@@ -76,7 +76,7 @@ USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
-DEFAULT_DROPBOX = Path("/Users/chazclar/Documents/GitHub/Make-AI-Agents/source_docs/dropbox")
+DEFAULT_DROPBOX = Path(__file__).resolve().parent.parent / "source-docs" / "dropbox"
 
 CONTENT_SELECTORS = [
     "main article",
@@ -90,6 +90,16 @@ CONTENT_SELECTORS = [
     ".body",
     ".main-content",
 ]
+
+# Sites that serve raw Markdown at <page>.md
+MARKDOWN_HOSTS = {
+    "platform.claude.com", "code.claude.com", "agentskills.io",
+    "developers.openai.com", "learn.chatgpt.com", "docs.x.ai", "docs.grok.com",
+    "code.visualstudio.com", "kiro.dev",
+}
+
+# Sites that serve Markdown when the request asks for it in the Accept header
+ACCEPT_MARKDOWN_HOSTS = {"docs.github.com", "agent-plugins.org"}
 
 CHROME_SELECTORS = (
     "nav, header, footer, .sidebar, .toc, .navigation, "
@@ -207,9 +217,11 @@ def try_github_api_fetch(url, quiet=False):
 
 def fetch_url(url, timeout=30, retries=3):
     """HTTP GET with retries on 429/503."""
+    wants_md = urlparse(url).netloc in ACCEPT_MARKDOWN_HOSTS
     headers = {
         "User-Agent": USER_AGENT,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept": "text/markdown, text/plain;q=0.9" if wants_md
+        else "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         "Cache-Control": "no-cache",
     }
@@ -232,6 +244,55 @@ def fetch_url(url, timeout=30, retries=3):
     if last_exc:
         raise last_exc
     return None
+
+
+def is_markdown_response(r):
+    """True when the server sent Markdown/plain text, which must not go through html_to_md."""
+    ct = r.headers.get("content-type", "").lower()
+    return ("markdown" in ct or "text/plain" in ct) and not r.text.lstrip()[:9].lower().startswith("<!doctype")
+
+
+def markdown_variant(url):
+    """URL of the raw-Markdown twin that some doc sites publish, or None."""
+    parsed = urlparse(url)
+    if parsed.path.endswith((".md", ".md.txt")):
+        return None
+    path = parsed.path.rstrip("/")
+    if parsed.netloc == "adk.dev":
+        return f"https://adk.dev{path}/index.md"
+    if parsed.netloc == "ai.google.dev":
+        return f"https://ai.google.dev{path}.md.txt"
+    if parsed.netloc in MARKDOWN_HOSTS and path:
+        return f"https://{parsed.netloc}{path}.md"
+    return None
+
+
+def meta_refresh_target(html, base_url):
+    """Destination of an HTML meta-refresh redirect stub, or None."""
+    m = re.search(r'http-equiv=["\']?refresh["\']?[^>]*url=([^"\'>\s]+)', html[:5000], re.I)
+    return urljoin(base_url, m.group(1)) if m else None
+
+
+def fetch_page(url):
+    """Fetch a page as Markdown, preferring the site's own .md version.
+    Returns (markdown, response)."""
+    for _ in range(3):
+        variant = markdown_variant(url)
+        if variant:
+            try:
+                r = fetch_url(variant, retries=2)
+                if is_markdown_response(r):
+                    return r.text.strip(), r
+            except requests.RequestException:
+                pass  # no .md twin: use the HTML page
+        r = fetch_url(url)
+        if is_markdown_response(r):
+            return r.text.strip(), r
+        target = meta_refresh_target(r.text, r.url)
+        if not target or target == url:
+            break
+        url = target
+    return html_to_md(r.text), r
 
 
 def html_to_md(html):
@@ -528,17 +589,18 @@ def fetch_one(url, out_path=None, quiet=False, enable_playwright=False):
     # Tier 2: Raw HTTP fetch
     if not quiet and reason != "not_github_io":
         print(f"  → GitHub API failed ({reason}), falling back to HTTP")
-    r = fetch_url(url)
+    md, r = fetch_page(url)
     if not quiet:
-        print(f"  HTTP {r.status_code}  {len(r.text)} bytes HTML")
+        print(f"  HTTP {r.status_code}  {len(r.text)} bytes from {r.url}")
 
-    md = html_to_md(r.text)
     md_size = len(md)
     html_size = len(r.text)
 
     # Detect potential JS-shell (Tier 2 failure → Tier 3)
     is_suspect = False
-    if html_size < 2000:
+    if is_markdown_response(r):
+        pass  # the site's own Markdown; JS-shell checks don't apply
+    elif html_size < 2000:
         is_suspect = True
         suspect_reason = f"HTML < 2KB ({html_size} bytes)"
     elif md_size < 500:
@@ -613,8 +675,7 @@ def check_drift(url, target_path):
         print(f"DRIFT CHECK ERROR: target file not found: {target}")
         return 1
     print(f"→ fetching {url}")
-    r = fetch_url(url)
-    new_md = html_to_md(r.text)
+    new_md, r = fetch_page(url)
     new_size = len(new_md.encode("utf-8"))
     existing_body = strip_front_matter(target.read_text(encoding="utf-8"))
     old_size = len(existing_body.encode("utf-8"))

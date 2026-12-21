@@ -1,0 +1,66 @@
+---
+platform: Open standards
+label: agent_plugins_overview
+source_url: https://agent-plugins.org/
+last_fetched: 2026-12-21
+fetch_status: success
+notes: ""
+---
+
+# Agent Plugins
+
+
+
+Agent Plugins is an open, vendor-neutral standard for packaging [Agent Skills](/plugin-authors/skills), [MCP servers](/plugin-authors/mcp-servers), and [hooks](/plugin-authors/hooks) into portable plugins.
+
+## Why Agent Plugins? [#why-agent-plugins]
+
+AI agent clients have developed their own plugin formats, even when plugins contain the same underlying components. Authors must rearrange or duplicate those components for each client, so a plugin packaged for one client may need adaptation before another can use it.
+
+Agent Plugins defines a small interoperability floor for the parts that can be portable across clients. Shared components can use one predictable structure, while distribution, installation, permissions, user experience, and client-specific capabilities remain under each client's control.
+
+## The portable package [#the-portable-package]
+
+An Agent Plugin is a directory with a required manifest and optional components in fixed locations:
+
+```text
+my-plugin/
+├── plugin.json
+├── skills/
+│   └── summarize/
+│       └── SKILL.md
+├── mcp.json
+└── hooks.json
+```
+
+* `plugin.json` identifies the plugin and the Agent Plugins version it targets.
+* `skills/` contains Agent Skills in the format defined by the Agent Skills specification.
+* `mcp.json` configures connections to local and remote MCP servers.
+* `hooks.json` configures commands that run at defined points in the agent loop.
+
+## Open development [#open-development]
+
+Agent Plugins is openly licensed and developed in public. Its initial Technical Steering Committee includes Core Maintainers from Amazon, Cursor, Microsoft, OpenAI, and Vercel.
+
+Proposals and technical decisions are public, and participation is open to the broader ecosystem. Use [GitHub Discussions](https://github.com/agentplugins/agent-plugins-spec/discussions) for asynchronous collaboration on ideas for new features and material changes, where proposals can establish a concrete portability need and implementer support. When synchronous collaboration on the standard is useful, join the [Agent Plugins Discord](https://discord.gg/692jE8wsmj).
+
+Explore the specification, schemas, governance, and contribution process in the [Agent Plugins specification repository](https://github.com/agentplugins/agent-plugins-spec).
+
+## Choose your path [#choose-your-path]
+
+<Cards>
+  <Card title="Build a plugin" href="/plugin-authors/build-an-agent-plugin" description="Create a portable package and add skills, MCP servers, or hooks." />
+
+  <Card title="Implement a client" href="/client-implementers/implement-an-agent-plugins-client" description="Load, validate, and run Agent Plugins safely." />
+
+  <Card title="Read the specification" href="/specification" description="Consult the complete normative specification." />
+
+  <Card title="Browse the schemas" href="/schemas" description="Use the canonical manifest, MCP, and hooks JSON Schemas." />
+</Cards>
+
+
+---
+
+For a semantic overview of all documentation, see [/sitemap.md](/sitemap.md)
+
+For an index of all available documentation, see [/llms.txt](/llms.txt)
