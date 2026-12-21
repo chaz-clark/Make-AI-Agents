@@ -276,11 +276,19 @@ The LLM reads the QC meta-skill, reads the target spec, runs the rule set, and r
 
 ## Skills
 
-This repo's own skills. The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are generated copies (`uv run scripts/generate_adapters.py`), never edited by hand. Each skill's test results live in `skill-evals/<name>/`.
+This repo's own skills. The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are generated copies (`uv run scripts/generate_adapters.py`), never edited by hand. Test results for our own skills live in `skill-evals/<name>/`.
 
 | Skill | Use it to |
 |---|---|
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
+| `grilling` | question a plan until every decision is settled |
+| `to-spec` | turn the conversation into a spec on the issue tracker |
+| `to-tickets` | split a spec into tickets with their blockers |
+| `writing-for-agents` | write or edit a skill or AGENTS.md |
+| `research` | research a question from primary sources into a Markdown file |
+| `code-review` | review a diff against our standards and its spec |
+
+The last six are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his full plugin: `mattpocock-skills` in Claude Code, or `npx skills add mattpocock/skills` elsewhere.
 
 ## Agent skills
 
