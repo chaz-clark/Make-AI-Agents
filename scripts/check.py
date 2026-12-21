@@ -16,6 +16,9 @@ Fails (exit 1) on:
   - AGENTS.md over 24,000 bytes (Antigravity cuts files off there; Codex at 32 KiB)
   - a skill missing from the AGENTS.md "## Skills" index, or an index row with no skill
   - a stale .claude/skills or .agents/skills copy
+  - an embedded skill (skills/upstream.json) that differs from its recorded version or
+    lacks the upstream licence. These skip the test-result and portable-field rules:
+    they are upstream's files, kept unchanged.
 Warns on AGENTS.md over 200 lines (Anthropic's target for always-loaded files).
 
 Usage: uv run scripts/check.py [--repo-root PATH]
@@ -41,6 +44,7 @@ MIN_EVALS = 3
 AGENTS_MAX_BYTES = 24_000
 AGENTS_WARN_LINES = 200
 RESULTS_DIR = "skill-evals"
+UPSTREAM_RECORD = "skills/upstream.json"
 # Files allowed over the byte limit for now, with the issue that removes the exception.
 BYTE_LIMIT_GRACE = {"AGENTS.md": "#29"}
 
@@ -63,7 +67,44 @@ def skill_hash(skill_dir: Path) -> str:
     return h.hexdigest()
 
 
-def check_skill(skill_dir: Path, root: Path) -> list[str]:
+def full_hash(skill_dir: Path) -> str:
+    """Hash of every file in an embedded skill, so any difference from upstream shows."""
+    h = hashlib.sha256()
+    for p in sorted(skill_dir.rglob("*")):
+        rel = p.relative_to(skill_dir)
+        if p.is_file() and not {"__pycache__", ".DS_Store"} & set(rel.parts):
+            h.update(rel.as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def is_mit_notice(text: str) -> bool:
+    return bool(re.search(r"^Copyright \(c\) ", text, re.M)) and "Permission is hereby granted, free of charge" in text
+
+
+def upstream_record(root: Path) -> dict:
+    f = root / UPSTREAM_RECORD
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"skills": {}}
+
+
+def check_embedded(record: dict, root: Path) -> list[str]:
+    errs = []
+    if record["skills"] and not (record.get("repo") and record.get("version") and record.get("commit")):
+        errs.append(f"{UPSTREAM_RECORD}: repo, version and commit are required")
+    for name, entry in sorted(record["skills"].items()):
+        d = root / "skills" / name
+        if not d.is_dir():
+            errs.append(f"{UPSTREAM_RECORD} lists '{name}', but skills/{name} does not exist")
+            continue
+        lic = d / "LICENSE"
+        if not lic.is_file() or not is_mit_notice(lic.read_text(encoding="utf-8")):
+            errs.append(f"skills/{name}: the upstream MIT copyright and permission notice is missing from LICENSE")
+        if entry.get("sha256") != full_hash(d):
+            errs.append(f"skills/{name}: differs from the recorded upstream version; "
+                        "run: uv run scripts/refresh_upstream_skills.py")
+    return errs
+
+
+def check_skill(skill_dir: Path, root: Path, embedded: bool = False) -> list[str]:
     name = skill_dir.name
     errs: list[str] = []
     md = skill_dir / "SKILL.md"
@@ -95,7 +136,7 @@ def check_skill(skill_dir: Path, root: Path) -> list[str]:
     if "allowed-tools" in fm and not isinstance(fm["allowed-tools"], str):
         errs.append(f"skills/{name}: allowed-tools must be a space-separated string")
     extra = sorted(set(fm) - PORTABLE_FIELDS)
-    if extra and "claude code" not in str(comp or "").lower():
+    if extra and not embedded and "claude code" not in str(comp or "").lower():
         errs.append(
             f"skills/{name}: non-portable fields {extra}; move them under metadata, "
             "or state in compatibility that the skill needs Claude Code"
@@ -104,7 +145,8 @@ def check_skill(skill_dir: Path, root: Path) -> list[str]:
     if lines > MAX_SKILL_LINES:
         errs.append(f"skills/{name}: SKILL.md body is {lines} lines (max {MAX_SKILL_LINES}); move detail to references/")
 
-    errs += check_evals(skill_dir, root)
+    if not embedded:
+        errs += check_evals(skill_dir, root)
     return errs
 
 
@@ -175,8 +217,10 @@ def check_agents_md(root: Path, skills: list[str]) -> tuple[list[str], list[str]
 def run(root: Path) -> tuple[list[str], list[str]]:
     skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir()) if (root / "skills").is_dir() else []
     errs: list[str] = []
+    record = upstream_record(root)
     for d in skill_dirs:
-        errs += check_skill(d, root)
+        errs += check_skill(d, root, embedded=d.name in record["skills"])
+    errs += check_embedded(record, root)
     e, warns = check_agents_md(root, [d.name for d in skill_dirs])
     errs += e
     stale = generate_adapters.run(root, check=True)

@@ -1,0 +1,33 @@
+{
+  "about": "Skills embedded unchanged from another repo. Written by scripts/refresh_upstream_skills.py; add or remove a name under skills, then run it.",
+  "repo": "mattpocock/skills",
+  "license": "MIT",
+  "version": "v1.3.2",
+  "commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+  "skills": {
+    "code-review": {
+      "path": "skills/engineering/code-review",
+      "sha256": "9f0f0804942d9f389afd04c4cae478548d3a9399f82ee0e6e7d613cdd97564e3"
+    },
+    "grilling": {
+      "path": "skills/productivity/grilling",
+      "sha256": "0defb04508d58e6c87e4dc8c1720c62578bf45dbb86d2fa5a9baab8a6f68996d"
+    },
+    "research": {
+      "path": "skills/engineering/research",
+      "sha256": "b47185ea82103760122f556ae9479893aa5c7ac460baa9e9450d46e282b9e3de"
+    },
+    "to-spec": {
+      "path": "skills/engineering/to-spec",
+      "sha256": "c926024c7048ddb698fff5afe2b32b31835361089c13e54901bcdd6592b5f3b3"
+    },
+    "to-tickets": {
+      "path": "skills/engineering/to-tickets",
+      "sha256": "9cb8f3568e500350043cf29a6d7d4fac3b825f281dd94804dede2bbc5e46a5e2"
+    },
+    "writing-for-agents": {
+      "path": "skills/productivity/writing-for-agents",
+      "sha256": "b45162299d9aa78b8655744d82787863bc575b2bf2ccf350d7b0dbcbde112e59"
+    }
+  }
+}
