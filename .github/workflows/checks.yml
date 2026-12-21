@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2 (no floating v10 tag exists)
       - name: Repo check (skills, AGENTS.md limits, skill index, tool copies)
         run: uv run scripts/check.py
       - name: Tests for the check
