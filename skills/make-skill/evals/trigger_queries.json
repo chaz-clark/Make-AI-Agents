@@ -1,0 +1,42 @@
+[
+  {
+    "query": "we keep explaining to the agent how to do our release notes, can you turn that into a skill",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a skill for grading QC reports against our rubric",
+    "should_trigger": true
+  },
+  {
+    "query": "this prompt works great, I want agents to just know how to do it from now on",
+    "should_trigger": true
+  },
+  {
+    "query": "add-source-doc keeps missing the refresh log, improve it and prove it's better",
+    "should_trigger": true
+  },
+  {
+    "query": "should this be a skill or a hook? every PR needs a changelog entry",
+    "should_trigger": true
+  },
+  {
+    "query": "what skills does this repo have?",
+    "should_trigger": false
+  },
+  {
+    "query": "Package our skills so other people can install them.",
+    "should_trigger": false
+  },
+  {
+    "query": "Use the add-source-doc skill to cache this page: https://kiro.dev/docs/powers",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an AGENTS.md for my new repo.",
+    "should_trigger": false
+  },
+  {
+    "query": "research which tools support agent skills and write it up",
+    "should_trigger": false
+  }
+]

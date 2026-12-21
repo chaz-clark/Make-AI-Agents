@@ -281,6 +281,7 @@ This repo's own skills. The source is `skills/<name>/`; `.claude/skills/` and `.
 | Skill | Use it to |
 |---|---|
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
+| `make-skill` | build or improve a skill, tested with and without it; decide skill, rule, hook, MCP server, subagent or plugin |
 | `grilling` | question a plan until every decision is settled |
 | `to-spec` | turn the conversation into a spec on the issue tracker |
 | `to-tickets` | split a spec into tickets with their blockers |
@@ -288,7 +289,7 @@ This repo's own skills. The source is `skills/<name>/`; `.claude/skills/` and `.
 | `research` | research a question from primary sources into a Markdown file |
 | `code-review` | review a diff against our standards and its spec |
 
-The last six are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his full plugin: `mattpocock-skills` in Claude Code, or `npx skills add mattpocock/skills` elsewhere.
+The other six are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his full plugin: `mattpocock-skills` in Claude Code, or `npx skills add mattpocock/skills` elsewhere.
 
 ## Agent skills
 
