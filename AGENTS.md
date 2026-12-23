@@ -67,6 +67,7 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
 | `make-skill` | build or improve a skill, tested with and without it; decide skill, rule, hook, MCP server, subagent or plugin |
 | `make-plugin` | package finished skills for others to install; checks licence, secrets, private data and version; never publishes without a go |
+| `make-agents-md` | write, slim down or check an AGENTS.md: goal cascade, rules that always apply, skills index, 24,000-byte limit |
 | `handle-handoff` | read, apply or write a cross-repo handoff document |
 | `record-lesson` | save a specific, reusable lesson to `knowledge/learned/` |
 | `grilling` | question a plan until every decision is settled |
@@ -80,14 +81,13 @@ The last six are Matt Pocock's, embedded unchanged under his MIT licence at the 
 
 ## Generators not yet converted
 
-These `make-*.md` prompt templates predate skills; open one with your AI tool and state the task. They are being turned into skills (#30, #31). Some still point to `.json` files that were deleted in July 2026: ignore those references.
+These `make-*.md` prompt templates predate skills; open one with your AI tool and state the task. They are being turned into skills (#31); `make-AGENTS.md` is now the `make-agents-md` skill. Some still point to `.json` files that were deleted in July 2026: ignore those references.
 
 | File | Generates |
 |---|---|
 | `make-agent.md`, `make-agent-qc.md` | an agent spec, and its 20-rule QC |
 | `make-orchestrator-agent.md` | a multi-agent orchestrator, for when one agent with skills isn't enough |
 | `make-agent-knowledge.md` | runtime knowledge files (reference, identity or procedural) |
-| `make-AGENTS.md`, `make-AGENTS-qc.md` | a project's `AGENTS.md`, and its QC |
 | `make-gems/` | Gemini Gems: retiring, use `make-skill` instead |
 | `update-agents/` | doc refresh and analysis specs; `fetch_doc.py` fetches a page (`uv run update-agents/fetch_doc.py <url>`) |
 

@@ -1,0 +1,42 @@
+[
+  {
+    "query": "set up an AGENTS.md for this repo",
+    "should_trigger": true
+  },
+  {
+    "query": "our CLAUDE.md is 600 lines, slim it down into a proper AGENTS.md",
+    "should_trigger": true
+  },
+  {
+    "query": "check whether AGENTS.md is still accurate",
+    "should_trigger": true
+  },
+  {
+    "query": "migrate our cursor rules into AGENTS.md",
+    "should_trigger": true
+  },
+  {
+    "query": "the agent instructions file is too long, Codex is cutting it off",
+    "should_trigger": true
+  },
+  {
+    "query": "write a README for this project",
+    "should_trigger": false
+  },
+  {
+    "query": "make a skill for our deploy steps",
+    "should_trigger": false
+  },
+  {
+    "query": "add a line to AGENTS.md saying always use uv",
+    "should_trigger": false
+  },
+  {
+    "query": "what does AGENTS.md do?",
+    "should_trigger": false
+  },
+  {
+    "query": "write an agent spec for a grading assistant",
+    "should_trigger": false
+  }
+]

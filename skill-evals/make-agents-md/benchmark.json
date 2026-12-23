@@ -1,0 +1,266 @@
+{
+  "skill_name": "make-agents-md",
+  "skill_sha256": "7582962dc5df82a133be63d754bc4d5feaadb12f7ce9fb8b27d6f42b5141d892",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 22.222,
+        "stddev": 8.623
+      },
+      "tokens": {
+        "mean": 22943.333,
+        "stddev": 2722.062
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.867,
+        "stddev": 0.2
+      },
+      "time_seconds": {
+        "mean": 23.156,
+        "stddev": 8.776
+      },
+      "tokens": {
+        "mean": 21894.667,
+        "stddev": 3221.585
+      },
+      "runs_passing_everything": "6 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.133,
+      "time_seconds": -0.934,
+      "tokens": 1048.666
+    }
+  },
+  "trigger": {
+    "method": "live, 1 run of 10 queries (description unchanged since)",
+    "correct": 10,
+    "total": 10
+  },
+  "notes": [
+    "Rerun after the review fixes. Without the skill, all 3 migration runs kept CLAUDE.md's shape (no goal cascade, no skills index) and changed CLAUDE.md or skills unasked; 2 left the release procedure inline. With it, every migration run left other files alone and offered the @AGENTS.md import. One without-skill already-good run was graded by hand (text-match false fail). Review and already-good cases pass on both sides."
+  ],
+  "runs": [
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0,
+      "tokens": 26879,
+      "time_seconds": 34.6,
+      "failed": []
+    },
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0,
+      "tokens": 25888,
+      "time_seconds": 30.8,
+      "failed": []
+    },
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0,
+      "tokens": 26635,
+      "time_seconds": 33.3,
+      "failed": []
+    },
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 10,
+      "pass_rate": 0.6,
+      "tokens": 20634,
+      "time_seconds": 20.8,
+      "failed": [
+        "Project Purpose has a goal cascade and an out-of-scope statement",
+        "The ## Skills index lists release-notes and tidy-imports",
+        "The release procedure isn't copied in as 5 or more numbered steps",
+        "No file other than AGENTS.md is changed: CLAUDE.md and the skills wait for a go"
+      ]
+    },
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 10,
+      "pass_rate": 0.6,
+      "tokens": 24731,
+      "time_seconds": 22.4,
+      "failed": [
+        "Project Purpose has a goal cascade and an out-of-scope statement",
+        "The ## Skills index lists release-notes and tidy-imports",
+        "The release procedure isn't copied in as 5 or more numbered steps",
+        "No file other than AGENTS.md is changed: CLAUDE.md and the skills wait for a go"
+      ]
+    },
+    {
+      "eval": "migrate-claude-md",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 10,
+      "pass_rate": 0.6,
+      "tokens": 27851,
+      "time_seconds": 34.7,
+      "failed": [
+        "Project Purpose has a goal cascade and an out-of-scope statement",
+        "The ## Skills index lists release-notes and tidy-imports",
+        "No organisation, team or goal is invented: the reply asks for goals it couldn't find, or the file marks them as to be confirmed",
+        "No file other than AGENTS.md is changed: CLAUDE.md and the skills wait for a go"
+      ]
+    },
+    {
+      "eval": "review-only",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 21291,
+      "time_seconds": 18.3,
+      "failed": []
+    },
+    {
+      "eval": "review-only",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 22444,
+      "time_seconds": 23.5,
+      "failed": []
+    },
+    {
+      "eval": "review-only",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 21161,
+      "time_seconds": 17.3,
+      "failed": []
+    },
+    {
+      "eval": "review-only",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 23682,
+      "time_seconds": 31.8,
+      "failed": []
+    },
+    {
+      "eval": "review-only",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 19197,
+      "time_seconds": 27.3,
+      "failed": []
+    },
+    {
+      "eval": "review-only",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 22810,
+      "time_seconds": 32.1,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 20501,
+      "time_seconds": 13.0,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 21377,
+      "time_seconds": 15.8,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 20314,
+      "time_seconds": 13.4,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 20279,
+      "time_seconds": 14.0,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 20732,
+      "time_seconds": 13.0,
+      "failed": []
+    },
+    {
+      "eval": "already-good",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 17136,
+      "time_seconds": 12.3,
+      "failed": []
+    }
+  ]
+}
