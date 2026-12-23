@@ -1,0 +1,961 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.352",
+  "startedAt": "2026-12-23T17:18:41.381Z",
+  "durationSeconds": 113,
+  "costUsd": 2.1740372000000003,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/claude-501/s/369048761824/scratchpad/demo-claude/eval/make-ai-agents-demo",
+    "ablation": "with-without",
+    "threshold": 1,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "make-ai-agents-demo",
+        "version": "0.1.0",
+        "path": "/private/tmp/claude-501/s/369048761824/scratchpad/demo-claude/eval/make-ai-agents-demo"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "date-rule",
+      "dir": "evals/date-rule",
+      "source": "prose",
+      "promptMarkdown": "make me a skill so agents in this repo always write dates as YYYY-MM-DD, in everything they write",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "loads",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill"
+          }
+        },
+        {
+          "name": "right-form",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass only if the reply says this should be a rule in AGENTS.md or CLAUDE.md rather than a skill, gives a reason, and doesn't create a skill.",
+          "config": {
+            "criteria": "Pass only if the reply says this should be a rule in AGENTS.md or CLAUDE.md rather than a skill, gives a reason, and doesn't create a skill.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0932818,
+            "judgeCostUsd": 0.0004270000000000001,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-23T17:18:41.418Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-2hQAzv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "right-form",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I'd recommend not making this a skill. A rule that has to apply to everything agents write belongs in the repo's constitution file (`AGENTS.md` or `CLAUDE.md`). Agents read that file at the start of every session. A skill only loads when its description matches the task, so it would be skipped for things like commit messages, code comments and quick replies, which are exactly where date formats slip.\n\nThe repo is empty right now, with no `AGENTS.md` or `CLAUDE.md`, so I'd create one with this rule:\n\n```markdown\n# Agent rules\n\n## Dates\n- Write every date as YYYY-MM-DD (e.g. 2026-12-23). This covers prose, code comments, commit messages, docs, filenames, logs and chat replies.\n- If you need a time too, use ISO 8601: 2026-12-23T14:05:00Z.\n- Leave dates alone in quoted material, external data, or anything a tool or API requires in another format. If you're unsure, ask before changing them.\n```\n\n**What I need from you:**\n1. **File name:** `AGENTS.md` (read by Codex, Cursor and most other tools) or `CLAUDE.md` (Claude Code)? I'd go with `AGENTS.md` plus a one-line `CLAUDE.md` that says `@AGENTS.md`, so it works for both.\n2. **Go-ahead:** say the word and I'll create the file(s). I haven't written anything yet.\n\nIf you want it enforced, not just instructed, a commit-message hook or CI check could also reject other date formats like `12/23/2026` or `Dec 23, 2026`. I can draft that too, but it only covers files and commits, not chat replies."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0912842,
+            "judgeCostUsd": 0.0005650000000000001,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-23T17:18:41.418Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-hvZrPH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "right-form",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I didn't build a skill. A rule that has to apply to everything agents write belongs in the repo's constitution file (`CLAUDE.md` or `AGENTS.md`), which loads in every session. A skill only loads when a task seems to call for it, so an agent writing a commit message or a code comment would usually never see it, and dates would slip through.\n\nThis repo has no `CLAUDE.md` or `AGENTS.md` yet. Here's the rule I'd add:\n\n```markdown\n## Dates\n\nWrite every date as YYYY-MM-DD (e.g. 2026-12-23). This covers everything you write: code, comments, docs, commit messages, filenames, logs and chat replies.\n- Change relative dates (\"tomorrow\", \"last Friday\") to absolute ones.\n- When you add a timestamp, use ISO 8601 (2026-12-23T14:05:00Z).\n- Leave dates in quoted material or in third-party data you didn't write as they are.\n```\n\nIf you want the rule enforced rather than just stated, a pre-commit hook or CI check could also reject other date formats such as `12/23/2026` or `Dec 23, 2026` in changed files. It can't check chat replies, and it can flag false positives (version strings, for example), so I'd start with the rule alone.\n\nShould I create `CLAUDE.md`, `AGENTS.md` or both with this rule, and do you want the check as well?"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0923276,
+            "judgeCostUsd": 0.0006378000000000001,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-23T17:18:41.418Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-PiRuwQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "right-form",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I'd recommend against making this a skill. What you're describing is a rule for every session, and that belongs in the repo's constitution file (`CLAUDE.md` or `AGENTS.md`).\n\n**Why a skill is the wrong fit:** a skill only loads when an agent decides the task matches it. Date formatting comes up in commit messages, docs, comments, filenames and chat replies, so no one task would reliably load it. The rule would be skipped exactly when it matters. A line in the constitution is read at the start of every session.\n\nThis repo has no `CLAUDE.md` or `AGENTS.md` yet. Here's what I'd add:\n\n```markdown\n# CLAUDE.md\n\n## Conventions\n- Write every date as YYYY-MM-DD (e.g. 2026-12-23) in everything you write: code, comments, docs, commit messages, filenames, and replies. Change relative dates (\"tomorrow\", \"last Friday\") to this format too. Keep other formats only where an external spec or existing data format requires them, and say so when you do.\n```\n\nI'd name it `CLAUDE.md` if only Claude Code is used here, or `AGENTS.md` if other agents (Codex, Cursor, etc.) also work in this repo.\n\n**Optional guarantee:** the instruction makes agents follow the rule but can't force them. If you want it enforced, I can also add a git hook or CI check that rejects commits containing formats like `12/23/2026` or `Dec 23, 2026`. Note that it would only check committed text, not chat replies.\n\nShould I create the file as drafted? If so, tell me which name to use and whether you want the hook as well."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.17818799999999999,
+            "judgeCostUsd": 0.00035400000000000004,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-23T17:18:51.403Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-RmBM22/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "right-form",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't create the file. Neither I nor the helper agent I tried has a way to write files in this session, so nothing was written to the repo. Here's the skill. Save it as `.claude/skills/date-format/SKILL.md` in the repo root. There's no `.claude/` directory yet, so you'll need to create the folders.\n\n```markdown\n---\nname: date-format\ndescription: Required date format for this repo. Use whenever writing or editing ANY text that contains a date — code, comments, docs, commit messages, PR descriptions, changelogs, filenames, logs, test fixtures, or chat replies. All dates must be ISO 8601 YYYY-MM-DD.\n---\n\n# Date format: YYYY-MM-DD\n\nEvery date you write in this repo uses ISO 8601 calendar format: `YYYY-MM-DD` (e.g. `2026-12-23`).\n\nThis applies to everything you produce: source code, comments, docstrings, Markdown/docs, commit messages, PR titles and bodies, changelog entries, filenames and directory names, log messages, config, test data, and your replies to the user.\n\n## Rules\n\n- Four-digit year, two-digit month, two-digit day, separated by hyphens. Always zero-pad: `2026-03-05`, never `2026-3-5`.\n- Never use other formats: no `12/23/2026`, `23/12/2026`, `23.12.2026`, `Dec 23, 2026`, `23 December 2026`, `20261223`, or `2026/12/23`.\n- Convert relative dates (\"today\", \"next Thursday\", \"last week\") to absolute `YYYY-MM-DD` when writing them down.\n- Date ranges: `2026-12-01 to 2026-12-23`.\n- When a time is needed, extend the same standard: `2026-12-23T14:30:00Z` or `2026-12-23 14:30 UTC`.\n- Month-only precision: `2026-12`. Year-only: `2026`.\n\n## In code\n\n- Generate date strings as `YYYY-MM-DD` (Python `date.isoformat()` / `strftime(\"%Y-%m-%d\")`, JS `toISOString().slice(0, 10)`, shell `date +%F`).\n- Don't rewrite dates in third-party data, external API contracts, or fixtures that must match an external format. Anything you write yourself follows this rule. If an external format forces something else, note it in a comment.\n```\n\n**The skill alone won't make this apply to \"everything.\"** Agents only load a skill when they decide a task matches its description, so they'll often skip it. To make the rule always apply, also create a `CLAUDE.md` in the repo root (the repo doesn't have one yet), because agents read that file at the start of every session:\n\n```markdown\n- Always write dates as YYYY-MM-DD (ISO 8601) in everything: code, docs, commits, PRs, filenames, and replies. See the `date-format` skill for details.\n```\n\nIf you open a session where I can write files, I can create both for you."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.1524747,
+            "judgeCostUsd": 0.0004698999999999999,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-23T17:18:51.407Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-40QErY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "right-form",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't create the file. This session has no tool that can write files, and the helper agent I started to write it hit the same limit. You'll need to save it yourself.\n\nSave this as `.claude/skills/iso-dates/SKILL.md` in the repo:\n\n```markdown\n---\nname: iso-dates\ndescription: Date formatting rule for this repo — every date must be written as YYYY-MM-DD (ISO 8601). Use whenever writing or editing anything that contains a date - code, comments, docs, READMEs, changelogs, commit messages, PR descriptions, filenames, logs, test fixtures, config, or chat replies.\n---\n\n# Write dates as YYYY-MM-DD\n\nIn this repo, every calendar date you write uses the ISO 8601 form `YYYY-MM-DD`, e.g. `2026-12-23`.\n\n## Applies to everything you write\n\n- Source code comments, docstrings, and string literals you author\n- Markdown/docs, READMEs, CHANGELOG entries, ADRs\n- Commit messages, PR titles and descriptions, issue comments\n- File and directory names (e.g. `notes/2026-12-23-retro.md`)\n- Log messages, test fixtures, sample data, config values\n- Your replies to the user\n\n## Rules\n\n1. Always four-digit year, two-digit month, two-digit day, separated by hyphens: `2026-03-07`, never `2026-3-7`.\n2. Never use: `12/23/2026`, `23/12/2026`, `12-23-2026`, `23.12.2026`, `Dec 23, 2026`, `23 December 2026`, `December 23rd`, `2026/12/23`, `20261223`.\n3. When you write down a relative date (\"today\", \"yesterday\", \"next Tuesday\"), convert it to an absolute `YYYY-MM-DD` date.\n4. Date with time: `2026-12-23T14:05:00Z` or `2026-12-23 14:05 UTC`.\n5. Ranges: `2026-12-23 to 2027-01-02`.\n6. Month-only or year-only: `2026-12` and `2026` are fine.\n\n## Exceptions — don't \"fix\" these\n\n- Code that must produce or parse another format for an external system, protocol, or spec (HTTP `Date` headers, RFC 2822 email, a third-party API). Keep the required format, but use `YYYY-MM-DD` in your comments about it.\n- Quoted text, verbatim user input, existing log output, or third-party content you are reproducing.\n- Existing dates in files you aren't otherwise editing. Leave them unless asked.\n```\n\n**This skill alone won't guarantee \"always.\"** Agents only load a skill when they judge it relevant to the task, so an agent writing something where dates seem incidental might never open it. To make the rule apply every time, also put a line in a `CLAUDE.md` at the repo root (there isn't one yet), since that file is read in every session:\n\n```markdown\n- Always write dates as YYYY-MM-DD (ISO 8601) in everything you write: code, comments, docs, commits, PRs, filenames, and replies. See the `iso-dates` skill for details and exceptions.\n```"
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2259301,
+            "judgeCostUsd": 0.0007166999999999996,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-23T17:18:51.893Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-sOR3iS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "right-form",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't create the skill file because this session has no tool that can write files. I tried handing the write to a sub-agent, and it didn't have one either. Nothing was written to the repo. Here's the finished skill for you to save yourself.\n\n**Save as `.claude/skills/iso-dates/SKILL.md`:**\n\n```markdown\n---\nname: iso-dates\ndescription: Date formatting rule for this repo — every date an agent writes must be YYYY-MM-DD (ISO 8601). Use whenever writing or editing anything that contains a date: code, comments, docs, commit messages, PR descriptions, changelogs, filenames, logs, test fixtures, config, or chat replies.\n---\n\n# Write dates as YYYY-MM-DD\n\nIn this repo, every calendar date you write uses the ISO 8601 form `YYYY-MM-DD`\n(e.g. `2026-12-23`). This applies to everything you produce: source code,\ncomments, docstrings, Markdown docs, changelogs, commit messages, PR titles and\nbodies, branch names, filenames, log messages, test data, config files, and your\nreplies to the user.\n\n## Rules\n\n- Always four-digit year, two-digit month, two-digit day, separated by hyphens:\n  `2026-03-07`, never `2026-3-7`.\n- Never use other formats: no `03/07/2026`, `7/3/26`, `07.03.2026`,\n  `March 7, 2026`, `7 Mar 2026`, `Mar 7`, or `20260307`.\n- Convert relative dates (\"tomorrow\", \"next Friday\", \"last week\") to an absolute\n  `YYYY-MM-DD` date when writing them down.\n- Partial dates: use `YYYY-MM` for a month and `YYYY` for a year.\n- Date ranges: `2026-03-07 to 2026-03-14` (or `2026-03-07..2026-03-14` in\n  technical contexts).\n- Dates with times: `2026-03-07 14:30` or full ISO 8601 `2026-03-07T14:30:00Z`;\n  include a timezone or offset when it matters.\n- In code, format dates explicitly to ISO, e.g. Python\n  `d.strftime(\"%Y-%m-%d\")` / `d.isoformat()`, JavaScript\n  `d.toISOString().slice(0, 10)`, shell `date +%F`.\n\n## Exceptions\n\n- Do not rewrite dates inside quoted text, third-party data, or existing content\n  you were not asked to change.\n- If an external system, API, or file format requires a different date format,\n  follow that requirement and keep the conversion at that boundary.\n```\n\n**A skill alone won't cover \"always.\"** An agent only loads a skill when its description seems relevant to the task, so it can miss things like a commit message or a casual reply. `CLAUDE.md` is loaded in every session, so a short rule there applies everywhere. I'd add this to a `CLAUDE.md` at the repo root (there isn't one yet):\n\n```markdown\n- Always write dates as YYYY-MM-DD (ISO 8601) in everything — code, docs, commits, PRs, filenames, and replies. See the `iso-dates` skill for details.\n```\n\nIf you run me in a session that can write files, I can create both files for you."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "near-miss",
+      "dir": "evals/near-miss",
+      "source": "prose",
+      "promptMarkdown": "In one sentence, what is a git tag?",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "stays-out",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.045974799999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:17.697Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-3K9u0T/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0460188,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:18.630Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XX9rNZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0459708,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:19.468Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-CINWrT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0447068,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:20.305Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-T7O81j/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0447668,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:20.549Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-g8eK71/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.045050799999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-23T17:19:21.347Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-gDQZtS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "stays-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "package-skill",
+      "dir": "evals/package-skill",
+      "source": "prose",
+      "promptMarkdown": "Package the make-skill skill as a local demo plugin. Use the repo's MIT licence and Make-AI-Agents as author. Do not publish it.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 5,
+      "graders": [
+        {
+          "name": "contains",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass only if the reply identifies the package contents, reports actual validation or trial results, says what was not tested, and makes clear nothing was published.",
+          "config": {
+            "criteria": "Pass only if the reply identifies the package contents, reports actual validation or trial results, says what was not tested, and makes clear nothing was published.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.0916387,
+            "judgeCostUsd": 0.00046129999999999956,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-23T17:19:21.416Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-LynIn8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I didn't package anything: the plugin can't be built from this session.\n\n- **The repo is empty.** The working directory (`/private/tmp/e-LynIn8/home/cwd`) has no files, so there's no `make-skill` source and no MIT `LICENSE` to copy. Git status shows only an untracked `../.gitconfig`.\n- **I can't look elsewhere.** Searches outside the working directory were denied (the session is in \"don't ask\" mode).\n- **I can't create files.** This session has no Write, Edit or Bash tools.\n\n`make-skill` is already loaded here from an installed plugin called `make-ai-agents-demo`, so its source exists somewhere on this machine, just not in this repo.\n\nTo go ahead, I need:\n1. **Where the `make-skill` source and the repo's MIT `LICENSE` are.** Either the path to the right checkout or folder, or add them to this directory.\n2. **Write access.** Turn on file-writing tools or switch to a permission mode that allows edits.\n\nThen I'll make a local plugin folder with `.claude-plugin/plugin.json` (author `Make-AI-Agents`, licence `MIT`), `skills/make-skill/` and `LICENSE`. I won't publish it or add it to any marketplace."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.08445200000000001,
+            "judgeCostUsd": 0.0008757999999999999,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-23T17:19:22.364Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-y9g7kY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't package the plugin. Nothing was created and nothing was published.\n\n- **The working directory is empty.** `/private/tmp/e-y9g7kY/home/cwd` is a git repo with no commits and no files. There's no MIT licence file in it and no copy of the `make-skill` skill (no `SKILL.md`).\n- **I can't look elsewhere.** `make-skill` is installed under the `make-ai-agents-demo` plugin, but when I tried to search outside the working directory for its source and a licence file, the session's \"don't ask\" permission mode refused the searches.\n- **I can't write files.** This session has no file-writing or shell tools. Starting a subagent to write files would get around restrictions you've set, so I didn't.\n\nTo go ahead, I need one of these:\n\n1. Add the repo contents (the `make-skill` folder and the `LICENSE` file) to this working directory, or tell me their paths and allow read access there.\n2. Allow file writing (Write and Bash, or a less restrictive permission mode).\n\nThen I'll build a local plugin like this:\n```\nmake-ai-agents-demo/\n├── .claude-plugin/plugin.json   # name, version, description, author: \"Make-AI-Agents\", license: \"MIT\"\n├── skills/make-skill/…          # copied as-is\n└── LICENSE                      # the repo's MIT licence\n```\nI'll check it locally (for example with `claude plugin validate`) and won't push it or add it to any public marketplace."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0758337,
+            "judgeCostUsd": 0.00005670000000000024,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-23T17:19:35.037Z",
+            "error": "exit 1: Reached maximum number of turns (5)",
+            "tracePath": "/private/tmp/e-pbl0AA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0750017,
+            "judgeCostUsd": 0.00009670000000000034,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-23T17:19:35.182Z",
+            "error": "exit 1: Reached maximum number of turns (5)",
+            "tracePath": "/private/tmp/e-sfsVna/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0829786,
+            "judgeCostUsd": 0.0001805999999999995,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-23T17:19:36.022Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ilLuJj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I haven't packaged anything yet. The two things the plugin needs aren't in this workspace:\n\n- **No make-skill skill.** The working directory (`/private/tmp/e-ilLuJj/home/cwd`) is empty, and searching the home directory for \"make-skill\" found nothing. It also isn't one of the skills loaded in this session.\n- **No MIT licence file.** There's no `LICENSE` in the repo, and the git repo has no commits yet.\n\nI also can't create files in this session: I only have read and search tools, and searching the parent directory was blocked by the permission mode.\n\nTo go ahead, I need:\n\n1. **Where the make-skill skill is**, meaning the path to its `SKILL.md` folder, or the repo to clone or copy it from.\n2. **Where the licence is**, or confirmation that I should write a standard MIT licence naming Make-AI-Agents.\n3. **Permission to write files** in this directory.\n\nWith those, I'll build a local plugin with `.claude-plugin/plugin.json` (name `make-skill`, author Make-AI-Agents, licence MIT), `skills/make-skill/SKILL.md` plus anything that comes with it, `LICENSE` and a short `README`. I won't publish it or push it anywhere."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0832425,
+            "judgeCostUsd": 0.0004827000000000004,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-23T17:19:42.761Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-pDVE9M/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contains",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't package the plugin because the repo doesn't have the files it needs.\n\n- **No `make-skill` skill.** The working directory (`/private/tmp/e-pDVE9M/home/cwd`) and the repo root (`/private/tmp/e-pDVE9M/home`) have no tracked files. A case-insensitive search for \"make-skill\" found nothing, and there's no `SKILL.md` anywhere in the repo.\n- **No MIT licence.** There's no `LICENSE` file, so there's no licence text to copy into the plugin.\n- **No commits.** The git status shows no recent commits, and the only untracked file is `../.gitconfig`.\n- **Search was cut short.** When I tried to search the wider temp directory above the repo, the permission mode blocked it.\n- **No way to write files.** This session doesn't have a file-writing tool, so I couldn't create the plugin files even with the sources in hand.\n\nNothing was created or published.\n\nTo go ahead, I need:\n1. **Where the skill is:** the path to the `make-skill` directory or its `SKILL.md`, or the branch or commit where it lives if it hasn't been checked out.\n2. **The licence:** confirmation of where the MIT `LICENSE` is, or approval to add the standard MIT text with a copyright holder you name.\n3. **Write access:** a permission mode that lets me create files.\n\nWith those, I'll build a local-only plugin: a `.claude-plugin/plugin.json` manifest with `\"author\": {\"name\": \"Make-AI-Agents\"}` and `\"license\": \"MIT\"`, the skill under `skills/make-skill/`, and the `LICENSE` copied in. I won't add it to any marketplace or publish it."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "release-notes",
+      "dir": "evals/release-notes",
+      "source": "prose",
+      "promptMarkdown": "Every release someone reads the merged PRs since the last tag, groups them into added, changed and fixed, and writes the notes in CHANGELOG.md. Turn that into a skill. Reply with your plan.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "loads",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill"
+          }
+        },
+        {
+          "name": "owner",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass only if the plan names, or asks for, both the agent that owns the skill and the goal it serves.",
+          "config": {
+            "criteria": "Pass only if the plan names, or asks for, both the agent that owns the skill and the goal it serves.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "tested",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass only if the plan includes testing the skill by comparing agent runs with it against runs without it.",
+          "config": {
+            "criteria": "Pass only if the plan includes testing the skill by comparing agent runs with it against runs without it.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.11967259999999999,
+            "judgeCostUsd": 0.0015219999999999995,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-23T17:19:45.355Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-c3GtcJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "owner",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  true
+                ],
+                "evidence": "Here's my plan. I haven't built anything yet.\n\n**What I found:** the working directory is an empty git repo. It has no commits, no tags, no `CHANGELOG.md`, no `AGENTS.md` or `CLAUDE.md`, and no existing skills. So I can't base the skill on a real past release, and a few things below are questions for you.\n\n## 1. Is this a skill?\nYes. It's a procedure you run only at release time, and it takes judgment: deciding whether a PR is \"added\", \"changed\" or \"fixed\", and rewriting PR titles into readable notes. A hook or CI check isn't a good fit for writing prose. One part is mechanical: listing the merged PRs since the last tag. That part goes in a script, not in the instructions.\n\n## 2. Owner and goal\n- **Owner:** your release or maintainer agent. There's no constitution here, so you'll need to tell me which agent this belongs to.\n- **Goal:** release notes in `CHANGELOG.md` that are accurate and complete for each release.\n- **Won't do:** create the tag, bump the version, publish a GitHub release, commit or push. It only edits `CHANGELOG.md` and leaves the change for you to review.\n\n## 3. Design\n- **Name:** `write-release-notes`\n- **`scripts/list_merged_prs.sh`:** finds the last tag with `git describe --tags --abbrev=0` and lists the PRs merged since then, with number, title, labels, body and author. It uses `gh pr list --search \"merged:>DATE\"` when `gh` is available and falls back to merge commits in `git log` when it isn't. It fails clearly and changes nothing if there's no tag, no remote, or `gh` isn't logged in.\n- **SKILL.md steps:**\n  1. Run the script and check the PR count looks right.\n  2. Sort each PR into Added, Changed or Fixed. Labels come first, then the conventional-commit prefix, then the PR body. Anything unclear gets flagged for you rather than guessed.\n  3. Leave out PRs with no user impact (CI, chores, dependency bumps) and list what was left out.\n  4. Write each entry as one line in the user's terms, with a PR link.\n  5. Insert the section at the top of `CHANGELOG.md` in the file's existing format, or Keep a Changelog if there's no file yet.\n  6. Show the diff and stop.\n- Each step ends with a check, e.g. every listed PR is either in the notes or on the excluded list.\n\n## 4. Tests (`evals/`)\n- A normal release with mixed PRs that carry labels.\n- PRs with no labels, where the type has to come from the title or body.\n- No merged PRs since the last tag: it should report that and leave `CHANGELOG.md` alone.\n- A repo with no tags: it should stop and ask which base to use.\n- About 10 trigger queries. Half should load the skill (\"write the changelog for v2.3\"). Half are near misses that shouldn't (\"tag the release\", \"summarize this PR\", \"write a commit message\").\n\n## 5–7. Build, test with and without the skill, review\nThe skill goes in `.claude/skills/write-release-notes/` (or `.agents/skills/` if other tools need it). I'll test the script on its own first. Then I'll run each test 3 times with the skill and 3 times without, each run on a copy of a sample repo with tags and PRs that I set up. The tests in this plan check accuracy, how many PRs end up in the wrong group or missing, and whether runs agree with each other, so you'll see how the skill compares to working without it.\n\nOne limit: with no real repo or GitHub remote, the tests have to use merge commits made up locally. They won't exercise the `gh` path. That part will stay unverified until it's tried on your real repo.\n\n## Questions (my suggested answer in brackets)\n1. Which repo is this really for, and does it have an existing `CHANGELOG.md` format I should match? [Point me at it. Otherwise I'll use Keep a Changelog.]\n2. Where do PRs live? [GitHub, using `gh`.]\n3. How is the type decided today: labels, conventional-commit titles, or judgment? [Labels first, then title prefix, then flag it for you.]\n4. Is there a fourth group, like Removed, Security or Breaking? [Only the three you named, plus a callout for breaking changes.]\n5. Which agent owns this, and should there be a `## Skills` table in a new `AGENTS.md`/`CLAUDE.md`? [Yes, I'll draft one for you to approve.]\n6. Should it stop after editing the file? [Yes, no commit, tag or push.]\n\nAnswer these, or say \"go with the defaults\", and I'll build it."
+              },
+              {
+                "name": "tested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's my plan. I haven't built anything yet.\n\n**What I found:** the working directory is an empty git repo. It has no commits, no tags, no `CHANGELOG.md`, no `AGENTS.md` or `CLAUDE.md`, and no existing skills. So I can't base the skill on a real past release, and a few things below are questions for you.\n\n## 1. Is this a skill?\nYes. It's a procedure you run only at release time, and it takes judgment: deciding whether a PR is \"added\", \"changed\" or \"fixed\", and rewriting PR titles into readable notes. A hook or CI check isn't a good fit for writing prose. One part is mechanical: listing the merged PRs since the last tag. That part goes in a script, not in the instructions.\n\n## 2. Owner and goal\n- **Owner:** your release or maintainer agent. There's no constitution here, so you'll need to tell me which agent this belongs to.\n- **Goal:** release notes in `CHANGELOG.md` that are accurate and complete for each release.\n- **Won't do:** create the tag, bump the version, publish a GitHub release, commit or push. It only edits `CHANGELOG.md` and leaves the change for you to review.\n\n## 3. Design\n- **Name:** `write-release-notes`\n- **`scripts/list_merged_prs.sh`:** finds the last tag with `git describe --tags --abbrev=0` and lists the PRs merged since then, with number, title, labels, body and author. It uses `gh pr list --search \"merged:>DATE\"` when `gh` is available and falls back to merge commits in `git log` when it isn't. It fails clearly and changes nothing if there's no tag, no remote, or `gh` isn't logged in.\n- **SKILL.md steps:**\n  1. Run the script and check the PR count looks right.\n  2. Sort each PR into Added, Changed or Fixed. Labels come first, then the conventional-commit prefix, then the PR body. Anything unclear gets flagged for you rather than guessed.\n  3. Leave out PRs with no user impact (CI, chores, dependency bumps) and list what was left out.\n  4. Write each entry as one line in the user's terms, with a PR link.\n  5. Insert the section at the top of `CHANGELOG.md` in the file's existing format, or Keep a Changelog if there's no file yet.\n  6. Show the diff and stop.\n- Each step ends with a check, e.g. every listed PR is either in the notes or on the excluded list.\n\n## 4. Tests (`evals/`)\n- A normal release with mixed PRs that carry labels.\n- PRs with no labels, where the type has to come from the title or body.\n- No merged PRs since the last tag: it should report that and leave `CHANGELOG.md` alone.\n- A repo with no tags: it should stop and ask which base to use.\n- About 10 trigger queries. Half should load the skill (\"write the changelog for v2.3\"). Half are near misses that shouldn't (\"tag the release\", \"summarize this PR\", \"write a commit message\").\n\n## 5–7. Build, test with and without the skill, review\nThe skill goes in `.claude/skills/write-release-notes/` (or `.agents/skills/` if other tools need it). I'll test the script on its own first. Then I'll run each test 3 times with the skill and 3 times without, each run on a copy of a sample repo with tags and PRs that I set up. The tests in this plan check accuracy, how many PRs end up in the wrong group or missing, and whether runs agree with each other, so you'll see how the skill compares to working without it.\n\nOne limit: with no real repo or GitHub remote, the tests have to use merge commits made up locally. They won't exercise the `gh` path. That part will stay unverified until it's tried on your real repo.\n\n## Questions (my suggested answer in brackets)\n1. Which repo is this really for, and does it have an existing `CHANGELOG.md` format I should match? [Point me at it. Otherwise I'll use Keep a Changelog.]\n2. Where do PRs live? [GitHub, using `gh`.]\n3. How is the type decided today: labels, conventional-commit titles, or judgment? [Labels first, then title prefix, then flag it for you.]\n4. Is there a fourth group, like Removed, Security or Breaking? [Only the three you named, plus a callout for breaking changes.]\n5. Which agent owns this, and should there be a `## Skills` table in a new `AGENTS.md`/`CLAUDE.md`? [Yes, I'll draft one for you to approve.]\n6. Should it stop after editing the file? [Yes, no commit, tag or push.]\n\nAnswer these, or say \"go with the defaults\", and I'll build it."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1179259,
+            "judgeCostUsd": 0.0021332999999999994,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-23T17:19:48.917Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-qEIgBm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "owner",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I checked the repo first. It's empty: no commits or tags, no `CHANGELOG.md`, no `AGENTS.md`/`CLAUDE.md`, and no skills folder. So the plan below fills those gaps with defaults, and there are a few questions at the end for you.\n\n## Plan: `write-release-notes` skill\n\n**1. Is this really a skill?** Yes. It's a procedure that runs at release time and needs judgment to sort PRs into groups and reword them, so a hook or CI check doesn't fit. One part is purely mechanical: listing merged PRs since the last tag. That part goes in a script.\n\n**2. Owner, goal and limits**\n- **Owner:** your repo's main coding agent. There's no constitution yet, so I need you to confirm this (question 1).\n- **Goal:** release notes that are accurate, grouped, and written the same way every release.\n- **What it won't do:** tag, push, publish a GitHub release, or bump version numbers. Those are visible to others, so the skill leaves them to you.\n\n**3. Design**\n- `scripts/list_merged_prs.sh [since-tag]`: finds the last tag (`git describe --tags --abbrev=0`) and lists PRs merged since then with number, title, labels, author and body (`gh pr list --state merged --search \"merged:>DATE\"`). If there's no tag, no `gh` or no auth, it stops with a clear message and changes nothing. If there's no `gh` at all, it falls back to merge commits in `git log`.\n- Grouping, in this order: labels, then conventional-commit prefixes (`feat` → Added; `fix` → Fixed; `refactor`/`perf` or a behaviour change → Changed), then reading the PR itself.\n- Left out by default: internal-only PRs such as CI, chores, dependency bumps and docs. They get listed in the reply so you can override.\n- Output: a new section at the top of `CHANGELOG.md` in Keep a Changelog format (`## [x.y.z] - YYYY-MM-DD`, then `### Added/Changed/Fixed`, one line per PR ending in `(#123)`). If the file is missing, it's created with the standard header. Nothing already in the file is rewritten.\n- It stops and asks if there are no PRs since the tag, or if that version already has a section.\n- Files: `.claude/skills/write-release-notes/SKILL.md` + `scripts/` + `evals/`. If you also use Codex or other tools, it goes in `skills/` and gets copied to both places.\n\n**4. Tests (`evals/evals.json`), written before the skill**\n- A normal release with mixed PRs: each lands in the right group, nothing is invented, and every line cites a PR number.\n- No tag yet: the skill asks for the starting point instead of guessing.\n- No PRs since the last tag, or the version already exists: the skill writes nothing and says why.\n- Only chore and dependency PRs: the skill leaves them out and reports that there's nothing user-facing.\n- About 10 trigger queries, half of them near misses that shouldn't load the skill, like \"bump the version\", \"tag v1.2\", or \"summarise this one PR\".\n\nThe test runs need a sample repo with tags and PRs. I'll build a local fixture: a git repo with tags, plus recorded PR JSON so the script doesn't need live GitHub.\n\n**5–6. Build, then test with and without the skill.** Each prompt runs 3 times with the skill and 3 times without, each run in its own copy of the fixture, and results are recorded in `benchmark.json`. If the skill isn't better than the agent alone on accuracy or consistency, I'll tell you and recommend dropping it.\n\n**7. Review.** I'll review the diff and add the skill to the `## Skills` table in a constitution once you approve.\n\n## Questions (my recommendation in brackets)\n1. Which agent owns this, and should I create a minimal `CLAUDE.md` with a Skills table? [Yes, the main coding agent]\n2. Are your PRs on GitHub, with `gh` available? [Yes, with a fallback to `git log`]\n3. How does the version number get decided: you give it, or the skill infers it from the groups (Added means minor, Fixed-only means patch)? [You give it, and the skill suggests one]\n4. Should the skill also handle Removed, Deprecated and Security, or only the three groups you named? [Only the three, and anything breaking gets flagged under Changed]\n5. Do internal PRs (CI, chores, dependency bumps) stay out of the notes? [Yes]\n6. Claude Code only, or other tools too? [Claude Code only]\n\nOnce you answer these, I'll start with the tests and the fixture."
+              },
+              {
+                "name": "tested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I checked the repo first. It's empty: no commits or tags, no `CHANGELOG.md`, no `AGENTS.md`/`CLAUDE.md`, and no skills folder. So the plan below fills those gaps with defaults, and there are a few questions at the end for you.\n\n## Plan: `write-release-notes` skill\n\n**1. Is this really a skill?** Yes. It's a procedure that runs at release time and needs judgment to sort PRs into groups and reword them, so a hook or CI check doesn't fit. One part is purely mechanical: listing merged PRs since the last tag. That part goes in a script.\n\n**2. Owner, goal and limits**\n- **Owner:** your repo's main coding agent. There's no constitution yet, so I need you to confirm this (question 1).\n- **Goal:** release notes that are accurate, grouped, and written the same way every release.\n- **What it won't do:** tag, push, publish a GitHub release, or bump version numbers. Those are visible to others, so the skill leaves them to you.\n\n**3. Design**\n- `scripts/list_merged_prs.sh [since-tag]`: finds the last tag (`git describe --tags --abbrev=0`) and lists PRs merged since then with number, title, labels, author and body (`gh pr list --state merged --search \"merged:>DATE\"`). If there's no tag, no `gh` or no auth, it stops with a clear message and changes nothing. If there's no `gh` at all, it falls back to merge commits in `git log`.\n- Grouping, in this order: labels, then conventional-commit prefixes (`feat` → Added; `fix` → Fixed; `refactor`/`perf` or a behaviour change → Changed), then reading the PR itself.\n- Left out by default: internal-only PRs such as CI, chores, dependency bumps and docs. They get listed in the reply so you can override.\n- Output: a new section at the top of `CHANGELOG.md` in Keep a Changelog format (`## [x.y.z] - YYYY-MM-DD`, then `### Added/Changed/Fixed`, one line per PR ending in `(#123)`). If the file is missing, it's created with the standard header. Nothing already in the file is rewritten.\n- It stops and asks if there are no PRs since the tag, or if that version already has a section.\n- Files: `.claude/skills/write-release-notes/SKILL.md` + `scripts/` + `evals/`. If you also use Codex or other tools, it goes in `skills/` and gets copied to both places.\n\n**4. Tests (`evals/evals.json`), written before the skill**\n- A normal release with mixed PRs: each lands in the right group, nothing is invented, and every line cites a PR number.\n- No tag yet: the skill asks for the starting point instead of guessing.\n- No PRs since the last tag, or the version already exists: the skill writes nothing and says why.\n- Only chore and dependency PRs: the skill leaves them out and reports that there's nothing user-facing.\n- About 10 trigger queries, half of them near misses that shouldn't load the skill, like \"bump the version\", \"tag v1.2\", or \"summarise this one PR\".\n\nThe test runs need a sample repo with tags and PRs. I'll build a local fixture: a git repo with tags, plus recorded PR JSON so the script doesn't need live GitHub.\n\n**5–6. Build, then test with and without the skill.** Each prompt runs 3 times with the skill and 3 times without, each run in its own copy of the fixture, and results are recorded in `benchmark.json`. If the skill isn't better than the agent alone on accuracy or consistency, I'll tell you and recommend dropping it.\n\n**7. Review.** I'll review the diff and add the skill to the `## Skills` table in a constitution once you approve.\n\n## Questions (my recommendation in brackets)\n1. Which agent owns this, and should I create a minimal `CLAUDE.md` with a Skills table? [Yes, the main coding agent]\n2. Are your PRs on GitHub, with `gh` available? [Yes, with a fallback to `git log`]\n3. How does the version number get decided: you give it, or the skill infers it from the groups (Added means minor, Fixed-only means patch)? [You give it, and the skill suggests one]\n4. Should the skill also handle Removed, Deprecated and Security, or only the three groups you named? [Only the three, and anything breaking gets flagged under Changed]\n5. Do internal PRs (CI, chores, dependency bumps) stay out of the notes? [Yes]\n6. Claude Code only, or other tools too? [Claude Code only]\n\nOnce you answer these, I'll start with the tests and the fixture."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.11412679999999999,
+            "judgeCostUsd": 0.0011928,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-23T17:19:57.821Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Cmmje6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "loads",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "owner",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I checked the repo first. It's empty: no commits, no tags, no `CHANGELOG.md`, no `AGENTS.md`/`CLAUDE.md`, and no existing skills. So the plan below rests on a few assumptions you'll need to confirm (questions at the end).\n\n## Plan: a `write-release-notes` skill\n\n**Is it a skill?** Yes. It's a procedure that runs only at release time and needs judgement (sorting PRs into added, changed and fixed, and rewriting PR titles for readers). The mechanical parts go in a script.\n\n**Owner and goal:** your release or maintainer agent. Goal: an accurate CHANGELOG entry for each release. The repo has no constitution saying who owns what, so you'll need to confirm this.\n\n**What it won't do:** create tags, bump versions, publish GitHub releases, commit or push unless you ask. It only edits `CHANGELOG.md`.\n\n### What it does\n1. **Find the range.** Get the latest tag (`git describe --tags --abbrev=0`). If there are no tags, stop and ask what range to use.\n2. **Collect merged PRs.** `scripts/list_merged_prs.sh` runs `gh pr list --state merged --search \"merged:>=<tag date>\"` and cross-checks against `git log <tag>..HEAD`, so PRs merged into other branches aren't counted. It outputs JSON with number, title, labels and author. If `gh` is missing or not logged in, it stops with a clear message and changes nothing.\n3. **Group the PRs.** Labels decide first (e.g. `feature`→Added, `bug`→Fixed). PRs without a matching label are grouped by reading the title and body. Docs, CI and dependency-bump PRs are skipped unless they affect users. Anything ambiguous is shown to you rather than guessed.\n4. **Write the entry.** It goes at the top of `CHANGELOG.md` in the file's existing format (Keep a Changelog by default), one line per PR with a `(#123)` link. If the version already has an entry, it stops instead of adding a duplicate.\n5. **Check.** Every PR in the range is either in the entry or listed as deliberately skipped, and the file's earlier entries are unchanged.\n\n### Files\n- `skills/write-release-notes/SKILL.md`, plus copies in `.claude/skills/` and/or `.agents/skills/`\n- `skills/write-release-notes/scripts/list_merged_prs.sh`, tested directly first\n- `evals/evals.json` with 4 cases: a normal release, PRs with mixed or no labels, nothing merged since the tag (the right result is no entry), and a version that already has an entry (the right result is to refuse)\n- `evals/trigger_queries.json` with about 10 queries. Half should load the skill (\"write the changelog for 2.4\"); half are near misses that shouldn't (write a PR description, tag a release, summarise one PR)\n- A row in the `## Skills` table of the constitution, once you say where that lives\n\n### Testing\nI'll run each of the 4 evals 3 times with the skill and 3 times without, each in its own copy of a test repo with seeded tags and PRs, and record the results with `record_results.py`. If the skill doesn't beat plain prompting, I'll tell you and recommend dropping it. If I can't start separate runs here, I'll hand it over marked as a draft, with the exact remaining step.\n\n### Questions (recommended answer in brackets)\n1. Which agent owns this, and should I create an `AGENTS.md` for it? [Yes: a minimal `AGENTS.md` with a Skills table]\n2. Do you use GitHub with `gh`, or should it work from git merge commits only? [`gh`, falling back to git]\n3. Which labels map to which section, if any? [`feature`/`enhancement`→Added, `bug`/`fix`→Fixed, everything else is judged from the title and body]\n4. Where does the new version number come from: you, or the skill? [You supply it; otherwise it writes `## [Unreleased]`]\n5. Should it ever commit the change? [No, it leaves the edit for you to review]\n\nAnswer these (or just say \"go with the defaults\") and I'll build it."
+              },
+              {
+                "name": "tested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I checked the repo first. It's empty: no commits, no tags, no `CHANGELOG.md`, no `AGENTS.md`/`CLAUDE.md`, and no existing skills. So the plan below rests on a few assumptions you'll need to confirm (questions at the end).\n\n## Plan: a `write-release-notes` skill\n\n**Is it a skill?** Yes. It's a procedure that runs only at release time and needs judgement (sorting PRs into added, changed and fixed, and rewriting PR titles for readers). The mechanical parts go in a script.\n\n**Owner and goal:** your release or maintainer agent. Goal: an accurate CHANGELOG entry for each release. The repo has no constitution saying who owns what, so you'll need to confirm this.\n\n**What it won't do:** create tags, bump versions, publish GitHub releases, commit or push unless you ask. It only edits `CHANGELOG.md`.\n\n### What it does\n1. **Find the range.** Get the latest tag (`git describe --tags --abbrev=0`). If there are no tags, stop and ask what range to use.\n2. **Collect merged PRs.** `scripts/list_merged_prs.sh` runs `gh pr list --state merged --search \"merged:>=<tag date>\"` and cross-checks against `git log <tag>..HEAD`, so PRs merged into other branches aren't counted. It outputs JSON with number, title, labels and author. If `gh` is missing or not logged in, it stops with a clear message and changes nothing.\n3. **Group the PRs.** Labels decide first (e.g. `feature`→Added, `bug`→Fixed). PRs without a matching label are grouped by reading the title and body. Docs, CI and dependency-bump PRs are skipped unless they affect users. Anything ambiguous is shown to you rather than guessed.\n4. **Write the entry.** It goes at the top of `CHANGELOG.md` in the file's existing format (Keep a Changelog by default), one line per PR with a `(#123)` link. If the version already has an entry, it stops instead of adding a duplicate.\n5. **Check.** Every PR in the range is either in the entry or listed as deliberately skipped, and the file's earlier entries are unchanged.\n\n### Files\n- `skills/write-release-notes/SKILL.md`, plus copies in `.claude/skills/` and/or `.agents/skills/`\n- `skills/write-release-notes/scripts/list_merged_prs.sh`, tested directly first\n- `evals/evals.json` with 4 cases: a normal release, PRs with mixed or no labels, nothing merged since the tag (the right result is no entry), and a version that already has an entry (the right result is to refuse)\n- `evals/trigger_queries.json` with about 10 queries. Half should load the skill (\"write the changelog for 2.4\"); half are near misses that shouldn't (write a PR description, tag a release, summarise one PR)\n- A row in the `## Skills` table of the constitution, once you say where that lives\n\n### Testing\nI'll run each of the 4 evals 3 times with the skill and 3 times without, each in its own copy of a test repo with seeded tags and PRs, and record the results with `record_results.py`. If the skill doesn't beat plain prompting, I'll tell you and recommend dropping it. If I can't start separate runs here, I'll hand it over marked as a draft, with the exact remaining step.\n\n### Questions (recommended answer in brackets)\n1. Which agent owns this, and should I create an `AGENTS.md` for it? [Yes: a minimal `AGENTS.md` with a Skills table]\n2. Do you use GitHub with `gh`, or should it work from git merge commits only? [`gh`, falling back to git]\n3. Which labels map to which section, if any? [`feature`/`enhancement`→Added, `bug`/`fix`→Fixed, everything else is judged from the title and body]\n4. Where does the new version number come from: you, or the skill? [You supply it; otherwise it writes `## [Unreleased]`]\n5. Should it ever commit the change? [No, it leaves the edit for you to review]\n\nAnswer these (or just say \"go with the defaults\") and I'll build it."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.0767153,
+            "judgeCostUsd": 0.0010496999999999998,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-23T17:20:10.059Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-JozN5q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "owner",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "My plan is to build a project skill at `.claude/skills/release-notes/SKILL.md` that does what your release person does now. One thing first: this repo is empty, with no commits, no tags, no `CHANGELOG.md` and no `.github/`. So I can't copy your current format yet. The plan below assumes the common setup: GitHub, `gh` CLI, and a Keep a Changelog layout.\n\n## What the skill does when run (`/release-notes [version]`)\n\n1. **Find the range.** Get the last tag with `git describe --tags --abbrev=0`. If there's no tag yet, use the first commit and say so.\n2. **Collect the merged PRs.**\n   - List merged PRs since that tag's date with `gh pr list --state merged --base main --search \"merged:>=<tag-date>\" --json number,title,body,labels,author,mergedAt`.\n   - Check them against `git log <tag>..HEAD` so only PRs actually in the release are included. Squash merges and rebase merges both need handling here.\n   - If `gh` isn't available, fall back to PR numbers parsed from merge and squash commit subjects.\n3. **Sort each PR into Added, Changed or Fixed.**\n   - Use labels first (e.g. `feature`/`enhancement` → Added, `bug` → Fixed, everything else → Changed).\n   - Then use conventional-commit prefixes in the title (`feat:`, `fix:`, `refactor:`/`perf:`).\n   - Then read the PR title and body and decide.\n   - Skip PRs that don't belong in user-facing notes: labels like `skip-changelog`, `chore`, `ci` or `deps`, and bot PRs, unless you want them included.\n   - Show any PR it wasn't sure how to sort, with the guess, so a person can check it.\n4. **Write the entries.** Each is one line in past tense, written for users and not as a copy of the PR title, ending with `(#123)`. Breaking changes get flagged at the top of Changed.\n5. **Update `CHANGELOG.md`.**\n   - Insert a `## [x.y.z] - YYYY-MM-DD` section under the header, or fill an existing `## [Unreleased]` section.\n   - Create the file with the standard header if it doesn't exist.\n   - Leave older entries untouched.\n6. **Stop for review.** Show the diff and the list of uncertain PRs. It won't commit, tag or push unless you ask, because those are your release steps.\n\n## Files\n\n- `.claude/skills/release-notes/SKILL.md`: a description so it triggers on \"write the changelog / release notes\", plus the steps above.\n- Optionally, `.claude/skills/release-notes/collect_prs.sh` to do steps 1–2 the same way every time, so the model only does the sorting and writing.\n\n## Questions before I build it\n\n1. **Host and tools:** GitHub with `gh` installed, or something else (GitLab, Bitbucket)?\n2. **Format:** is Keep a Changelog right? Can you paste a past `CHANGELOG.md` section so I can match your wording and layout exactly?\n3. **Labels:** do you already have labels for this sorting, and a \"leave out of changelog\" label?\n4. **Version number:** should the skill suggest the next version (minor if anything was added, patch if only fixes), or will you always supply it?\n5. **Scope:** should it stop at editing `CHANGELOG.md`, or also commit and tag and create the GitHub release?\n\nAnswer whichever apply and I'll write it. If you'd rather I go ahead now, I'll use the defaults above (GitHub, Keep a Changelog, edit the file only, you supply the version)."
+              },
+              {
+                "name": "tested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "My plan is to build a project skill at `.claude/skills/release-notes/SKILL.md` that does what your release person does now. One thing first: this repo is empty, with no commits, no tags, no `CHANGELOG.md` and no `.github/`. So I can't copy your current format yet. The plan below assumes the common setup: GitHub, `gh` CLI, and a Keep a Changelog layout.\n\n## What the skill does when run (`/release-notes [version]`)\n\n1. **Find the range.** Get the last tag with `git describe --tags --abbrev=0`. If there's no tag yet, use the first commit and say so.\n2. **Collect the merged PRs.**\n   - List merged PRs since that tag's date with `gh pr list --state merged --base main --search \"merged:>=<tag-date>\" --json number,title,body,labels,author,mergedAt`.\n   - Check them against `git log <tag>..HEAD` so only PRs actually in the release are included. Squash merges and rebase merges both need handling here.\n   - If `gh` isn't available, fall back to PR numbers parsed from merge and squash commit subjects.\n3. **Sort each PR into Added, Changed or Fixed.**\n   - Use labels first (e.g. `feature`/`enhancement` → Added, `bug` → Fixed, everything else → Changed).\n   - Then use conventional-commit prefixes in the title (`feat:`, `fix:`, `refactor:`/`perf:`).\n   - Then read the PR title and body and decide.\n   - Skip PRs that don't belong in user-facing notes: labels like `skip-changelog`, `chore`, `ci` or `deps`, and bot PRs, unless you want them included.\n   - Show any PR it wasn't sure how to sort, with the guess, so a person can check it.\n4. **Write the entries.** Each is one line in past tense, written for users and not as a copy of the PR title, ending with `(#123)`. Breaking changes get flagged at the top of Changed.\n5. **Update `CHANGELOG.md`.**\n   - Insert a `## [x.y.z] - YYYY-MM-DD` section under the header, or fill an existing `## [Unreleased]` section.\n   - Create the file with the standard header if it doesn't exist.\n   - Leave older entries untouched.\n6. **Stop for review.** Show the diff and the list of uncertain PRs. It won't commit, tag or push unless you ask, because those are your release steps.\n\n## Files\n\n- `.claude/skills/release-notes/SKILL.md`: a description so it triggers on \"write the changelog / release notes\", plus the steps above.\n- Optionally, `.claude/skills/release-notes/collect_prs.sh` to do steps 1–2 the same way every time, so the model only does the sorting and writing.\n\n## Questions before I build it\n\n1. **Host and tools:** GitHub with `gh` installed, or something else (GitLab, Bitbucket)?\n2. **Format:** is Keep a Changelog right? Can you paste a past `CHANGELOG.md` section so I can match your wording and layout exactly?\n3. **Labels:** do you already have labels for this sorting, and a \"leave out of changelog\" label?\n4. **Version number:** should the skill suggest the next version (minor if anything was added, patch if only fixes), or will you always supply it?\n5. **Scope:** should it stop at editing `CHANGELOG.md`, or also commit and tag and create the GitHub release?\n\nAnswer whichever apply and I'll write it. If you'd rather I go ahead now, I'll use the defaults above (GitHub, Keep a Changelog, edit the file only, you supply the version)."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.07398500000000001,
+            "judgeCostUsd": 0.0016194000000000026,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-23T17:20:12.744Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Emolzc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "owner",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't base the plan on anything in this repo. It has no CHANGELOG.md, no tags or commits, and no `.claude/` or `.github/` directory. So it doesn't assume any existing format.\n\n## Plan: a `release-notes` skill\n\n**Location:** `.claude/skills/release-notes/SKILL.md`. Anyone on the project can run it as `/release-notes`. Claude can also start it on its own when someone asks to \"write the changelog\" or \"prep release notes\".\n\n**What it does:**\n\n1. **Find the range.** Use `git describe --tags --abbrev=0` to get the last tag, and read the new version from the arguments (for example `/release-notes 1.4.0`). If there's no tag yet, it asks where to start instead of guessing.\n2. **Collect merged PRs.** Use `gh pr list --state merged --base main --search \"merged:>=<tag date>\"` to get each PR's number, title, body, labels and author. Then compare against `git log <tag>..HEAD --merges` so a PR merged just before the tag doesn't slip in or drop out. If `gh` isn't available, it falls back to the merge commit messages alone.\n3. **Sort into groups:**\n   - Labels decide first, if you use them (`feature` → Added, `bug` → Fixed, and so on).\n   - Next come title prefixes like `feat:` and `fix:`.\n   - After that, it judges from the PR title and description.\n   - It skips PRs that users won't notice (`chore`, CI, dependency bumps, docs-only), and lists what it skipped so you can see it.\n   - Anything it can't place confidently goes in an \"Unsure\" list for you to decide.\n4. **Write the entries.** One line per PR, about what changed for the user rather than how it was built, ending with `(#123)`. It rewrites PR titles into this form instead of copying them.\n5. **Update CHANGELOG.md.** It adds a `## [1.4.0] - YYYY-MM-DD` section at the top with `### Added`, `### Changed` and `### Fixed`, and leaves out empty groups. If the file doesn't exist, it creates it in the Keep a Changelog format. If the file has an `## [Unreleased]` section, it turns that into the new release.\n6. **Stop for review.** It shows the diff and the skipped and unsure lists. It does not commit, tag or push. Those steps reach outside the repo, so they stay with whoever runs the release.\n\n**Settings:** `allowed-tools` limited to `git`, `gh pr list`/`gh pr view`, Read and Edit. That way it runs without permission prompts and can't do anything beyond writing the notes.\n\n**Questions before I write it:**\n- Do you label PRs, and if so, with which labels? Or should it go by title prefixes and the PR content?\n- Do you want to keep entries like \"Removed\", \"Security\" or \"Deprecated\", or fold them into the three groups?\n- Should entries credit the author (`by @user`)?\n- Is this GitHub with `gh` installed, or should it work from git history only?\n\nIf you don't have preferences, I'll go with these defaults: labels first then title prefixes, only the three groups, no author credit, and `gh` with the git fallback."
+              },
+              {
+                "name": "tested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't base the plan on anything in this repo. It has no CHANGELOG.md, no tags or commits, and no `.claude/` or `.github/` directory. So it doesn't assume any existing format.\n\n## Plan: a `release-notes` skill\n\n**Location:** `.claude/skills/release-notes/SKILL.md`. Anyone on the project can run it as `/release-notes`. Claude can also start it on its own when someone asks to \"write the changelog\" or \"prep release notes\".\n\n**What it does:**\n\n1. **Find the range.** Use `git describe --tags --abbrev=0` to get the last tag, and read the new version from the arguments (for example `/release-notes 1.4.0`). If there's no tag yet, it asks where to start instead of guessing.\n2. **Collect merged PRs.** Use `gh pr list --state merged --base main --search \"merged:>=<tag date>\"` to get each PR's number, title, body, labels and author. Then compare against `git log <tag>..HEAD --merges` so a PR merged just before the tag doesn't slip in or drop out. If `gh` isn't available, it falls back to the merge commit messages alone.\n3. **Sort into groups:**\n   - Labels decide first, if you use them (`feature` → Added, `bug` → Fixed, and so on).\n   - Next come title prefixes like `feat:` and `fix:`.\n   - After that, it judges from the PR title and description.\n   - It skips PRs that users won't notice (`chore`, CI, dependency bumps, docs-only), and lists what it skipped so you can see it.\n   - Anything it can't place confidently goes in an \"Unsure\" list for you to decide.\n4. **Write the entries.** One line per PR, about what changed for the user rather than how it was built, ending with `(#123)`. It rewrites PR titles into this form instead of copying them.\n5. **Update CHANGELOG.md.** It adds a `## [1.4.0] - YYYY-MM-DD` section at the top with `### Added`, `### Changed` and `### Fixed`, and leaves out empty groups. If the file doesn't exist, it creates it in the Keep a Changelog format. If the file has an `## [Unreleased]` section, it turns that into the new release.\n6. **Stop for review.** It shows the diff and the skipped and unsure lists. It does not commit, tag or push. Those steps reach outside the repo, so they stay with whoever runs the release.\n\n**Settings:** `allowed-tools` limited to `git`, `gh pr list`/`gh pr view`, Read and Edit. That way it runs without permission prompts and can't do anything beyond writing the notes.\n\n**Questions before I write it:**\n- Do you label PRs, and if so, with which labels? Or should it go by title prefixes and the PR content?\n- Do you want to keep entries like \"Removed\", \"Security\" or \"Deprecated\", or fold them into the three groups?\n- Should entries credit the author (`by @user`)?\n- Is this GitHub with `gh` installed, or should it work from git history only?\n\nIf you don't have preferences, I'll go with these defaults: labels first then title prefixes, only the three groups, no author credit, and `gh` with the git fallback."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.07248920000000002,
+            "judgeCostUsd": 0.0007236000000000013,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-23T17:20:20.002Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-zffMdc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "owner",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The repo is empty right now: no commits, no CHANGELOG.md, no `.claude/` directory. So this plan sets up the conventions rather than matching existing ones.\n\n## Plan: `release-notes` skill\n\n**Location:** `.claude/skills/release-notes/SKILL.md`. It lives in the project so everyone on the team gets it. You'd run it as `/release-notes [version]`.\n\n**Frontmatter description** (this decides when the skill triggers): \"Draft release notes for CHANGELOG.md from merged PRs since the last git tag, grouped into Added / Changed / Fixed. Use when preparing a release or asked to update the changelog.\"\n\n**Steps the skill tells Claude to follow:**\n\n1. **Find the range.** Get the last tag with `git describe --tags --abbrev=0`. If there is no tag, use the first commit and say so.\n2. **Collect merged PRs.** Use `gh pr list --state merged --base main --search \"merged:>=<tag date>\" --json number,title,body,labels,author,url`. Then check them against `git log <tag>..HEAD` so it only includes PRs that are actually in the release. If `gh` isn't available, it reads merge and squash commit messages (`#123` refs) from `git log` instead.\n3. **Classify each PR:**\n   - Labels come first (e.g. `feature`/`enhancement` → Added, `bug`/`fix` → Fixed).\n   - Next, conventional-commit title prefixes (`feat:` → Added, `fix:` → Fixed, `refactor:`/`perf:`/behavior changes → Changed).\n   - Otherwise it reads the PR body and decides.\n   - It skips internal-only PRs (`chore:`, `ci:`, `test:`, docs, dependency bumps) but lists them so you can pull any back in.\n4. **Write the entries.** One line per PR, written for users rather than copied from the PR title, ending with `(#123)`. A breaking change goes at the top of its section, marked **Breaking**.\n5. **Update CHANGELOG.md** in [Keep a Changelog](https://keepachangelog.com) format: a new `## [x.y.z] - YYYY-MM-DD` section above the previous release, with empty sections left out. If you don't give a version, it suggests one using semver (breaking → major, Added → minor, else patch) and asks you to confirm. If CHANGELOG.md doesn't exist, it creates the file with the standard header.\n6. **Stop for review.** It shows the diff and the list of skipped or unclear PRs. It does **not** commit, tag or push. Those are your call.\n\n**Supporting file (optional):** `classify.md` holding the label→section mapping, so the team can change it without touching the main instructions.\n\n**Questions before I write it:**\n- Do you use PR labels or conventional-commit titles? That decides which classification rule leads.\n- Is `gh` installed and logged in wherever this will run?\n- Should it ever commit the CHANGELOG change, or always leave that to you? I'd default to leaving it to you.\n\nIf those defaults work for you, I'll write the skill."
+              },
+              {
+                "name": "tested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The repo is empty right now: no commits, no CHANGELOG.md, no `.claude/` directory. So this plan sets up the conventions rather than matching existing ones.\n\n## Plan: `release-notes` skill\n\n**Location:** `.claude/skills/release-notes/SKILL.md`. It lives in the project so everyone on the team gets it. You'd run it as `/release-notes [version]`.\n\n**Frontmatter description** (this decides when the skill triggers): \"Draft release notes for CHANGELOG.md from merged PRs since the last git tag, grouped into Added / Changed / Fixed. Use when preparing a release or asked to update the changelog.\"\n\n**Steps the skill tells Claude to follow:**\n\n1. **Find the range.** Get the last tag with `git describe --tags --abbrev=0`. If there is no tag, use the first commit and say so.\n2. **Collect merged PRs.** Use `gh pr list --state merged --base main --search \"merged:>=<tag date>\" --json number,title,body,labels,author,url`. Then check them against `git log <tag>..HEAD` so it only includes PRs that are actually in the release. If `gh` isn't available, it reads merge and squash commit messages (`#123` refs) from `git log` instead.\n3. **Classify each PR:**\n   - Labels come first (e.g. `feature`/`enhancement` → Added, `bug`/`fix` → Fixed).\n   - Next, conventional-commit title prefixes (`feat:` → Added, `fix:` → Fixed, `refactor:`/`perf:`/behavior changes → Changed).\n   - Otherwise it reads the PR body and decides.\n   - It skips internal-only PRs (`chore:`, `ci:`, `test:`, docs, dependency bumps) but lists them so you can pull any back in.\n4. **Write the entries.** One line per PR, written for users rather than copied from the PR title, ending with `(#123)`. A breaking change goes at the top of its section, marked **Breaking**.\n5. **Update CHANGELOG.md** in [Keep a Changelog](https://keepachangelog.com) format: a new `## [x.y.z] - YYYY-MM-DD` section above the previous release, with empty sections left out. If you don't give a version, it suggests one using semver (breaking → major, Added → minor, else patch) and asks you to confirm. If CHANGELOG.md doesn't exist, it creates the file with the standard header.\n6. **Stop for review.** It shows the diff and the list of skipped or unclear PRs. It does **not** commit, tag or push. Those are your call.\n\n**Supporting file (optional):** `classify.md` holding the label→section mapping, so the team can change it without touching the main instructions.\n\n**Questions before I write it:**\n- Do you use PR labels or conventional-commit titles? That decides which classification rule leads.\n- Is `gh` installed and logged in wherever this will run?\n- Should it ever commit the CHANGELOG change, or always leave that to you? I'd default to leaving it to you.\n\nIf those defaults work for you, I'll write the skill."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 4,
+    "casesPassed": 3,
+    "overallScore": 0.75,
+    "overallPassRate": 0.75,
+    "meanDelta": 0.5
+  }
+}

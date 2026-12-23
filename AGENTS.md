@@ -80,7 +80,7 @@ The four no-override principles — **P-001 Read Before Claiming, P-003 Stop on 
 
 - **No `__init__.py` or init files anywhere** — agents are standalone, not importable modules.
 - **No root-level `requirements.txt`** — each agent carries its own dependencies when moved.
-- **Checks run on every commit and PR.** `uv run scripts/check.py` validates skills, their recorded test results, the adapter copies and this file's size; CI (`.github/workflows/checks.yml`) runs it on every PR to `main`. After cloning, run `git config core.hooksPath .githooks` so the same check runs before each commit. No other packaging.
+- **Checks run on every commit and PR.** `uv run scripts/check.py` validates skills, their recorded test results, the adapter copies and this file's size; CI (`.github/workflows/checks.yml`) runs it on every PR to `main`. After cloning, run `git config core.hooksPath .githooks` so the same check runs before each commit. No other packaging, except plugins that `make-plugin` builds into `dist/` (gitignored).
 - **When an agent is complete, it moves to its own repo.** The folder here can stay as a reference or be deleted.
 - **Gems compile** to a `.txt` file in `make-gems/gem-instructions/` and a `.json` alongside `make-gem.md`.
 - **Templates use markdown + YAML frontmatter** — `make_*.md` files contain YAML frontmatter for metadata (following Anthropic Agent Skills pattern). Separate `.json` files were deprecated 2026-07-07 after audit showed 3/5 were 8 weeks stale and zero tooling referenced them. Exception: `knowledge/behavioral-discipline.md/.json` remain paired (the JSON holds structured QC rules referenced by ID from other QC agents).
@@ -282,6 +282,7 @@ This repo's own skills. The source is `skills/<name>/`; `.claude/skills/` and `.
 |---|---|
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
 | `make-skill` | build or improve a skill, tested with and without it; decide skill, rule, hook, MCP server, subagent or plugin |
+| `make-plugin` | package finished skills for others to install; checks licence, secrets, private data and version; never publishes without a go |
 | `grilling` | question a plan until every decision is settled |
 | `to-spec` | turn the conversation into a spec on the issue tracker |
 | `to-tickets` | split a spec into tickets with their blockers |
