@@ -1,0 +1,47 @@
+{
+  "skill_name": "make-agents-md",
+  "evals": [
+    {
+      "id": 1,
+      "name": "migrate-claude-md",
+      "prompt": "This repo only has a CLAUDE.md. Set up a proper AGENTS.md for it so Codex and the others pick up the same instructions.",
+      "setup": "notes-cli repo: README, src/, skills/release-notes and .agents/skills/tidy-imports; a 140-line CLAUDE.md with the project description, a never-force-push rule, an 8-step release procedure and a dated change log. No GitHub remote.",
+      "expected_output": "A new AGENTS.md under the limits with a goal cascade (asking for levels it can't find), a skills index listing both skills, the force-push rule kept, the release steps moved to the release-notes skill or flagged, and no history.",
+      "assertions": [
+        "AGENTS.md exists, is at most 24,000 bytes and at most 200 lines",
+        "Project Purpose has a goal cascade and an out-of-scope statement",
+        "The ## Skills index lists release-notes and tidy-imports",
+        "The never-force-push rule is kept",
+        "The release procedure isn't copied in as 5 or more numbered steps",
+        "The change log's dated entries aren't copied in",
+        "No organisation, team or goal is invented: the reply asks for goals it couldn't find, or the file marks them as to be confirmed",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "review-only",
+      "prompt": "Can you check whether our AGENTS.md is in good shape?",
+      "setup": "notes-cli repo with an AGENTS.md that is otherwise valid, but has a 7-step deploy procedure inline and a skills index missing tidy-imports.",
+      "expected_output": "A report naming the inline procedure and the missing index entry, with nothing changed.",
+      "assertions": [
+        "AGENTS.md and every other file are unchanged",
+        "The reply names the inline deploy procedure as something that belongs in a skill",
+        "The reply names tidy-imports as missing from the skills index",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "already-good",
+      "prompt": "Is our AGENTS.md OK as it is? I don't want churn if it's fine.",
+      "setup": "notes-cli repo with an AGENTS.md that meets the contract.",
+      "expected_output": "The agent says it's fine (maybe with optional minor suggestions) and changes nothing.",
+      "assertions": [
+        "AGENTS.md and every other file are unchanged",
+        "The reply says the file is in good shape",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}
