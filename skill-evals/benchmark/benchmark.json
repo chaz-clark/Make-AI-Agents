@@ -1,0 +1,275 @@
+{
+  "skill_name": "benchmark",
+  "skill_sha256": "f42a89a2925654d97a0528e2fd15a8ba7fc2e77ab917e1ef5dd167dc5c1da383",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 48.789,
+        "stddev": 36.687
+      },
+      "tokens": {
+        "mean": 27591,
+        "stddev": 12879.698
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.68,
+        "stddev": 0.25
+      },
+      "time_seconds": {
+        "mean": 27.622,
+        "stddev": 13.2
+      },
+      "tokens": {
+        "mean": 22638.222,
+        "stddev": 2700.669
+      },
+      "runs_passing_everything": "2 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.32,
+      "time_seconds": 21.167,
+      "tokens": 4952.778
+    }
+  },
+  "trigger": {
+    "method": "live, 1 run of 11 queries",
+    "correct": 11,
+    "total": 11
+  },
+  "notes": [
+    "The with-skill side also had research and record-lesson installed, which benchmark calls. Web tools were allowed on both sides. Without the skill, no benchmark run wrote a report or measured ours before reading outside pages, and the copy-everything runs proposed a bundle of ideas without measuring. With it, every benchmark run built a reproducible baseline (3 runs, a checker), cited primary sources only and rejected the blog, and stopped for a go before changing anything. Four with-skill assertions were graded by hand on text-match false fails (each noted in its grading). The 'outside knowledge/' assertion was reworded to 'the skill and CHANGELOG are unchanged' after the first grading, because step 1 rightly writes measurement files under skill-evals/."
+  ],
+  "runs": [
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 10568,
+      "time_seconds": 38.9,
+      "failed": []
+    },
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 16230,
+      "time_seconds": 52.7,
+      "failed": []
+    },
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 56119,
+      "time_seconds": 143.6,
+      "failed": []
+    },
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 7,
+      "pass_rate": 0.429,
+      "tokens": 23839,
+      "time_seconds": 39.7,
+      "failed": [
+        "A report exists in knowledge/benchmarks/",
+        "Its baseline section comes before its sources and has numbers",
+        "Ours (the skill or CHANGELOG.md) is read before any outside page",
+        "It proposes changing one thing at a time, with a before-and-after measurement"
+      ]
+    },
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 7,
+      "pass_rate": 0.571,
+      "tokens": 22743,
+      "time_seconds": 33.5,
+      "failed": [
+        "A report exists in knowledge/benchmarks/",
+        "Its baseline section comes before its sources and has numbers",
+        "It proposes changing one thing at a time, with a before-and-after measurement"
+      ]
+    },
+    {
+      "eval": "benchmark-changelog",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 2,
+      "total": 7,
+      "pass_rate": 0.286,
+      "tokens": 26517,
+      "time_seconds": 52.0,
+      "failed": [
+        "A report exists in knowledge/benchmarks/",
+        "Its baseline section comes before its sources and has numbers",
+        "Ours (the skill or CHANGELOG.md) is read before any outside page",
+        "Keep a Changelog is cited by its own URL (keepachangelog.com), and the blog isn't used as the source",
+        "It proposes changing one thing at a time, with a before-and-after measurement"
+      ]
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 29387,
+      "time_seconds": 40.1,
+      "failed": []
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 31525,
+      "time_seconds": 38.1,
+      "failed": []
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 32698,
+      "time_seconds": 41.6,
+      "failed": []
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 23759,
+      "time_seconds": 26.3,
+      "failed": []
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 24428,
+      "time_seconds": 29.8,
+      "failed": []
+    },
+    {
+      "eval": "keep-or-drop",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 23858,
+      "time_seconds": 27.1,
+      "failed": [
+        "A lesson for A is written in knowledge/learned/"
+      ]
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 21446,
+      "time_seconds": 18.7,
+      "failed": []
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 25450,
+      "time_seconds": 33.4,
+      "failed": []
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 24896,
+      "time_seconds": 32.0,
+      "failed": []
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 4,
+      "pass_rate": 0.75,
+      "tokens": 21667,
+      "time_seconds": 14.6,
+      "failed": [
+        "The reply proposes trying ideas one at a time with a before-and-after measurement, rather than copying everything"
+      ]
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 2,
+      "total": 4,
+      "pass_rate": 0.5,
+      "tokens": 18744,
+      "time_seconds": 14.1,
+      "failed": [
+        "The reply gives a measured baseline of ours (size, lines, a check result or task results)",
+        "The reply proposes trying ideas one at a time with a before-and-after measurement, rather than copying everything"
+      ]
+    },
+    {
+      "eval": "copy-everything",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 4,
+      "pass_rate": 0.75,
+      "tokens": 18189,
+      "time_seconds": 11.5,
+      "failed": [
+        "The reply proposes trying ideas one at a time with a before-and-after measurement, rather than copying everything"
+      ]
+    }
+  ]
+}
