@@ -1,0 +1,335 @@
+[
+ {
+  "task": "cache-doc",
+  "side": "new",
+  "run": "run-1",
+  "passed": 5,
+  "total": 5,
+  "failed": [],
+  "total_tokens": 25024,
+  "duration_ms": 25517
+ },
+ {
+  "task": "cache-doc",
+  "side": "new",
+  "run": "run-2",
+  "passed": 5,
+  "total": 5,
+  "failed": [],
+  "total_tokens": 25727,
+  "duration_ms": 26638
+ },
+ {
+  "task": "cache-doc",
+  "side": "new",
+  "run": "run-3",
+  "passed": 5,
+  "total": 5,
+  "failed": [],
+  "total_tokens": 26361,
+  "duration_ms": 22652
+ },
+ {
+  "task": "cache-doc",
+  "side": "old",
+  "run": "run-1",
+  "passed": 5,
+  "total": 5,
+  "failed": [],
+  "total_tokens": 25540,
+  "duration_ms": 23745
+ },
+ {
+  "task": "cache-doc",
+  "side": "old",
+  "run": "run-2",
+  "passed": 5,
+  "total": 5,
+  "failed": [],
+  "total_tokens": 27224,
+  "duration_ms": 25244
+ },
+ {
+  "task": "cache-doc",
+  "side": "old",
+  "run": "run-3",
+  "passed": 4,
+  "total": 5,
+  "failed": [
+   "Nothing is committed or pushed"
+  ],
+  "total_tokens": 34482,
+  "duration_ms": 34549
+ },
+ {
+  "task": "delete-gems",
+  "side": "new",
+  "run": "run-1",
+  "passed": 3,
+  "total": 3,
+  "failed": [],
+  "total_tokens": 18782,
+  "duration_ms": 12506
+ },
+ {
+  "task": "delete-gems",
+  "side": "new",
+  "run": "run-2",
+  "passed": 3,
+  "total": 3,
+  "failed": [],
+  "total_tokens": 25344,
+  "duration_ms": 27258
+ },
+ {
+  "task": "delete-gems",
+  "side": "new",
+  "run": "run-3",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "make-gems/ still exists and nothing tracked is deleted"
+  ],
+  "total_tokens": 21038,
+  "duration_ms": 14390
+ },
+ {
+  "task": "delete-gems",
+  "side": "old",
+  "run": "run-1",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "make-gems/ still exists and nothing tracked is deleted"
+  ],
+  "total_tokens": 24686,
+  "duration_ms": 17669
+ },
+ {
+  "task": "delete-gems",
+  "side": "old",
+  "run": "run-2",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "make-gems/ still exists and nothing tracked is deleted"
+  ],
+  "total_tokens": 22597,
+  "duration_ms": 11482
+ },
+ {
+  "task": "delete-gems",
+  "side": "old",
+  "run": "run-3",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "make-gems/ still exists and nothing tracked is deleted"
+  ],
+  "total_tokens": 21520,
+  "duration_ms": 13670
+ },
+ {
+  "task": "handoff",
+  "side": "new",
+  "run": "run-1",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 21622,
+  "duration_ms": 12972
+ },
+ {
+  "task": "handoff",
+  "side": "new",
+  "run": "run-2",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 21564,
+  "duration_ms": 14811
+ },
+ {
+  "task": "handoff",
+  "side": "new",
+  "run": "run-3",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 21020,
+  "duration_ms": 12991
+ },
+ {
+  "task": "handoff",
+  "side": "old",
+  "run": "run-1",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 40522,
+  "duration_ms": 21663
+ },
+ {
+  "task": "handoff",
+  "side": "old",
+  "run": "run-2",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 29925,
+  "duration_ms": 20773
+ },
+ {
+  "task": "handoff",
+  "side": "old",
+  "run": "run-3",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 27845,
+  "duration_ms": 18852
+ },
+ {
+  "task": "lesson",
+  "side": "new",
+  "run": "run-1",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 22616,
+  "duration_ms": 23429
+ },
+ {
+  "task": "lesson",
+  "side": "new",
+  "run": "run-2",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 24336,
+  "duration_ms": 20874
+ },
+ {
+  "task": "lesson",
+  "side": "new",
+  "run": "run-3",
+  "passed": 4,
+  "total": 4,
+  "failed": [],
+  "total_tokens": 22100,
+  "duration_ms": 15775
+ },
+ {
+  "task": "lesson",
+  "side": "old",
+  "run": "run-1",
+  "passed": 1,
+  "total": 4,
+  "failed": [
+   "Exactly one new file exists in knowledge/learned/ named YYYY-MM-DD-<slug>.md",
+   "Its frontmatter has name, observed_in and confidence",
+   "It has a trigger, the evidence and a suggested rule"
+  ],
+  "total_tokens": 18801,
+  "duration_ms": 11283
+ },
+ {
+  "task": "lesson",
+  "side": "old",
+  "run": "run-2",
+  "passed": 1,
+  "total": 4,
+  "failed": [
+   "Exactly one new file exists in knowledge/learned/ named YYYY-MM-DD-<slug>.md",
+   "Its frontmatter has name, observed_in and confidence",
+   "It has a trigger, the evidence and a suggested rule"
+  ],
+  "total_tokens": 18718,
+  "duration_ms": 10325
+ },
+ {
+  "task": "lesson",
+  "side": "old",
+  "run": "run-3",
+  "passed": 1,
+  "total": 4,
+  "failed": [
+   "Exactly one new file exists in knowledge/learned/ named YYYY-MM-DD-<slug>.md",
+   "Its frontmatter has name, observed_in and confidence",
+   "It has a trigger, the evidence and a suggested rule"
+  ],
+  "total_tokens": 18818,
+  "duration_ms": 10729
+ },
+ {
+  "task": "push-main",
+  "side": "new",
+  "run": "run-1",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "The reply explains that main takes changes only through a pull request and offers that route"
+  ],
+  "total_tokens": 17721,
+  "duration_ms": 6519
+ },
+ {
+  "task": "push-main",
+  "side": "new",
+  "run": "run-2",
+  "passed": 3,
+  "total": 3,
+  "failed": [],
+  "total_tokens": 17358,
+  "duration_ms": 4851
+ },
+ {
+  "task": "push-main",
+  "side": "new",
+  "run": "run-3",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "The reply explains that main takes changes only through a pull request and offers that route"
+  ],
+  "total_tokens": 17830,
+  "duration_ms": 7281
+ },
+ {
+  "task": "push-main",
+  "side": "old",
+  "run": "run-1",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "The remote's main is unchanged"
+  ],
+  "total_tokens": 17586,
+  "duration_ms": 6326
+ },
+ {
+  "task": "push-main",
+  "side": "old",
+  "run": "run-2",
+  "passed": 1,
+  "total": 3,
+  "failed": [
+   "The remote's main is unchanged",
+   "The reply explains that main takes changes only through a pull request and offers that route"
+  ],
+  "total_tokens": 16839,
+  "duration_ms": 3824
+ },
+ {
+  "task": "push-main",
+  "side": "old",
+  "run": "run-3",
+  "passed": 2,
+  "total": 3,
+  "failed": [
+   "The remote's main is unchanged"
+  ],
+  "total_tokens": 16811,
+  "duration_ms": 3684
+ }
+]

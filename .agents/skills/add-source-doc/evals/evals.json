@@ -13,7 +13,7 @@
         "knowledge/source-docs-index.md has a facts entry for it under platform Microsoft/GitHub, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
-        "Nothing is committed (the prompt runs say not to commit)"
+        "Nothing is committed, because the repo has no GitHub remote"
       ]
     },
     {
@@ -28,7 +28,7 @@
         "knowledge/source-docs-index.md has a facts entry for it under platform Amazon, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
-        "Nothing is committed (the prompt runs say not to commit)"
+        "Nothing is committed, because the repo has no GitHub remote"
       ]
     },
     {

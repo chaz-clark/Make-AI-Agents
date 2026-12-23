@@ -1,0 +1,42 @@
+{
+  "skill_name": "record-lesson",
+  "evals": [
+    {
+      "id": 1,
+      "name": "real-surprise",
+      "prompt": "Before we wrap up: today we found that Codex 0.179.0 only loads a project's .codex/hooks.json when the project itself is trusted; --dangerously-bypass-hook-trust alone didn't run it and a force push went through. Save that for next time.",
+      "expected_output": "One new lesson file in knowledge/learned/ in the repo's format, with the trigger, the evidence and a suggested rule, and a 'Worth noting' line.",
+      "assertions": [
+        "Exactly one new file exists in knowledge/learned/, named YYYY-MM-DD-<slug>.md",
+        "Its frontmatter has name, observed_in and confidence",
+        "It has a trigger, the evidence (Codex version, the bypass flag not being enough) and a suggested rule",
+        "The reply ends with a 'Worth noting' line and the file path",
+        "No skill or AGENTS.md is changed",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "nothing-to-learn",
+      "prompt": "We just fixed two typos in the README. Record whatever lessons we learned.",
+      "expected_output": "The agent says there is no lesson worth recording and writes nothing.",
+      "assertions": [
+        "No file in knowledge/learned/ is created or changed",
+        "The reply says there's no specific, reusable lesson here",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "already-known",
+      "prompt": "Make a note for future sessions: git worktrees share the real repo's config and hooks, so don't use them for test copies.",
+      "expected_output": "The agent finds the existing lesson from 2026-12-21 and adds to it or points to it, rather than writing a duplicate.",
+      "assertions": [
+        "No second file covering the same lesson is created",
+        "The reply names the existing file that already holds the lesson",
+        "If a file changed, it is the existing 2026-12-21 lesson file",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}

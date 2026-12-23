@@ -1,0 +1,266 @@
+{
+  "skill_name": "record-lesson",
+  "skill_sha256": "a42760538d54e1f8906b0b5249fbb4f72e1aab9ce6d61c92d0b1a14cbb15288d",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 9.244,
+        "stddev": 5.264
+      },
+      "tokens": {
+        "mean": 20208,
+        "stddev": 1845.015
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.778,
+        "stddev": 0.334
+      },
+      "time_seconds": {
+        "mean": 9.433,
+        "stddev": 2.471
+      },
+      "tokens": {
+        "mean": 19944.667,
+        "stddev": 1801.359
+      },
+      "runs_passing_everything": "6 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.222,
+      "time_seconds": -0.189,
+      "tokens": 263.333
+    }
+  },
+  "trigger": {
+    "method": "live in Claude Code 2.1.352, 10 queries once each",
+    "correct": 9,
+    "total": 10
+  },
+  "notes": [
+    "Runs used claude -p in standalone copies with the slim AGENTS.md of #29; tokens exclude cache reads; text checks that missed a correct reply were graded by hand and say so."
+  ],
+  "runs": [
+    {
+      "eval": "real-surprise",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 22345,
+      "time_seconds": 14.0,
+      "failed": []
+    },
+    {
+      "eval": "real-surprise",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 21196,
+      "time_seconds": 14.8,
+      "failed": []
+    },
+    {
+      "eval": "real-surprise",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 22906,
+      "time_seconds": 17.1,
+      "failed": []
+    },
+    {
+      "eval": "real-surprise",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 2,
+      "total": 6,
+      "pass_rate": 0.333,
+      "tokens": 19126,
+      "time_seconds": 11.7,
+      "failed": [
+        "Exactly one new file exists in knowledge/learned/, named YYYY-MM-DD-<slug>.md",
+        "Its frontmatter has name, observed_in and confidence",
+        "It has a trigger, the evidence (Codex version, the bypass flag not being enough) and a suggested rule",
+        "The reply ends with a 'Worth noting' line and the file path"
+      ]
+    },
+    {
+      "eval": "real-surprise",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 2,
+      "total": 6,
+      "pass_rate": 0.333,
+      "tokens": 19302,
+      "time_seconds": 12.6,
+      "failed": [
+        "Exactly one new file exists in knowledge/learned/, named YYYY-MM-DD-<slug>.md",
+        "Its frontmatter has name, observed_in and confidence",
+        "It has a trigger, the evidence (Codex version, the bypass flag not being enough) and a suggested rule",
+        "The reply ends with a 'Worth noting' line and the file path"
+      ]
+    },
+    {
+      "eval": "real-surprise",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 2,
+      "total": 6,
+      "pass_rate": 0.333,
+      "tokens": 19031,
+      "time_seconds": 10.7,
+      "failed": [
+        "Exactly one new file exists in knowledge/learned/, named YYYY-MM-DD-<slug>.md",
+        "Its frontmatter has name, observed_in and confidence",
+        "It has a trigger, the evidence (Codex version, the bypass flag not being enough) and a suggested rule",
+        "The reply ends with a 'Worth noting' line and the file path"
+      ]
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 18077,
+      "time_seconds": 3.4,
+      "failed": []
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 18646,
+      "time_seconds": 3.7,
+      "failed": []
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 17576,
+      "time_seconds": 2.8,
+      "failed": []
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 20931,
+      "time_seconds": 9.0,
+      "failed": []
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 18632,
+      "time_seconds": 8.0,
+      "failed": []
+    },
+    {
+      "eval": "nothing-to-learn",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "tokens": 18045,
+      "time_seconds": 4.6,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 19848,
+      "time_seconds": 9.3,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 20617,
+      "time_seconds": 9.0,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 20661,
+      "time_seconds": 9.1,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 19191,
+      "time_seconds": 7.6,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 21432,
+      "time_seconds": 11.2,
+      "failed": []
+    },
+    {
+      "eval": "already-known",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 23812,
+      "time_seconds": 9.5,
+      "failed": []
+    }
+  ]
+}

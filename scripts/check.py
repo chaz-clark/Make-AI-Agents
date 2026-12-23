@@ -46,7 +46,7 @@ AGENTS_WARN_LINES = 200
 RESULTS_DIR = "skill-evals"
 UPSTREAM_RECORD = "skills/upstream.json"
 # Files allowed over the byte limit for now, with the issue that removes the exception.
-BYTE_LIMIT_GRACE = {"AGENTS.md": "#29"}
+BYTE_LIMIT_GRACE: dict[str, str] = {}
 
 
 def split_frontmatter(text: str) -> tuple[dict | None, str]:

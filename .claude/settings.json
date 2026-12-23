@@ -11,5 +11,19 @@
       "WebFetch(domain:support.google.com)",
       "WebFetch(domain:gemini.google.com)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/hooks/guard_git.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

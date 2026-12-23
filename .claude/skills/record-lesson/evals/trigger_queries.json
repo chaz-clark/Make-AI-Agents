@@ -1,0 +1,42 @@
+[
+  {
+    "query": "save what we learned today for next time",
+    "should_trigger": true
+  },
+  {
+    "query": "that was surprising, write it down so we don't hit it again",
+    "should_trigger": true
+  },
+  {
+    "query": "add this to knowledge/learned: uv needs a writable cache in Codex's sandbox",
+    "should_trigger": true
+  },
+  {
+    "query": "we keep forgetting that Codex rejects 1.1.0 manifests, record it",
+    "should_trigger": true
+  },
+  {
+    "query": "wrap up the session and note anything non-obvious",
+    "should_trigger": true
+  },
+  {
+    "query": "remember that I prefer short answers",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise the PR for the description",
+    "should_trigger": false
+  },
+  {
+    "query": "make a skill for writing release notes",
+    "should_trigger": false
+  },
+  {
+    "query": "update AGENTS.md with the new hook rule",
+    "should_trigger": false
+  },
+  {
+    "query": "what lessons are in knowledge/learned?",
+    "should_trigger": false
+  }
+]

@@ -36,7 +36,8 @@ Every page in `source-docs/` carries a metadata header and appears in `knowledge
 6. **Check the result.** Open the new file and confirm the body is the page's real content, not navigation or an error page. Run `uv run scripts/check.py`.
    Done when: the content is right and the check passes.
 
-7. **Commit, if the user wants it committed.** If they said not to commit, stop here and list the changed files. Otherwise commit them together: the new file, the index, the log and `update-agents/doc-refresh-agent.md`. Say what was added and why, and note "Cascade: none" (consumer repos don't read `source-docs/`).
+7. **Commit it, if the repo is on GitHub.** Check with `git remote -v`. If `origin` is a GitHub repo and the user hasn't said otherwise, commit the four changed files together (the new file, the index, the log and `update-agents/doc-refresh-agent.md`) on a new branch, never on `main`. Say what was added and why, and note "Cascade: none" (consumer repos don't read `source-docs/`). Push, open a PR, and merge it once the required checks pass. If there is no GitHub remote, or the user said not to commit, don't commit: list the changed files and stop.
+   Done when: the PR is merged, or the user has the list of changed files.
 
 ## When the page looks wrong
 
