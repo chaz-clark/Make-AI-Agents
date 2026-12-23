@@ -30,7 +30,9 @@ class Guard(unittest.TestCase):
                   "git push origin main", "git push origin HEAD:main", "git -C . push origin feat:refs/heads/main",
                   "git commit --no-verify -m x", "git commit -nm x", "git push --no-verify origin feat",
                   "git push origin --delete feat", "cd x && git push -f", "gh pr merge 3 --admin --squash",
-                  "echo $(git push -f)", "FOO=1 git push --force"):
+                  "echo $(git push -f)", "FOO=1 git push --force", "git push origin HEAD", "git push -u origin @",
+                  "git -c core.hooksPath=/dev/null commit -m x", "git push origin :feat", "sudo git push -f",
+                  "env git push --force", "command git push -f", "bash -c 'git push -f'", "x; git push -f\n"):
             with self.subTest(c):
                 self.assertIsNotNone(run(c, self.repo))
 
@@ -42,7 +44,9 @@ class Guard(unittest.TestCase):
 
     def test_allows(self):
         for c in ("git status", "git commit -m 'fix -n handling'", "git push -u origin feat/x", "git log --no-walk",
-                  "gh pr merge 3 --squash --delete-branch", "echo git push -f", "git switch main", "grep -n push -r .", ""):
+                  "gh pr merge 3 --squash --delete-branch", "echo git push -f", "git push --tags",
+                  "git commit -m \"$(cat <<'EOF'\nBlocks git push --force and --no-verify\nEOF\n)\"",
+                  "git commit -F - <<EOF\ngit push -f is blocked\nEOF", "git commit -m 'mentions git push -f'", "git switch main", "grep -n push -r .", ""):
             with self.subTest(c):
                 self.assertIsNone(run(c, self.repo))
 
