@@ -50,11 +50,12 @@ Done when: the trial's before and after numbers are in the report.
 
 ## 5. Keep it only if the numbers improve
 
-Run:
+Run this skill's `scripts/compare.py` (from the repo root, `skills/benchmark/scripts/compare.py`):
 
-    python3 scripts/compare.py BEFORE.json AFTER.json --primary pass_rate --better pass_rate=higher --better tokens=lower
+    python3 skills/benchmark/scripts/compare.py BEFORE.json AFTER.json \
+        --primary pass_rate --better pass_rate=higher --better tokens=lower
 
-Each file is a `benchmark.json` from `make-skill`, or `{"measure": [run values]}`. It reports, per measure, a gain, a loss or no clear change (a gap smaller than the runs' spread), and says **keep** only when the primary measure gains and no other measure is clearly worse.
+Each file is a `benchmark.json` from `make-skill`, or `{"measure": [run values]}`. Both must come from the same tests, with at least 3 runs each. It compares each test case with itself, counts a difference only when it is larger than run-to-run noise (with a floor, so identical runs don't turn a tiny change into a gain), and says **keep** only when the primary measure gains and nothing else is clearly worse. Exit code 2 means the inputs can't be compared: fix the measurement, don't read it as a drop.
 
 - **Keep:** commit the change by the repo's rules, and record the lesson with `record-lesson` in `knowledge/learned/`: the practice, its source, and the measured gain.
 - **Drop:** undo the change, and list it in the report's Rejected section with the numbers and the reason.

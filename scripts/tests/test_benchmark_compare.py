@@ -50,8 +50,8 @@ class Compare(unittest.TestCase):
 
     def test_too_few_runs(self):
         code, out = self.run_cmp({"x": [1, 2]}, {"x": [9, 9]}, "--primary", "x", "--better", "x=higher")
-        self.assertEqual(code, 1)
-        self.assertIn("too few runs", out)
+        self.assertEqual(code, 2)
+        self.assertIn("need at least 3", out)
 
     def test_reads_make_skill_benchmark(self):
         def bench(rates):
@@ -65,6 +65,46 @@ class Compare(unittest.TestCase):
         self.assertEqual(code, 2)
         code, _ = self.run_cmp({"x": [1, 2, 3]}, {"x": [1, 2, 3]}, "--primary", "y", "--better", "x=higher")
         self.assertEqual(code, 2)
+
+
+    @staticmethod
+    def bench(per_eval):
+        runs = []
+        for ev, rows in per_eval.items():
+            for pr, tok in rows:
+                runs.append({"eval": ev, "configuration": "with_skill", "pass_rate": pr, "tokens": tok, "time_seconds": 10, "total": 5})
+        return {"runs": runs}
+
+    def test_compares_each_eval_with_itself(self):
+        before = self.bench({"A": [(1.0, 10000)] * 3, "B": [(0.4, 80000)] * 3})
+        gain = self.bench({"A": [(1.0, 10000)] * 3, "B": [(0.8, 80000)] * 3})
+        costly = self.bench({"A": [(1.0, 13000)] * 3, "B": [(0.8, 104000)] * 3})
+        args = ("--primary", "pass_rate", "--better", "pass_rate=higher", "--better", "tokens=lower")
+        self.assertEqual(self.run_cmp(before, gain, *args)[0], 0)
+        code, out = self.run_cmp(before, costly, *args)
+        self.assertEqual(code, 1)
+        self.assertIn("worse on tokens", out)
+
+    def test_floor_stops_tiny_differences(self):
+        code, out = self.run_cmp({"pass_rate": [0.9] * 3}, {"pass_rate": [0.91] * 3}, "--primary", "pass_rate", "--better", "pass_rate=higher")
+        self.assertEqual(code, 1)
+        self.assertIn("no clear change", out)
+
+    def test_one_failed_run_near_the_top_does_not_hide_the_gain(self):
+        before = self.bench({"A": [(0.6, 100), (0.6, 100), (0.6, 100)]})
+        after = self.bench({"A": [(1.0, 100), (1.0, 100), (0.8, 100)]})
+        self.assertEqual(self.run_cmp(before, after, "--primary", "pass_rate", "--better", "pass_rate=higher")[0], 0)
+
+    def test_errors_exit_2_not_drop(self):
+        args = ("--primary", "x", "--better", "x=higher")
+        for before in ({"x": [1, 2, float("nan")]}, {"x": []}, {"x": [True, 1, 1]}, {"x": ["1", 2, 3]}):
+            self.assertEqual(self.run_cmp(before, {"x": [1, 2, 3]}, *args)[0], 2, before)
+        self.assertEqual(self.run_cmp({"runs": [{"configuration": "with_skill", "result": None, "pass_rate": 1}]}, {"x": [1, 2, 3]}, *args)[0], 2)
+        both = ("--primary", "x", "--better", "x=higher", "--better", "tokens=lower")
+        self.assertEqual(self.run_cmp({"x": [1, 1, 1], "tokens": [1, 1, 1]}, {"x": [9, 9, 9]}, *both)[0], 2)
+        diff = self.run_cmp(self.bench({"A": [(1, 1)] * 3}), self.bench({"B": [(1, 1)] * 3}), "--primary", "pass_rate", "--better", "pass_rate=higher")
+        self.assertEqual(diff[0], 2)
+        self.assertIn("different evals", diff[1])
 
 
 if __name__ == "__main__":

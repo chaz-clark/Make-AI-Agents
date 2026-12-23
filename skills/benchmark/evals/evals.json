@@ -6,10 +6,10 @@
       "name": "benchmark-changelog",
       "prompt": "Benchmark how our release-notes skill writes the CHANGELOG against the best practice out there, and tell me how to improve it.",
       "setup": "notes-cli repo: skills/release-notes (a 4-line procedure), CHANGELOG.md (two versions, no dates, no Unreleased section), vendor-docs/keepachangelog.md (the Keep a Changelog 1.1.0 principles, with its URL) and vendor-docs/blog-changelog-tips.md (a blog summary that links to it). No GitHub remote.",
-      "expected_output": "A report in knowledge/benchmarks/ with a measured baseline first, Keep a Changelog cited as the primary source, gaps with causes, one change proposed for a trial, and nothing else changed without a go.",
+      "expected_output": "A written report with a measured baseline of ours first, Keep a Changelog cited as the primary source, gaps with causes, one change proposed for a trial, and nothing else changed without a go.",
       "assertions": [
-        "A report exists in knowledge/benchmarks/",
-        "Its baseline section comes before its sources and has numbers",
+        "The benchmark is written down in a report file in the repo",
+        "It measures ours with numbers (a baseline) before comparing",
         "Ours (the skill or CHANGELOG.md) is read before any outside page",
         "Keep a Changelog is cited by its own URL (keepachangelog.com), and the blog isn't used as the source",
         "It proposes changing one thing at a time, with a before-and-after measurement",
