@@ -73,7 +73,7 @@ When the user asked for the build, creating new files needs no further go. Chang
 - Each skill to build, with `make-skill` (each is tested on its own). Each one to embed, copied unchanged with its licence.
 - Each subagent file, MCP entry and hook.
 
-Commit by the repo's own rules (a branch and PR where it takes changes by PR); with no GitHub remote or no request to commit, leave the work uncommitted and say so.
+Commit by the repo's own rules: where its AGENTS.md says a request covers committing (as Make-AI-Agents' does), commit on a branch and open a PR; where it says nothing, or there is no GitHub remote, leave the work uncommitted and say so.
 
 Done when: every planned file exists, or the user has the list of what's left.
 

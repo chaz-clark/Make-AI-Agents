@@ -27,3 +27,5 @@ Pick the shape before writing:
 - Small files go in the context; big ones are read when needed. Over a few thousand words, split it or make it searchable.
 - Every file has a source and a last-checked date. Knowledge without a source is opinion.
 - Knowledge that changes weekly belongs in a tool (an MCP server or a script), not a file.
+- A knowledge file nothing indexes is never read: list it in AGENTS.md's knowledge index or a skill, or delete it.
+- For answers that cite sources, check the platform: Anthropic's citations can't be combined with structured output, for example.

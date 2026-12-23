@@ -1,11 +1,12 @@
 # Writing subagents
 
-A subagent runs in its own context with its own instructions, and hands a summary back to the agent that started it. Write one only for a reason from step 5. Sources: `source-docs/claude_code_subagents.md`, `source-docs/openai_codex_subagents.md`.
+A subagent runs in its own context with its own instructions, and hands a summary back to the agent that started it. Write one only for a reason from step 5. Sources: [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents); in Make-AI-Agents they are cached as `source-docs/claude_code_subagents.md` and `source-docs/openai_codex_subagents.md`.
 
 ## Good subagents
 
 - **One narrow job**, stated in the description as when to use it ("Use to review a diff for correctness; not for writing code").
-- **Only the tools that job needs.** A reviewer or explorer gets read-only tools.
+- **Only the tools that job needs.** In Claude Code a reviewer or explorer gets no Write or Edit. Codex can't narrow a custom agent's sandbox (see below), so there "read-only" holds only through the instructions, unless the parent session runs read-only.
+- **Few tools, well described.** Past 10 to 20 tools, or with thin tool descriptions, agents pick the wrong one. The same goes for MCP servers: add one only when a skill needs it.
 - **Instructions that stop drift**: what to do, what not to touch, and the shape of the report it hands back.
 - **The same name in every tool**, so the AGENTS.md can name it once.
 
@@ -41,11 +42,11 @@ Required: `name`, `description`, `developer_instructions`. Optional: `model`, `m
 
 ## Keeping the two in step
 
-Use the same `name` and `description`, and the same instructions in the Markdown body and `developer_instructions`. The checker compares them. Restrict tools in each tool's own way: `tools` in Claude Code, `features.*` in Codex.
+Use the same `name` and `description`, and the same instructions in the Markdown body and `developer_instructions`. The checker compares them. Restrict tools in each tool's own way: `tools` or `disallowedTools` in Claude Code; in Codex, `features.*` removes whole capabilities (the shell, apps, plugins) but can't make file access read-only, because the sandbox comes from the parent session.
 
 ## When a write is blocked
 
-Claude Code asks before any write under `.claude/`, so a non-interactive run can't create `.claude/agents/<name>.md`. Then show the whole file, frontmatter and body, with its path, so the user can approve the write or paste it in. Don't move the instructions to another file to get round the block: the two tools' files should each be complete.
+Claude Code can ask before writes under `.claude/` (in testing, non-interactive runs couldn't create `.claude/agents/<name>.md` even with an allow rule). When a write is blocked, show the whole file, frontmatter and body, with its path, so the user can approve the write or paste it in. Don't move the instructions to another file to get round the block: the two tools' files should each be complete.
 
 ## Other tools
 

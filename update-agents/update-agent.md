@@ -16,6 +16,8 @@ metadata:
   template_version: "1.0"
 ---
 
+> **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
+
 # Doc Update System — Overview
 
 > **This file is a navigation guide.** The update system has been split into two focused agents. Use the agents below directly.
@@ -40,9 +42,9 @@ The documentation update system uses two separate agents plus one utility:
 1. Run doc_refresh_agent          →   uses fetch_doc.py to refresh source_docs/
                                        (34 sources: agent/API + Gems + ADK A2A child pages)
 2. Run doc_analysis_agent         →   presents scored proposals for approval
-3. Approve proposals              →   agent applies changes to make_agent.*, make_orchestrator_agent.*,
-                                       make_agent_knowledge.*, make_gems/make_gem.*, make_gems/make_gem_qc.*
-4. Run make_agent_qc              →   validates updated templates (20 rules, 17 dimensions)
+3. Approve proposals              →   agent applies changes to skills/make-agent/, skills/make-agents-md/,
+                                       skills/make-skill/, skills/make-plugin/
+4. Run each skill's checker       →   then retest changed skills with and without them (make-skill)
 ```
 
 Each agent runs independently. Refresh only when sources are stale (default threshold: 30 days). Analysis can run offline on the existing cache. `fetch_doc.py` can also be invoked standalone for ad-hoc fetches.
@@ -85,4 +87,4 @@ For full principle definitions, examples, and override rationale, see `../knowle
 - **Start a refresh run**: See `doc_refresh_agent.md` → Agent Quickstart
 - **Start an analysis run**: See `doc_analysis_agent.md` → Agent Quickstart
 - **Source cache files**: `source_docs/` folder (34 files: 9 original + 17 wave-2 + 8 ADK A2A child pages)
-- **Update targets**: `make-agent.md`, `make_agent.json`, `make-orchestrator-agent.md`, `make_orchestrator_agent.json`, `make-agent-knowledge.md`, `make_agent_knowledge.json`, `make_gems/make_gem.md`, `make_gems/make_gem.json`, `make_gems/make_gem_qc.md`, `make_gems/make_gem_qc.json`
+- **Update targets**: `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/`, `skills/make-plugin/` (each `SKILL.md`, `references/`, `scripts/`)

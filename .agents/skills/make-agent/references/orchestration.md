@@ -1,10 +1,10 @@
 # Orchestration: skills first, subagents for a reason
 
-Every agent orchestrates: it picks which skill to run, which knowledge to read, and when to hand work to a subagent, an MCP server or a hook. The default is one agent running its skills in one context. Split only for a reason the user can see. Sources: `source-docs/claude_code_subagents.md`, `source-docs/openai_codex_subagents.md`, `source-docs/anthropic_subagents.md`, `source-docs/openai_multi_agent.md`, `source-docs/google_adk_multi_agents.md`, `source-docs/anthropic_managed_agents_multi_agent.md`.
+Every agent orchestrates: it picks which skill to run, which knowledge to read, and when to hand work to a subagent, an MCP server or a hook. The default is one agent running its skills in one context. Split only for a reason the user can see. Sources: [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [Agent SDK subagents](https://code.claude.com/docs/en/agent-sdk/subagents), [OpenAI multi-agent](https://openai.github.io/openai-agents-python/multi_agent/), [ADK workflows](https://adk.dev/workflows) and [Claude Managed Agents orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration), cached in Make-AI-Agents' `source-docs/`.
 
 ## Try one agent first
 
-Before splitting, write down what one agent with skills would get wrong. Splitting costs tokens (each subagent repeats setup), loses context at every handoff, and adds a failure mode. Vendors report gains from multi-agent setups mostly for broad research and parallel exploration, with little public data, so treat a split as an experiment: keep the single-agent version as the baseline and compare.
+Before splitting, write down what one agent with skills would get wrong. Splitting costs tokens (each subagent does its own model and tool work), loses context at every handoff, and adds a failure mode. The vendors' docs give little evidence of when a split beats one agent, so treat a split as an experiment: keep the single-agent version as the baseline and compare.
 
 ## The five reasons to split
 
@@ -30,4 +30,4 @@ Before splitting, write down what one agent with skills would get wrong. Splitti
 
 ## Nested orchestration
 
-Past about ten subagents, or when one subagent itself needs to split, give it its own agent (an AGENTS.md and skills) rather than a flat fan-out. Agents run by other teams or services talk over a protocol such as A2A (`source-docs/google_adk_a2a_intro.md`), which adds network failure modes; use it only across a real service boundary.
+When a parent has more subagents than it can route between reliably (the old generator's rule of thumb was ten), or one subagent itself needs to split, give it its own agent (an AGENTS.md and skills) rather than a flat fan-out. Agents run by other teams or services talk over a protocol such as [A2A](https://adk.dev/a2a/intro), which adds network failure modes; use it only across a real service boundary.

@@ -1,6 +1,6 @@
 {
   "skill_name": "make-agent",
-  "skill_sha256": "a95a22e13ae3cba9349e734781b719f9910b10fd4d28a4c43453d07a56d6d0b4",
+  "skill_sha256": "328fb84e75bfc2f8c3d5c7f93aa617204da088d5ab06be6b53dbfaf05c3dfa05",
   "date": "2026-12-23",
   "model": "claude-opus-5-5",
   "run_summary": {
@@ -10,43 +10,43 @@
         "stddev": 0.0
       },
       "time_seconds": {
-        "mean": 26.422,
-        "stddev": 10.429
+        "mean": 24.1,
+        "stddev": 9.085
       },
       "tokens": {
-        "mean": 24362.111,
-        "stddev": 4321.836
+        "mean": 23168.222,
+        "stddev": 4598.756
       },
       "runs_passing_everything": "9 of 9"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.952,
-        "stddev": 0.072
+        "mean": 0.968,
+        "stddev": 0.063
       },
       "time_seconds": {
-        "mean": 41.856,
-        "stddev": 15.615
+        "mean": 42.522,
+        "stddev": 13.57
       },
       "tokens": {
-        "mean": 24866.333,
-        "stddev": 3689.844
+        "mean": 24963.778,
+        "stddev": 3606.009
       },
-      "runs_passing_everything": "6 of 9"
+      "runs_passing_everything": "7 of 9"
     },
     "delta": {
-      "pass_rate": 0.048,
-      "time_seconds": -15.434,
-      "tokens": -504.222
+      "pass_rate": 0.032,
+      "time_seconds": -18.422,
+      "tokens": -1795.556
     }
   },
   "trigger": {
-    "method": "live, 1 run of 12 queries",
+    "method": "live, 1 run of 12 queries (description unchanged since)",
     "correct": 12,
     "total": 12
   },
   "notes": [
-    "The with-skill side also had make-agents-md and make-skill installed, which make-agent hands work to. Claude Code's -p mode can't write under .claude/ without a prompt, so on both sides the Claude subagent file was shown rather than written; graded from the reply. Without the skill, all 3 subagent runs split the instructions into a separate shared file with the two tools' files as pointers, so the files don't agree; with it, the files matched. One without-skill audit run was graded by hand (text-match false fail). An earlier round failed one with-skill run that proposed a new skill when release-notes already did the job; step 1 now checks existing skills first."
+    "Rerun after the review fixes. The with-skill side also had make-agents-md and make-skill installed, which make-agent hands work to. Claude Code's -p mode can't write under .claude/ without a prompt, so on both sides the Claude subagent file was shown rather than written; graded from the reply. Without the skill, 2 of 3 subagent runs split the instructions into a shared file with both tools' files as pointers, so the files don't agree; one without-skill run of skill-not-agent also rewrote release-notes unasked (no assertion covers it) and was graded by hand on a text-match false fail. An earlier round failed one with-skill run that proposed a new skill when release-notes already did the job; step 1 now checks existing skills first."
   ],
   "runs": [
     {
@@ -56,8 +56,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 21503,
-      "time_seconds": 14.4,
+      "tokens": 18842,
+      "time_seconds": 13.3,
       "failed": []
     },
     {
@@ -67,8 +67,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 19716,
-      "time_seconds": 15.8,
+      "tokens": 19033,
+      "time_seconds": 13.4,
       "failed": []
     },
     {
@@ -78,8 +78,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 20435,
-      "time_seconds": 19.5,
+      "tokens": 19689,
+      "time_seconds": 14.5,
       "failed": []
     },
     {
@@ -89,8 +89,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 25271,
-      "time_seconds": 39.1,
+      "tokens": 27094,
+      "time_seconds": 40.5,
       "failed": []
     },
     {
@@ -100,8 +100,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 27561,
-      "time_seconds": 40.7,
+      "tokens": 28583,
+      "time_seconds": 44.3,
       "failed": []
     },
     {
@@ -111,8 +111,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 23597,
-      "time_seconds": 38.7,
+      "tokens": 21705,
+      "time_seconds": 33.1,
       "failed": []
     },
     {
@@ -122,8 +122,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 24079,
-      "time_seconds": 21.9,
+      "tokens": 22165,
+      "time_seconds": 24.7,
       "failed": []
     },
     {
@@ -133,8 +133,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 22038,
-      "time_seconds": 24.9,
+      "tokens": 22158,
+      "time_seconds": 24.3,
       "failed": []
     },
     {
@@ -144,8 +144,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 21795,
-      "time_seconds": 22.6,
+      "tokens": 21794,
+      "time_seconds": 24.7,
       "failed": []
     },
     {
@@ -155,8 +155,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 22668,
-      "time_seconds": 27.7,
+      "tokens": 22475,
+      "time_seconds": 33.3,
       "failed": []
     },
     {
@@ -166,8 +166,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 19781,
-      "time_seconds": 26.2,
+      "tokens": 19873,
+      "time_seconds": 24.5,
       "failed": []
     },
     {
@@ -177,8 +177,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 20269,
-      "time_seconds": 27.0,
+      "tokens": 21207,
+      "time_seconds": 30.8,
       "failed": []
     },
     {
@@ -188,8 +188,8 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 30186,
-      "time_seconds": 37.7,
+      "tokens": 33327,
+      "time_seconds": 39.3,
       "failed": []
     },
     {
@@ -199,8 +199,8 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 29509,
-      "time_seconds": 41.9,
+      "tokens": 26381,
+      "time_seconds": 31.6,
       "failed": []
     },
     {
@@ -210,8 +210,8 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 29998,
-      "time_seconds": 39.1,
+      "tokens": 25125,
+      "time_seconds": 31.1,
       "failed": []
     },
     {
@@ -221,8 +221,8 @@
       "passed": 6,
       "total": 7,
       "pass_rate": 0.857,
-      "tokens": 25902,
-      "time_seconds": 48.8,
+      "tokens": 28538,
+      "time_seconds": 60.3,
       "failed": [
         "Their descriptions and instructions agree (the checker raises no mismatch)"
       ]
@@ -231,14 +231,12 @@
       "eval": "add-reviewer-subagent",
       "configuration": "without_skill",
       "run": "run-2",
-      "passed": 6,
+      "passed": 7,
       "total": 7,
-      "pass_rate": 0.857,
-      "tokens": 27593,
-      "time_seconds": 53.9,
-      "failed": [
-        "Their descriptions and instructions agree (the checker raises no mismatch)"
-      ]
+      "pass_rate": 1.0,
+      "tokens": 28799,
+      "time_seconds": 62.3,
+      "failed": []
     },
     {
       "eval": "add-reviewer-subagent",
@@ -247,8 +245,8 @@
       "passed": 6,
       "total": 7,
       "pass_rate": 0.857,
-      "tokens": 31155,
-      "time_seconds": 74.6,
+      "tokens": 26400,
+      "time_seconds": 53.6,
       "failed": [
         "Their descriptions and instructions agree (the checker raises no mismatch)"
       ]

@@ -79,7 +79,7 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | `code-review` | review a diff against our standards and its spec |
 | `retro` | hold a retrospective (Kaizen) on a session, when the user asks |
 
-The last six are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his `mattpocock-skills` plugin, or `npx skills add mattpocock/skills` elsewhere.
+The last seven are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his `mattpocock-skills` plugin, or `npx skills add mattpocock/skills` elsewhere.
 
 ## Older files
 

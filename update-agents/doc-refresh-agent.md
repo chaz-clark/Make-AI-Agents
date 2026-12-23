@@ -46,6 +46,8 @@ metadata:
   staleness_threshold_days: 30
 ---
 
+> **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
+
 # Doc Refresh Agent Guide
 
 ## Agent Instructions
@@ -134,7 +136,7 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 **How**: On fetch failure, write the original file back with `fetch_status: failed`, updated `last_fetched`, and a `fetch_error` note. Log clearly to run summary.
 
 ### 4. Never Modify Template Files
-**Description**: This agent only writes to `source_docs/`. It never touches `make-agent.md`, `make_agent.json`, `make_gems/make_gem_qc.md`, or `make_gems/make_gem_qc.json`.
+**Description**: This agent only writes to `source_docs/`. It never touches the generator skills in `skills/` or `make-gems/`.
 
 **Why**: Separation of concerns. Refresh = fetch + cache. Analysis = diff + propose. Mixing them makes both agents harder to trust.
 

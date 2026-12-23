@@ -26,24 +26,63 @@ SKILL_DIRS = ("skills", ".claude/skills", ".agents/skills")
 
 
 def frontmatter(text: str) -> tuple[str, str]:
-    m = re.match(r"\ufeff?---\r?\n(.*?)\r?\n---\r?\n?(.*)", text, re.S)
+    text = text.lstrip("\ufeff").replace("\r\n", "\n")
+    m = re.match(r"---\n(.*?)\n---\n?(.*)", text, re.S)
     return (m[1], m[2]) if m else ("", text)
 
 
+def scalar(raw: str) -> str:
+    """One YAML scalar on one line: quotes undone, a trailing comment dropped."""
+    raw = raw.strip()
+    if m := re.match(r"'((?:[^']|'')*)'", raw):
+        return m[1].replace("''", "'")
+    if m := re.match(r'"((?:[^"\\]|\\.)*)"', raw):
+        return re.sub(r'\\(.)', r'\1', m[1])
+    return re.sub(r"\s+#.*$", "", raw).strip()
+
+
+def parse_value(rest: str, below: list[str]):
+    """A top-level YAML value from the text after `key:` and the lines below it.
+    Returns a str, a list of str, or a dict of str (one level). Enough for frontmatter."""
+    rest = re.sub(r"^(\S.*?)\s+#.*$", r"\1", rest.strip()) if not rest.strip().startswith(("'", '"')) else rest.strip()
+    body = [l for l in below if l.strip() and not l.lstrip().startswith("#")]
+    if rest.startswith("["):
+        return [scalar(x) for x in rest.strip("[] ").split(",") if x.strip()]
+    if rest.startswith("{"):
+        return {k.strip(): scalar(v) for k, _, v in (x.partition(":") for x in rest.strip("{} ").split(",")) if k.strip()}
+    if re.fullmatch(r"[|>][-+]?\d*", rest):
+        return "\n".join(l.strip() for l in below).strip()
+    if rest:
+        return " ".join([scalar(rest)] + [l.strip() for l in body])  # plain scalar, maybe folded over lines
+    if body and all(re.match(r"\s*-(\s|$)", l) for l in body if re.match(r"\s*-", l)) and re.match(r"\s*-(\s|$)", body[0]):
+        return [scalar(re.sub(r"^\s*-\s*", "", l)) for l in body if re.match(r"\s*-(\s|$)", l)]
+    if body:
+        indent = min(len(l) - len(l.lstrip()) for l in body)
+        out = {}
+        for l in body:
+            if len(l) - len(l.lstrip()) == indent and (m := re.match(r"\s*([\w.-]+):(.*)$", l)):
+                out[m[1]] = scalar(m[2]) if m[2].strip() else ""
+        return out
+    return ""
+
+
+def top_level(fm: str) -> dict:
+    """The frontmatter's top-level keys."""
+    out, key, rest, below = {}, None, "", []
+    for line in fm.splitlines() + ["__end__: x"]:
+        if m := re.match(r"([A-Za-z_][\w-]*):(.*)$", line):
+            if key:
+                out[key] = parse_value(rest, below)
+            key, rest, below = m[1], m[2], []
+        elif key and (line.startswith((" ", "\t", "-")) or not line.strip() or line.startswith("#")):
+            below.append(line)
+    out.pop("__end__", None)
+    return out
+
+
 def field(fm: str, key: str) -> str:
-    m = re.search(rf"^{key}:[ \t]*(.*)$", fm, re.M)
-    if not m:
-        return ""
-    value = m[1].strip()
-    if value in ("|", ">", "|-", ">-", ""):  # block scalar or list: take the indented lines below
-        lines = []
-        for l in fm[m.end() + 1:].splitlines():
-            if l.startswith((" ", "\t")):
-                lines.append(l.strip())
-            elif l.strip():
-                break
-        value = " ".join(lines)
-    return value.strip().strip("\"'")
+    value = top_level(fm).get(key, "")
+    return ", ".join(value) if isinstance(value, list) else value if isinstance(value, str) else ""
 
 
 def norm(s: str) -> str:
@@ -82,14 +121,18 @@ def check(repo: Path) -> tuple[list[str], list[str], list[str]]:
     for name, md in sorted(present.items()):
         if str(upstream.get(name, {}).get("goal", "")).strip():
             continue
-        fm, _ = frontmatter(md.read_text(errors="replace"))
-        meta = re.search(r"^metadata:\s*\n((?:[ \t]+.*\n?)*)", fm, re.M)
-        goal = re.search(r"^[ \t]+goal:[ \t]*(\S.*)$", meta[1], re.M) if meta else None
-        if not goal:
+        try:
+            fm, _ = frontmatter(md.read_text(errors="replace"))
+        except OSError as e:
+            fail.append(f"skill `{name}`: can't read {md} ({e.strerror})")
+            continue
+        meta = top_level(fm).get("metadata")
+        goal = meta.get("goal", "") if isinstance(meta, dict) else ""
+        if goal.strip() in ("", "~", "null"):
             flag.append(f"skill `{name}` declares no goal (metadata.goal); say which goal in the cascade it serves, or drop it")
 
     claude, codex = {}, {}
-    for f in sorted((repo / ".claude/agents").glob("*.md")):
+    for f in sorted((repo / ".claude/agents").rglob("*.md")):  # Claude Code reads subfolders too
         fm, body = frontmatter(f.read_text(errors="replace"))
         name, desc = field(fm, "name"), field(fm, "description")
         if not name or not desc:
@@ -97,17 +140,21 @@ def check(repo: Path) -> tuple[list[str], list[str], list[str]]:
             continue
         if not body.strip():
             fail.append(f"{f.relative_to(repo)}: has no instructions below the frontmatter")
+        if name in claude:
+            flag.append(f"two Claude Code subagents are named `{name}` ({claude[name][3].relative_to(repo)}, {f.relative_to(repo)}); only one loads")
         claude[name] = (desc, body, fm, f)
     for f in sorted((repo / ".codex/agents").glob("*.toml")):
         try:
-            data = tomllib.loads(f.read_text(errors="replace"))
+            data = tomllib.loads(f.read_text(errors="replace").lstrip("\ufeff"))
         except tomllib.TOMLDecodeError as e:
             fail.append(f"{f.relative_to(repo)}: not valid TOML ({e})")
             continue
-        missing = [k for k in ("name", "description", "developer_instructions") if not str(data.get(k, "")).strip()]
+        missing = [k for k in ("name", "description", "developer_instructions") if not isinstance(data.get(k), str) or not data[k].strip()]
         if missing:
-            fail.append(f"{f.relative_to(repo)}: missing {', '.join(missing)}")
+            fail.append(f"{f.relative_to(repo)}: needs {', '.join(missing)} as non-empty text")
             continue
+        if data["name"] in codex:
+            flag.append(f"two Codex agents are named `{data['name']}`; only one loads")
         codex[data["name"]] = (data["description"], data["developer_instructions"], f)
 
     both = (repo / ".claude").is_dir() and ((repo / ".codex").is_dir() or (repo / ".agents").is_dir())
@@ -124,8 +171,8 @@ def check(repo: Path) -> tuple[list[str], list[str], list[str]]:
         if agents_md and not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", agents_md):
             flag.append(f"subagent `{name}` isn't named in AGENTS.md, so the agent may not know to use it")
         if name in claude:
-            fm = claude[name][2]
-            listed = re.findall(r"^[ \t]+-[ \t]*([\w.:-]+)", re.search(r"^skills:\s*\n((?:[ \t]+-.*\n?)*)", fm, re.M)[1]) if re.search(r"^skills:\s*\n", fm, re.M) else []
+            listed = top_level(claude[name][2]).get("skills", [])
+            listed = [listed] if isinstance(listed, str) and listed else listed if isinstance(listed, list) else []
             for s in listed:
                 if s.split(":")[-1] not in present:
                     warn.append(f"subagent `{name}` preloads skill `{s}`, which isn't in this repo; fine if a plugin provides it")
