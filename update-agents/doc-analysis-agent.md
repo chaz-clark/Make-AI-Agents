@@ -44,6 +44,8 @@ metadata:
   targets_count: 7
 ---
 
+> **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
+
 # Doc Analysis Agent Guide
 
 ## Agent Instructions
@@ -75,7 +77,7 @@ Identifies documentation patterns from cached AI platform docs that are missing 
 
 2. **[Load Sources]**: Read all available `source_docs/*.md` files, parsing metadata headers and body content
 
-3. **[Load Targets]**: Read current content of all target files from `doc_analysis_agent.json → primary_data.update_targets` — `make-agent.md`, `make_agent.json`, `make_gems/make_gem.md`, `make_gems/make_gem.json`, `make_gems/make_gem_qc.md`, `make_gems/make_gem_qc.json`, and `README.md`
+3. **[Load Targets]**: Read the current `SKILL.md`, `references/` and `scripts/` of `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/`, plus `README.md`.
 
 4. **[Read for Intent]**: Before diffing, internalize each template section's purpose in one sentence
    - Ask: "What is this section trying to accomplish?" — not just "what words does it contain?"
@@ -190,7 +192,7 @@ For scoring rubric, proposal template, update targets, and diff rules, see `doc_
 
 ## Behavioral Discipline (core)
 
-This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` and `../knowledge/behavioral_discipline.json`. The principles applicable to this agent type (multi_step_batch — diff against multiple templates, propose multiple changes, apply per-proposal approval):
+This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` (narrative and YAML frontmatter). The principles applicable to this agent type (multi_step_batch — diff against multiple templates, propose multiple changes, apply per-proposal approval):
 
 - **P-001 Read Before Claiming** (*Genchi Genbutsu*): Read the actual source-doc cache files and the actual current state of each template before claiming a gap exists. Do not propose from training-data priors. *Trigger*: Every gap claim.
 - **P-002 Plan Before Acting** (*Nemawashi + TBP*): Present the full proposal list with scores and target locations BEFORE applying any change. Wait for per-proposal approval. *Trigger*: Every analysis pass.
@@ -213,7 +215,7 @@ For full principle definitions, examples, and override rationale, see `../knowle
 
 ### Prerequisites
 - `source_docs/` folder populated with recent cache files (run `doc_refresh_agent` if stale)
-- All target files present: `make-agent.md`, `make_agent.json`, `make_gems/make_gem.md`, `make_gems/make_gem.json`, `make_gems/make_gem_qc.md`, `make_gems/make_gem_qc.json`, `README.md`
+- All target files present: `skills/make-agent/SKILL.md`, `skills/make-agents-md/SKILL.md`, `skills/make-skill/SKILL.md`, `skills/make-plugin/SKILL.md`, `README.md`
 - `doc_analysis_agent.json` loaded for scoring rubric and proposal template
 - No LLM API key required for reading cached docs; LLM needed for diff interpretation and proposal generation
 
@@ -417,7 +419,7 @@ For detailed validation rules and test cases, see `doc_analysis_agent.json` → 
 | **Output** | Numbered proposals sorted by score, awaiting human approval |
 | **Agent Type** | workflow + llm_agent |
 | **Complexity** | standard |
-| **Key Files** | `doc_analysis_agent.json`, `source_docs/`, `make-agent.md`, `make_agent.json` |
+| **Key Files** | `source-docs/`, `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/`, `skills/make-plugin/` |
 | **Quickstart** | Check staleness → load sources → diff → score → present proposals → halt |
 | **Common Pitfall** | Approving proposals without opening the source URL to verify context |
 | **Dependencies** | LLM (diff + proposal generation), `source_docs/` cache, 4 target files |

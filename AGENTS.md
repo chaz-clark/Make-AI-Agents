@@ -67,6 +67,7 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
 | `make-skill` | build or improve a skill, tested with and without it; decide skill, rule, hook, MCP server, subagent or plugin |
 | `make-plugin` | package finished skills for others to install; checks licence, secrets, private data and version; never publishes without a go |
+| `make-agent` | design and build an agent: AGENTS.md plus the skills, knowledge, subagents, MCP servers and hooks it orchestrates; skill first |
 | `make-agents-md` | write, slim down or check an AGENTS.md: goal cascade, rules that always apply, skills index, 24,000-byte limit |
 | `handle-handoff` | read, apply or write a cross-repo handoff document |
 | `record-lesson` | save a specific, reusable lesson to `knowledge/learned/` |
@@ -76,19 +77,17 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | `writing-for-agents` | write or edit a skill or AGENTS.md |
 | `research` | research a question from primary sources into a Markdown file |
 | `code-review` | review a diff against our standards and its spec |
+| `retro` | hold a retrospective (Kaizen) on a session, when the user asks |
 
-The last six are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his `mattpocock-skills` plugin, or `npx skills add mattpocock/skills` elsewhere.
+The last seven are Matt Pocock's, embedded unchanged under his MIT licence at the version in `skills/upstream.json`. Never edit them here; update them with `uv run scripts/refresh_upstream_skills.py`. In Claude Code, `code-review` replaces the built-in `/code-review` inside this repo. For the rest of his skills, install his `mattpocock-skills` plugin, or `npx skills add mattpocock/skills` elsewhere.
 
-## Generators not yet converted
+## Older files
 
-These `make-*.md` prompt templates predate skills; open one with your AI tool and state the task. They are being turned into skills (#31); `make-AGENTS.md` is now the `make-agents-md` skill. Some still point to `.json` files that were deleted in July 2026: ignore those references.
+The `make-*.md` prompt templates are now skills: `make-agent.md`, `make-agent-qc.md`, `make-orchestrator-agent.md`, `make-managed-agent.md` and `make-agent-knowledge.md` point to `make-agent`; `make-AGENTS.md` points to `make-agents-md`. Two remain:
 
-| File | Generates |
+| File | Status |
 |---|---|
-| `make-agent.md`, `make-agent-qc.md` | an agent spec, and its 20-rule QC |
-| `make-orchestrator-agent.md` | a multi-agent orchestrator, for when one agent with skills isn't enough |
-| `make-agent-knowledge.md` | runtime knowledge files (reference, identity or procedural) |
-| `make-gems/` | Gemini Gems: retiring, use `make-skill` instead |
+| `make-gems/` | retired: Google is replacing Gems with skills. Kept for Workspace education users until after June 2027; use `make-skill` instead |
 | `update-agents/` | doc refresh and analysis specs; `fetch_doc.py` fetches a page (`uv run update-agents/fetch_doc.py <url>`) |
 
 Snake_case names (`make_agent.md`, `update_agents/`) are compatibility links to the kebab-case files.

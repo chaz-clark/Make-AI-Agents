@@ -1,3 +1,5 @@
+> **Retired.** Google is replacing Gems with skills; use `make-skill` instead. This file stays for Workspace education users until after June 2027. See [RETIRED.md](RETIRED.md).
+
 # <Your Gem Name> Gem Guide
 
 
@@ -5,7 +7,7 @@
 1. Read this guide to understand the Gem's mission, persona, and core pillars.
 2. Use `<your_gem_name>.json` to define the specific instructions for Persona, Task, Context, and Format.
 3. **Important**: This spec only defines the *System Instructions* text. File uploads (Knowledge) must be handled separately in the Gem interface.
-4. **Behavioral Discipline applies in a Gem-tailored form.** Consult `../knowledge/behavioral-discipline.md` and `../knowledge/behavioral_discipline.json`. Gems can't take actions, so only the response-shaping principles apply: P-001 (Read Before Claiming), P-003 (Stop on Defect — refuse outside knowledge), P-007 (Pull, Don't Push), P-008 (Mistake-Proof Outputs), P-009 (partial — surface knowledge gaps), P-010 (Respect User's Intent). See `## Behavioral Discipline for Gems (core)` below for how to embed in the 4 Pillars.
+4. **Behavioral Discipline applies in a Gem-tailored form.** Consult `../knowledge/behavioral-discipline.md` (narrative and YAML frontmatter). Gems can't take actions, so only the response-shaping principles apply: P-001 (Read Before Claiming), P-003 (Stop on Defect — refuse outside knowledge), P-007 (Pull, Don't Push), P-008 (Mistake-Proof Outputs), P-009 (partial — surface knowledge gaps), P-010 (Respect User's Intent). See `## Behavioral Discipline for Gems (core)` below for how to embed in the 4 Pillars.
 
 ---
 
@@ -56,7 +58,7 @@ Defines the conversational workflow and visual style.
 
 ## Behavioral Discipline for Gems (core)
 
-Every Gem built from this template inherits a tailored subset of the behavioral discipline defined in `../knowledge/behavioral-discipline.md` and `../knowledge/behavioral_discipline.json`. Gems can't take actions — they respond from knowledge — so the action-oriented principles (P-002 Plan, P-004 Root Cause, P-005 Small Steps, P-006 A3) don't apply. Six principles do:
+Every Gem built from this template inherits a tailored subset of the behavioral discipline defined in `../knowledge/behavioral-discipline.md` (narrative and YAML frontmatter). Gems can't take actions — they respond from knowledge — so the action-oriented principles (P-002 Plan, P-004 Root Cause, P-005 Small Steps, P-006 A3) don't apply. Six principles do:
 
 | Principle | What it means for a Gem | Where to embed in the 4 Pillars |
 |---|---|---|

@@ -38,13 +38,15 @@ validation:
 cross_references:
   knowledge_files:
     - path: knowledge/source-docs-index.md
-      purpose: Lookup table of 102 cached platform docs (YAML frontmatter)
+      purpose: Lookup table of 103 cached platform docs (YAML frontmatter)
 metadata:
   companion_json_deprecated: "2026-07-08 - consolidated into YAML frontmatter per JSON purge"
   template_version: "1.0"
-  sources_count: 102
+  sources_count: 103
   staleness_threshold_days: 30
 ---
+
+> **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
 
 # Doc Refresh Agent Guide
 
@@ -134,7 +136,7 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 **How**: On fetch failure, write the original file back with `fetch_status: failed`, updated `last_fetched`, and a `fetch_error` note. Log clearly to run summary.
 
 ### 4. Never Modify Template Files
-**Description**: This agent only writes to `source_docs/`. It never touches `make-agent.md`, `make_agent.json`, `make_gems/make_gem_qc.md`, or `make_gems/make_gem_qc.json`.
+**Description**: This agent only writes to `source_docs/`. It never touches the generator skills in `skills/` or `make-gems/`.
 
 **Why**: Separation of concerns. Refresh = fetch + cache. Analysis = diff + propose. Mixing them makes both agents harder to trust.
 
@@ -144,7 +146,7 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 
 ## Behavioral Discipline (core)
 
-This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` and `../knowledge/behavioral_discipline.json`. The principles applicable to this agent type (multi_step_batch — multi-source fetch with writes to multiple cache files):
+This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` (narrative and YAML frontmatter). The principles applicable to this agent type (multi_step_batch — multi-source fetch with writes to multiple cache files):
 
 - **P-001 Read Before Claiming** (*Genchi Genbutsu*): Read the existing cache file's metadata header (and content where relevant) before claiming it is stale or missing. *Trigger*: Every staleness/freshness claim.
 - **P-002 Plan Before Acting** (*Nemawashi + TBP*): Surface the list of stale sources and the planned fetch order before fetching. *Trigger*: Every refresh run.

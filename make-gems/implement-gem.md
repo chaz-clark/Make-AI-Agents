@@ -1,3 +1,5 @@
+> **Retired.** Google is replacing Gems with skills; use `make-skill` instead. This file stays for Workspace education users until after June 2027. See [RETIRED.md](RETIRED.md).
+
 # Implement Gem Agent Guide
 
 ## Agent Instructions

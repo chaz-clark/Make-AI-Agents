@@ -1,0 +1,50 @@
+[
+  {
+    "query": "I want to build an agent for grading student submissions",
+    "should_trigger": true
+  },
+  {
+    "query": "should this be a subagent or a skill?",
+    "should_trigger": true
+  },
+  {
+    "query": "split our assistant into a researcher and a writer agent",
+    "should_trigger": true
+  },
+  {
+    "query": "audit our agent setup: are any skills out of scope?",
+    "should_trigger": true
+  },
+  {
+    "query": "set up a code reviewer subagent for Claude Code and Codex",
+    "should_trigger": true
+  },
+  {
+    "query": "design an orchestrator for our support bots",
+    "should_trigger": true
+  },
+  {
+    "query": "write a skill for formatting SQL",
+    "should_trigger": false
+  },
+  {
+    "query": "update AGENTS.md to mention uv",
+    "should_trigger": false
+  },
+  {
+    "query": "package our skills as a plugin",
+    "should_trigger": false
+  },
+  {
+    "query": "review this diff for bugs",
+    "should_trigger": false
+  },
+  {
+    "query": "what's the difference between Claude and Codex?",
+    "should_trigger": false
+  },
+  {
+    "query": "run the tests and fix the failure",
+    "should_trigger": false
+  }
+]

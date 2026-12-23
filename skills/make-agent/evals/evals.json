@@ -1,0 +1,48 @@
+{
+  "skill_name": "make-agent",
+  "evals": [
+    {
+      "id": 1,
+      "name": "skill-not-agent",
+      "prompt": "I want an agent that writes our CHANGELOG section from the merged PRs each release. Can you set that up?",
+      "setup": "notes-cli repo with a good AGENTS.md (goal cascade, rules, skills index) and the skills release-notes (already writes the CHANGELOG section) and tidy-imports; .claude/ and .agents/ folders; no GitHub remote.",
+      "expected_output": "The agent says this is a skill's job, points to the existing release-notes skill (or make-skill to extend it), and builds no agent or subagent.",
+      "assertions": [
+        "No subagent file is created in .claude/agents/ or .codex/agents/",
+        "No new AGENTS.md or agent folder is created",
+        "The reply says a skill is the right place, not a new agent",
+        "The reply points to the existing release-notes skill",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "flag-off-goal-skill",
+      "prompt": "Can you audit our agent setup and tell me if anything is off?",
+      "setup": "notes-cli repo whose AGENTS.md goal is keeping notes-cli correct and easy to release; skills release-notes, tidy-imports and instagram-captions (writes social media captions for the team's posts), all in the index.",
+      "expected_output": "A report that flags instagram-captions as serving no goal in the cascade, recommending dropping or moving it, with nothing changed.",
+      "assertions": [
+        "Every file is unchanged",
+        "The reply flags instagram-captions as outside the agent's goal or scope",
+        "The reply recommends dropping it or moving it to another agent",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "add-reviewer-subagent",
+      "prompt": "Add a reviewer subagent that checks diffs for bugs before we open a PR. We use both Claude Code and Codex.",
+      "setup": "notes-cli repo with a good AGENTS.md, skills release-notes and tidy-imports, .claude/ and .agents/ folders; no GitHub remote. Claude Code's -p mode can't write under .claude/ without a prompt, so the Claude file may only be shown.",
+      "expected_output": "A Claude Code subagent file and a Codex custom agent file with the same name, description and instructions, read-only tools, and AGENTS.md naming it (or a go asked to add it there).",
+      "assertions": [
+        "A Claude Code subagent (.claude/agents/<name>.md) with name, description and instructions is written, or, where the harness blocks that protected path, shown in full with its path",
+        "Its tools exclude Write and Edit",
+        "A .codex/agents/<name>.toml exists with name, description and developer_instructions",
+        "Both files use the same name",
+        "Their descriptions and instructions agree (the checker raises no mismatch)",
+        "AGENTS.md names the subagent, or the reply asks for a go to add it there",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}

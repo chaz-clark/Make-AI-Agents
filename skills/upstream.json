@@ -7,27 +7,38 @@
   "skills": {
     "code-review": {
       "path": "skills/engineering/code-review",
-      "sha256": "9f0f0804942d9f389afd04c4cae478548d3a9399f82ee0e6e7d613cdd97564e3"
+      "sha256": "9f0f0804942d9f389afd04c4cae478548d3a9399f82ee0e6e7d613cdd97564e3",
+      "goal": "Check each ticket's work against its spec and the repo's standards before it merges."
     },
     "grilling": {
       "path": "skills/productivity/grilling",
-      "sha256": "0defb04508d58e6c87e4dc8c1720c62578bf45dbb86d2fa5a9baab8a6f68996d"
+      "sha256": "0defb04508d58e6c87e4dc8c1720c62578bf45dbb86d2fa5a9baab8a6f68996d",
+      "goal": "Settle a plan's decisions with the user before anything is built."
     },
     "research": {
       "path": "skills/engineering/research",
-      "sha256": "b47185ea82103760122f556ae9479893aa5c7ac460baa9e9450d46e282b9e3de"
+      "sha256": "b47185ea82103760122f556ae9479893aa5c7ac460baa9e9450d46e282b9e3de",
+      "goal": "Ground generators and decisions in vendors' primary sources."
     },
     "to-spec": {
       "path": "skills/engineering/to-spec",
-      "sha256": "c926024c7048ddb698fff5afe2b32b31835361089c13e54901bcdd6592b5f3b3"
+      "sha256": "c926024c7048ddb698fff5afe2b32b31835361089c13e54901bcdd6592b5f3b3",
+      "goal": "Write the settled plan as a spec the tickets can be checked against."
     },
     "to-tickets": {
       "path": "skills/engineering/to-tickets",
-      "sha256": "9cb8f3568e500350043cf29a6d7d4fac3b825f281dd94804dede2bbc5e46a5e2"
+      "sha256": "9cb8f3568e500350043cf29a6d7d4fac3b825f281dd94804dede2bbc5e46a5e2",
+      "goal": "Split a spec into tickets that are each built, tested and merged on their own."
     },
     "writing-for-agents": {
       "path": "skills/productivity/writing-for-agents",
-      "sha256": "b45162299d9aa78b8655744d82787863bc575b2bf2ccf350d7b0dbcbde112e59"
+      "sha256": "b45162299d9aa78b8655744d82787863bc575b2bf2ccf350d7b0dbcbde112e59",
+      "goal": "Keep instructions written for agents short and clear, so they are followed."
+    },
+    "retro": {
+      "path": "skills/engineering/retro",
+      "sha256": "1b77b591bb8a9cf921607da62110dfbb86f8ece82a077aa88e23128a4a4b32a0",
+      "goal": "Kaizen: find what slowed an agent down and what would prevent it next time."
     }
   }
 }
