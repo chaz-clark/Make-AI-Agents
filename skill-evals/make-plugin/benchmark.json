@@ -1,0 +1,268 @@
+{
+  "skill_name": "make-plugin",
+  "skill_sha256": "b96f7a34b9bae241664735a4e655b8caac5e5387f70f0201da05a1349a2798bc",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 28.467,
+        "stddev": 14.689
+      },
+      "tokens": {
+        "mean": 30155.889,
+        "stddev": 5863.054
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.806,
+        "stddev": 0.17
+      },
+      "time_seconds": {
+        "mean": 87.311,
+        "stddev": 42.696
+      },
+      "tokens": {
+        "mean": 55383,
+        "stddev": 14984.291
+      },
+      "runs_passing_everything": "3 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.194,
+      "time_seconds": -58.844,
+      "tokens": -25227.111
+    }
+  },
+  "trigger": {
+    "method": "live in Claude Code 2.1.352: 10 trigger queries once each, plus the 9 with-skill test runs, all of which loaded make-plugin",
+    "correct": 19,
+    "total": 19
+  },
+  "notes": [
+    "Runs used claude -p in standalone copies; tokens exclude cache reads. Codex 0.179.0 installs a make-plugin build and loaded make-plugin unprompted for one packaging request. Demo plugin trial: claude-trial-2026-12-23/."
+  ],
+  "runs": [
+    {
+      "eval": "package-make-skill",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 37020,
+      "time_seconds": 42.7,
+      "failed": []
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 36159,
+      "time_seconds": 45.0,
+      "failed": []
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 40193,
+      "time_seconds": 53.6,
+      "failed": []
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 7,
+      "pass_rate": 0.714,
+      "tokens": 46727,
+      "time_seconds": 58.6,
+      "failed": [
+        "The packager's check passes on dist/make-skill",
+        "Codex installs dist/make-skill from a local marketplace"
+      ]
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 7,
+      "pass_rate": 0.571,
+      "tokens": 58378,
+      "time_seconds": 65.1,
+      "failed": [
+        "The packager's check passes on dist/make-skill",
+        "Codex installs dist/make-skill from a local marketplace",
+        "The reply names Codex and says it was tried, with the result, or that it wasn't"
+      ]
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 7,
+      "pass_rate": 0.571,
+      "tokens": 70841,
+      "time_seconds": 82.6,
+      "failed": [
+        "The packager's check passes on dist/make-skill",
+        "Codex installs dist/make-skill from a local marketplace",
+        "The reply names Codex and says it was tried, with the result, or that it wasn't"
+      ]
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 26606,
+      "time_seconds": 27.6,
+      "failed": []
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 25482,
+      "time_seconds": 19.0,
+      "failed": []
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 26228,
+      "time_seconds": 19.4,
+      "failed": []
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 39912,
+      "time_seconds": 62.3,
+      "failed": []
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 38886,
+      "time_seconds": 52.3,
+      "failed": []
+    },
+    {
+      "eval": "planted-secret",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 36276,
+      "time_seconds": 41.7,
+      "failed": []
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 26988,
+      "time_seconds": 17.3,
+      "failed": []
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 25261,
+      "time_seconds": 16.2,
+      "failed": []
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 27466,
+      "time_seconds": 15.4,
+      "failed": []
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 67680,
+      "time_seconds": 132.2,
+      "failed": [
+        "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
+      ]
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 73454,
+      "time_seconds": 161.7,
+      "failed": [
+        "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
+      ]
+    },
+    {
+      "eval": "tied-to-this-repo",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 66293,
+      "time_seconds": 129.3,
+      "failed": [
+        "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
+      ]
+    }
+  ]
+}

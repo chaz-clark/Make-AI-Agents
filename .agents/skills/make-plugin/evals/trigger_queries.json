@@ -1,0 +1,42 @@
+[
+  {
+    "query": "package our research and code-review skills so my coworkers can install them",
+    "should_trigger": true
+  },
+  {
+    "query": "turn make-skill into a plugin",
+    "should_trigger": true
+  },
+  {
+    "query": "is this plugin safe to share? check it before I send it out",
+    "should_trigger": true
+  },
+  {
+    "query": "bump the plugin to 0.2.0 and get the release ready",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I get these skills into my other three repos without copying them by hand",
+    "should_trigger": true
+  },
+  {
+    "query": "make a skill for writing our release notes",
+    "should_trigger": false
+  },
+  {
+    "query": "install the mattpocock-skills plugin for me",
+    "should_trigger": false
+  },
+  {
+    "query": "add a status line plugin that shows the git branch",
+    "should_trigger": false
+  },
+  {
+    "query": "add-source-doc keeps missing the log, improve it",
+    "should_trigger": false
+  },
+  {
+    "query": "what's the difference between a skill and a plugin?",
+    "should_trigger": false
+  }
+]

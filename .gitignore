@@ -71,3 +71,6 @@ __pycache__/
 *.pyo
 .venv/
 venv/
+
+# Build output, never committed
+dist/
