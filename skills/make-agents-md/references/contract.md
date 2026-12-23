@@ -2,7 +2,10 @@
 
 ## Limits
 
-- **24,000 bytes, hard.** The lowest limit among the big tools: Antigravity cuts a rule file at 24,000 bytes, Codex stops adding instruction files at 32 KiB combined (`project_doc_max_bytes`), and Claude Code warns at 40,000 characters per file with a 200K context. Over a limit, the end of the file is lost or the user is warned. Sources: `source-docs/openai_codex_agents_md.md`, `source-docs/claude_code_memory.md`, `docs/research/2026-12-20-skills-first-architecture.md`.
+- **24,000 bytes, hard.** The lowest limit among the big tools:
+  - Antigravity cuts a rule file at 24,000 bytes (its rules docs, cited in `docs/research/2026-12-20-skills-first-architecture.md`; not yet cached in `source-docs/`).
+  - Codex stops adding instruction files once all of them together, the user's global file included, reach 32 KiB (`project_doc_max_bytes`, `source-docs/openai_codex_agents_md.md`). A large AGENTS.md can push out the files after it.
+  - Claude Code warns at 40,000 characters per file with a 200K context (`source-docs/claude_code_memory.md`).
 - **200 lines, target.** Longer needs a reason.
 - **No procedures.** Five or more numbered steps belong in a skill.
 
@@ -22,6 +25,11 @@
 | `## Knowledge index` | optional | `Topic | File | When to read` for on-demand knowledge files |
 
 Old sections and where they go: Working Style → Rules that always apply; Toyota Quality Loop → the discipline file (name P-011 in the rules); Learning loop → `record-lesson`; Handoff document recognition → `handle-handoff`; Active Context → git and the issue tracker; Existing Tooling → skills, or a short table if the tools aren't skills yet; External System Lessons → `knowledge/learned/`.
+
+## Companion files
+
+- **CLAUDE.md** is the single line `@AGENTS.md`. Claude Code reads CLAUDE.md and ignores AGENTS.md when CLAUDE.md exists (`source-docs/claude_code_memory.md`). The checker flags a CLAUDE.md without the import.
+- **The discipline file** (`knowledge/behavioral-discipline.md`) is copied in when the rules point to it. The checker fails on a pointer to a file that isn't there.
 
 ## Goal cascade
 

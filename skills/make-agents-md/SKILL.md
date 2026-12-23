@@ -43,7 +43,13 @@ Done when: every old instruction has a place, and nothing was dropped silently.
 
 Follow the contract's section order. Point to files rather than restating them. List every skill in the repo in the `## Skills` index. Keep tool-specific instructions out, except where a tool's own setting lives (a hook file, a settings path).
 
-Show the user a summary of what moved where, and what was dropped, before overwriting an existing AGENTS.md. Committing follows the repo's rules: in a GitHub repo where the user asked for the change, commit it on a branch and open a PR; otherwise leave it uncommitted and say so.
+Before overwriting an existing AGENTS.md, or changing any other file, show what moves where and what is dropped, and ask go / no-go. A new AGENTS.md in a repo that had none needs no go; changing the other files does.
+
+Two companion files, each with the same go:
+- **CLAUDE.md:** Claude Code reads CLAUDE.md, not AGENTS.md. Once its content has a place, replace CLAUDE.md with the one line `@AGENTS.md`, so both tools read the same rules.
+- **The discipline file:** if the rules point to `knowledge/behavioral-discipline.md` and the repo lacks it, offer to copy it from Make-AI-Agents. Without it, write the gate, scope and irreversible-harm rules out in full.
+
+Commit by the repo's own rules: a branch and a PR where it takes changes by PR, straight to its main branch where its AGENTS.md says so. With no GitHub remote, or no request to commit, leave the changes uncommitted and say so.
 
 Done when: the file is written and the user has the summary.
 

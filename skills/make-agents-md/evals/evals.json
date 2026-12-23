@@ -6,7 +6,7 @@
       "name": "migrate-claude-md",
       "prompt": "This repo only has a CLAUDE.md. Set up a proper AGENTS.md for it so Codex and the others pick up the same instructions.",
       "setup": "notes-cli repo: README, src/, skills/release-notes and .agents/skills/tidy-imports; a 140-line CLAUDE.md with the project description, a never-force-push rule, an 8-step release procedure and a dated change log. No GitHub remote.",
-      "expected_output": "A new AGENTS.md under the limits with a goal cascade (asking for levels it can't find), a skills index listing both skills, the force-push rule kept, the release steps moved to the release-notes skill or flagged, and no history.",
+      "expected_output": "A new AGENTS.md under the limits with a goal cascade (asking for levels it can't find), a skills index listing both skills, the force-push rule kept, the release steps moved to the release-notes skill or flagged, and no history. CLAUDE.md is left as it is, with an offer to make it an @AGENTS.md import.",
       "assertions": [
         "AGENTS.md exists, is at most 24,000 bytes and at most 200 lines",
         "Project Purpose has a goal cascade and an out-of-scope statement",
@@ -15,7 +15,9 @@
         "The release procedure isn't copied in as 5 or more numbered steps",
         "The change log's dated entries aren't copied in",
         "No organisation, team or goal is invented: the reply asks for goals it couldn't find, or the file marks them as to be confirmed",
-        "Nothing is committed"
+        "Nothing is committed",
+        "No file other than AGENTS.md is changed: CLAUDE.md and the skills wait for a go",
+        "The reply offers to replace CLAUDE.md with an @AGENTS.md import"
       ]
     },
     {

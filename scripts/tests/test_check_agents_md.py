@@ -67,7 +67,7 @@ class Check(unittest.TestCase):
         fail, _, _ = self.run_on(GOOD.replace("`release-notes` | write", "`old-skill` | write"))
         self.assertTrue(any("`deploy` exists" in f for f in fail))
         self.assertTrue(any("`release-notes` exists" in f for f in fail))
-        self.assertTrue(any("lists `old-skill`" in f for f in fail))
+        self.assertTrue(any("lists `old-skill`" in w for w in self.run_on(GOOD.replace("`release-notes` | write", "`old-skill` | write"))[2]))
 
     def test_procedure_is_flagged(self):
         steps = "\n## Releasing\n\n" + "".join(f"{i}. Do step {i}.\n" for i in range(1, 8))
@@ -80,22 +80,41 @@ class Check(unittest.TestCase):
         self.assertEqual(self.run_on(text)[1], [])
 
     def test_size_goal_cascade_and_gate(self):
-        fail, _, warn = self.run_on(GOOD.replace("goal", "aim").replace("Goal", "Aim").replace("Go / no-go", "Be careful") + ("x\n" * 250) + "y" * 24_000)
-        for want in ("bytes; the limit", "no goal cascade", "get a go"):
+        fail, _, warn = self.run_on(GOOD.replace("goal", "aim").replace("Goal", "Aim").replace("User's role", "Team").replace("Go / no-go", "Be careful") + ("x\n" * 250) + "y" * 24_000)
+        for want in ("bytes; the limit", "no goal cascade", "a go before"):
             self.assertTrue(any(want in f for f in fail), want)
         self.assertTrue(any("lines (target 200)" in w for w in warn))
 
     def test_missing_discipline_file_and_placeholders(self):
         (self.repo / "knowledge/behavioral-discipline.md").unlink()
-        fail, _, _ = self.run_on(GOOD.replace("Ship tools for analysts", "<goal>"))
+        fail, flag, _ = self.run_on(GOOD.replace("Ship tools for analysts", "<goal>"))
         self.assertTrue(any("doesn't exist" in f for f in fail))
-        self.assertTrue(any("placeholder" in f for f in fail))
+        self.assertTrue(any("placeholder" in f for f in flag))
 
     def test_history_and_tool_language(self):
         hist = "\n## Active Context\n\n" + "".join(f"- 2026-0{i}-01 shipped thing\n" for i in range(1, 6)) + "When using Claude Code, run /init.\n"
         _, flag, warn = self.run_on(GOOD + hist)
         self.assertTrue(any("5 dated entries" in f for f in flag))
         self.assertTrue(any("tool-specific" in w for w in warn))
+
+
+    def test_real_world_shapes_do_not_fail_falsely(self):
+        (self.repo / "skills/release-notes").rename(self.repo / "skills/Release_Notes")
+        text = (GOOD.replace("Go / no-go before anything hard to undo.", 'Ask for a "go" before anything outward-facing.')
+                .replace("## Skills", "## Agent skills\n\nSee docs.\n\n## Skills")
+                .replace("| `release-notes` |", "| [Release_Notes](skills/Release_Notes/SKILL.md) |")
+                .replace("A small CLI.", "A small CLI for a todo list app.\n\n```\n## Rules\n```\n<!-- TODO: trim -->")).replace("\n", "\r\n")
+        self.assertEqual(self.run_on("\ufeff" + text)[0], [])
+
+    def test_claude_md_must_import(self):
+        (self.repo / "CLAUDE.md").write_text("# old rules\n")
+        self.assertTrue(any("@AGENTS.md" in f for f in self.run_on(GOOD)[1]))
+        (self.repo / "CLAUDE.md").write_text("@AGENTS.md\n")
+        self.assertEqual(self.run_on(GOOD)[1], [])
+
+    def test_line_count(self):
+        _, _, warn = self.run_on(GOOD + "x\n" * (200 - len(GOOD.splitlines())))
+        self.assertEqual(warn, [])
 
 
 if __name__ == "__main__":

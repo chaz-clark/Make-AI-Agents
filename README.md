@@ -197,8 +197,7 @@ Make-AI-Agents/
 ├── AGENTS.md                          # project context for any agentic dev tool (canonical)
 ├── make-agent.md / .json              # agent spec template (the meta-skill)
 ├── make-agent-qc.md / .json           # agent spec QC template (20 rules, 17 dimensions)
-├── make_AGENTS.md / .json             # AGENTS.md generation template
-├── make-AGENTS-qc.md / .json          # AGENTS.md QC template
+├── skills/make-agents-md/             # writes and checks AGENTS.md (was make-AGENTS.md and its QC)
 ├── make-orchestrator-agent.md / .json # multi-agent orchestrator template (2026-05-13)
 ├── make-agent-knowledge.md / .json    # runtime knowledge file template (2026-05-13)
 ├── make_gems/                         # Gemini Gem templates (sibling to make_agent)
@@ -239,7 +238,7 @@ The discipline propagates across the meta-skill family:
 
 - **`make_agent` / `make_agent_qc`** — bake all 10 principles into agent specs based on declared `interaction_pattern`.
 - **`make_gem` / `make_gem_qc`** — bake the Gem-tailored subset into Gemini Gem instructions.
-- **`make_AGENTS` / `make_AGENTS_qc`** — embed the discipline pointer in every generated `AGENTS.md`.
+- **`make-agents-md`** (skill) — keeps the discipline pointer and the always-on rules in every generated `AGENTS.md`; its checker replaces the old QC.
 
 The Gem and AGENTS QC skills delegate to the same canonical BD-QC checks — no rule duplication.
 
