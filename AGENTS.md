@@ -69,6 +69,7 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | `make-plugin` | package finished skills for others to install; checks licence, secrets, private data and version; never publishes without a go |
 | `make-agent` | design and build an agent: AGENTS.md plus the skills, knowledge, subagents, MCP servers and hooks it orchestrates; skill first |
 | `make-agents-md` | write, slim down or check an AGENTS.md: goal cascade, rules that always apply, skills index, 24,000-byte limit |
+| `benchmark` | compare ours with the best outside examples and keep only changes that measurably help (Toyota way: measure, go and see, 5 whys, PDCA, spread) |
 | `handle-handoff` | read, apply or write a cross-repo handoff document |
 | `record-lesson` | save a specific, reusable lesson to `knowledge/learned/` |
 | `grilling` | question a plan until every decision is settled |

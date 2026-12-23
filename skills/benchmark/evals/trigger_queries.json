@@ -1,0 +1,46 @@
+[
+  {
+    "query": "benchmark our make-skill against how Anthropic and OpenAI build skills",
+    "should_trigger": true
+  },
+  {
+    "query": "compare our AGENTS.md with the best open-source repos and improve it",
+    "should_trigger": true
+  },
+  {
+    "query": "how do the best teams write handoff docs? improve ours based on that",
+    "should_trigger": true
+  },
+  {
+    "query": "we tried a change from the benchmark, did it actually help? here are the before and after runs",
+    "should_trigger": true
+  },
+  {
+    "query": "learn from how other projects do release notes and make ours better",
+    "should_trigger": true
+  },
+  {
+    "query": "research how Codex loads skills",
+    "should_trigger": false
+  },
+  {
+    "query": "write a new skill for SQL formatting and test it",
+    "should_trigger": false
+  },
+  {
+    "query": "run the tests",
+    "should_trigger": false
+  },
+  {
+    "query": "review this diff",
+    "should_trigger": false
+  },
+  {
+    "query": "what does Keep a Changelog recommend?",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise the Claude Code docs on hooks",
+    "should_trigger": false
+  }
+]
