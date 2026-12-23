@@ -817,6 +817,14 @@
       "size_after": 49759,
       "fetch_status": "success",
       "notes": "developers.openai.com/codex/hooks redirects to learn.chatgpt.com/docs/hooks; this is its Markdown twin"
+    },
+    "openai_codex_subagents": {
+      "last_attempted": "2026-12-23",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 23026,
+      "fetch_status": "success",
+      "notes": ""
     }
   }
 }

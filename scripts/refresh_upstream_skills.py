@@ -79,7 +79,7 @@ def apply(root: Path, files: dict[str, bytes], version: str, commit: str) -> lis
         after = check.full_hash(dest)
         if after != before:
             changed.append(name)
-        record["skills"][name] = {"path": folder, "sha256": after}
+        record["skills"][name] = {**record["skills"][name], "path": folder, "sha256": after}  # keeps our own keys, such as goal
     record["version"], record["commit"] = version, commit
     record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return changed

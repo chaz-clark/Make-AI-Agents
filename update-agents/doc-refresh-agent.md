@@ -38,11 +38,11 @@ validation:
 cross_references:
   knowledge_files:
     - path: knowledge/source-docs-index.md
-      purpose: Lookup table of 102 cached platform docs (YAML frontmatter)
+      purpose: Lookup table of 103 cached platform docs (YAML frontmatter)
 metadata:
   companion_json_deprecated: "2026-07-08 - consolidated into YAML frontmatter per JSON purge"
   template_version: "1.0"
-  sources_count: 102
+  sources_count: 103
   staleness_threshold_days: 30
 ---
 
@@ -144,7 +144,7 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 
 ## Behavioral Discipline (core)
 
-This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` and `../knowledge/behavioral_discipline.json`. The principles applicable to this agent type (multi_step_batch — multi-source fetch with writes to multiple cache files):
+This agent follows the behavioral discipline defined in `../knowledge/behavioral-discipline.md` (narrative and YAML frontmatter). The principles applicable to this agent type (multi_step_batch — multi-source fetch with writes to multiple cache files):
 
 - **P-001 Read Before Claiming** (*Genchi Genbutsu*): Read the existing cache file's metadata header (and content where relevant) before claiming it is stale or missing. *Trigger*: Every staleness/freshness claim.
 - **P-002 Plan Before Acting** (*Nemawashi + TBP*): Surface the list of stale sources and the planned fetch order before fetching. *Trigger*: Every refresh run.

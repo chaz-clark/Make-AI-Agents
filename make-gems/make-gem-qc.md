@@ -1,3 +1,5 @@
+> **Retired.** Google is replacing Gems with skills; use `make-skill` instead. This file stays for Workspace education users until after June 2027. See [RETIRED.md](RETIRED.md).
+
 # Gem Quality Control (QC) Guide
 
 ## Gem Instructions
@@ -54,7 +56,7 @@ The QC agent evaluates Gems based on these key dimensions:
 
 **Good**: A Gem whose Context pillar explicitly bounds answers to uploaded materials (P-001), names the fallback phrase for out-of-knowledge cases (P-003), and whose Format pillar specifies a consistent response shape (P-008).
 
-The canonical rules live in `knowledge/behavioral_discipline.json` → `qc_checks` and are referenced by rule_id 9 in this skill's `make_gem_qc.json` — no duplication.
+The canonical rules live in `knowledge/behavioral-discipline.md` → frontmatter `qc_checks` and are referenced by rule_id 9 in this skill's `make_gem_qc.json` — no duplication.
 
 ---
 
@@ -98,7 +100,7 @@ See `make_gem_qc.json` for the exact logic.
 - **Pillar Completeness**: 25% weight. Checks for the *presence* of Role, Task, Context, and Format concepts, even if grouped under headers like "Behaviors and Rules" or "Purpose".
 - **Specificity**: 20% weight.
 - **Persona/Task/Context/Format**: 10-15% weight each.
-- **Behavioral Discipline Integration** (rule_id 9): 15% weight. Validates that the Gem-tailored discipline (P-001, P-003, P-007, P-008, P-009 partial, P-010) is embedded in the appropriate pillars per `make_gem.md` → `## Behavioral Discipline for Gems (core)`. Delegates to BD-QC checks in `knowledge/behavioral_discipline.json`. Critical failure if any of the four no-override principles (P-001, P-003, P-007, P-010) is missing.
+- **Behavioral Discipline Integration** (rule_id 9): 15% weight. Validates that the Gem-tailored discipline (P-001, P-003, P-007, P-008, P-009 partial, P-010) is embedded in the appropriate pillars per `make_gem.md` → `## Behavioral Discipline for Gems (core)`. Delegates to BD-QC checks in `knowledge/behavioral-discipline.md` (frontmatter `qc_checks`). Critical failure if any of the four no-override principles (P-001, P-003, P-007, P-010) is missing.
 
 ## Resources
 - `make_gem.json`: The schema being validated.

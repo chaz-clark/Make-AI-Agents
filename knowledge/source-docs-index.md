@@ -2,11 +2,11 @@
 name: source_docs_index
 version: "1.0"
 last_updated: 2026-12-23
-description: Lookup table of the 102 cached platform documentation files in source_docs/.
+description: Lookup table of the 103 cached platform documentation files in source_docs/.
 shape: reference
 generated_by: make_agent_knowledge v1.0 (dogfood pass 2026-05-13)
 runtime_strategy: read_at_runtime
-runtime_strategy_rationale: 102 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
+runtime_strategy_rationale: 103 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
 consumed_by:
   - update_agents/doc_analysis_agent.md
   - update_agents/merge_agent.md
@@ -727,14 +727,21 @@ facts:
     source_url: https://learn.chatgpt.com/docs/hooks
     runtime_strategy: platform_cached
 
+  - id: openai_codex_subagents
+    short_name: openai_codex_subagents
+    platform: OpenAI
+    topic_keywords: "codex, subagents, custom agents, agent configuration, toml, parallel"
+    source_url: https://learn.chatgpt.com/docs/agent-configuration/subagents
+    runtime_strategy: platform_cached
+
 provenance:
   sources:
-    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 102 cached docs)
+    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 103 cached docs)
     - update_agents/doc_refresh_agent.md frontmatter → primary_data.sources[] (platform, label, source_url, section_focus)
   last_reviewed: 2026-05-13
 
 metadata:
-  facts_count: 102
+  facts_count: 103
   platforms: [Anthropic, Google Gemini, Google ADK, OpenAI, xAI]
   platform_breakdown:
     Anthropic: 7
@@ -746,7 +753,7 @@ metadata:
 
 # Source Docs Index
 
-> Reference. Lookup table of the 102 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
+> Reference. Lookup table of the 103 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
 
 **Scope**: Catalogs every doc currently cached in `source_docs/*.md` so consumers (`doc_analysis_agent`, `merge_agent`, future agents) can resolve a short_name to its platform / topic / URL without grepping the cache or re-reading `_refresh_log.json` and `doc_refresh_agent.md` frontmatter together. Bounds OUT: live-doc fetching (that's `doc_refresh_agent`), proposal generation (that's `doc_analysis_agent`), and any per-doc body content (the cached `.md` files themselves remain the body authority).
 
@@ -772,7 +779,7 @@ _Last updated: 2026-05-13_
 
 ## Entries
 
-The 102 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 102, since each is already cached locally in `source_docs/`).
+The 103 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 103, since each is already cached locally in `source_docs/`).
 
 Below is a per-platform summary for human scanning; the authoritative list is in the frontmatter.
 
@@ -853,7 +860,7 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 
 - `nous_hermes_agent`: Hermes Agent, learning loop, self-created skills
 
-### OpenAI (14 docs)
+### OpenAI (15 docs)
 
 - `openai_agents_class`: Agent class, Agent.as_tool() (delegate_to_* peer), tool_use_behavior, dynamic instructions, output_type
 - `openai_agents_sdk`: agents, handoffs, guardrails, lifecycle hooks, tool_choice, structured output, MCP, multi-agent patterns
@@ -869,6 +876,7 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `openai_sandbox_guide`: SandboxAgent options, sandbox clients, memory, composition
 - `openai_tracing`: Trace/Span, agent_span, handoff_span, parent_id (peer of Anthropic parent_tool_use_id), sensitive-data controls, 30+ integrations
 - `openai_codex_hooks`: Codex hooks, PreToolUse, hooks.json, hook trust, blocking commands
+- `openai_codex_subagents`: codex, subagents, custom agents, agent configuration, toml, parallel
 
 ### xAI (13 docs)
 
@@ -905,8 +913,8 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `kiro_hooks`: Kiro agent hooks, triggers and actions
 - `kiro_custom_agents`: Kiro custom agents and subagents
 
-Total: **102 docs**.
+Total: **103 docs**.
 
 ## Why this is `read_at_runtime`
 
-With 102 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.
+With 103 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.

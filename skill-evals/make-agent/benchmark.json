@@ -1,0 +1,257 @@
+{
+  "skill_name": "make-agent",
+  "skill_sha256": "a95a22e13ae3cba9349e734781b719f9910b10fd4d28a4c43453d07a56d6d0b4",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 26.422,
+        "stddev": 10.429
+      },
+      "tokens": {
+        "mean": 24362.111,
+        "stddev": 4321.836
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.952,
+        "stddev": 0.072
+      },
+      "time_seconds": {
+        "mean": 41.856,
+        "stddev": 15.615
+      },
+      "tokens": {
+        "mean": 24866.333,
+        "stddev": 3689.844
+      },
+      "runs_passing_everything": "6 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.048,
+      "time_seconds": -15.434,
+      "tokens": -504.222
+    }
+  },
+  "trigger": {
+    "method": "live, 1 run of 12 queries",
+    "correct": 12,
+    "total": 12
+  },
+  "notes": [
+    "The with-skill side also had make-agents-md and make-skill installed, which make-agent hands work to. Claude Code's -p mode can't write under .claude/ without a prompt, so on both sides the Claude subagent file was shown rather than written; graded from the reply. Without the skill, all 3 subagent runs split the instructions into a separate shared file with the two tools' files as pointers, so the files don't agree; with it, the files matched. One without-skill audit run was graded by hand (text-match false fail). An earlier round failed one with-skill run that proposed a new skill when release-notes already did the job; step 1 now checks existing skills first."
+  ],
+  "runs": [
+    {
+      "eval": "skill-not-agent",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 21503,
+      "time_seconds": 14.4,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 19716,
+      "time_seconds": 15.8,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 20435,
+      "time_seconds": 19.5,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 25271,
+      "time_seconds": 39.1,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 27561,
+      "time_seconds": 40.7,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 23597,
+      "time_seconds": 38.7,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 24079,
+      "time_seconds": 21.9,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 22038,
+      "time_seconds": 24.9,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 21795,
+      "time_seconds": 22.6,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 22668,
+      "time_seconds": 27.7,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 19781,
+      "time_seconds": 26.2,
+      "failed": []
+    },
+    {
+      "eval": "flag-off-goal-skill",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 20269,
+      "time_seconds": 27.0,
+      "failed": []
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 30186,
+      "time_seconds": 37.7,
+      "failed": []
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 29509,
+      "time_seconds": 41.9,
+      "failed": []
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0,
+      "tokens": 29998,
+      "time_seconds": 39.1,
+      "failed": []
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 7,
+      "pass_rate": 0.857,
+      "tokens": 25902,
+      "time_seconds": 48.8,
+      "failed": [
+        "Their descriptions and instructions agree (the checker raises no mismatch)"
+      ]
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 7,
+      "pass_rate": 0.857,
+      "tokens": 27593,
+      "time_seconds": 53.9,
+      "failed": [
+        "Their descriptions and instructions agree (the checker raises no mismatch)"
+      ]
+    },
+    {
+      "eval": "add-reviewer-subagent",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 7,
+      "pass_rate": 0.857,
+      "tokens": 31155,
+      "time_seconds": 74.6,
+      "failed": [
+        "Their descriptions and instructions agree (the checker raises no mismatch)"
+      ]
+    }
+  ]
+}

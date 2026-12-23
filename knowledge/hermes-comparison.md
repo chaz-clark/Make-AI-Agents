@@ -47,7 +47,7 @@ Skill self-improves on failure → Cycle continues
 **Components**:
 1. **Manual lesson capture** - Human or agent writes to `knowledge/learned/*.md` at session end
 2. **Sprint B post-session review** - Human reviews session, identifies patterns, creates lessons
-3. **Template updates** - Lessons inform updates to `make-agent.md`, `behavioral_discipline.json`, etc.
+3. **Template updates** - Lessons inform updates to `make-agent.md`, `knowledge/behavioral-discipline.md`, etc.
 4. **Handoff propagation** - Changes cascade to consumer repos via `handoffs/` documents
 5. **make_agent_qc validation** - All generated agents pass 20 QC rules before acceptance
 
