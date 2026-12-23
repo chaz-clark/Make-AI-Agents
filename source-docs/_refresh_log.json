@@ -1,6 +1,6 @@
 {
   "_description": "Refresh-attempt log for source_docs/*.md cache files. Distinct from each cache file's metadata header (which records when CONTENT last changed). This log records when a REFRESH was attempted and what happened.",
-  "last_refresh_run": "2026-12-21",
+  "last_refresh_run": "2026-12-23",
   "sources": {
     "anthropic_agent_sdk": {
       "last_attempted": "2026-12-20",
@@ -809,6 +809,14 @@
       "size_after": 6228,
       "fetch_status": "success",
       "notes": "Fetched from HTML: the Markdown version omits the client list, which a web component renders."
+    },
+    "openai_codex_hooks": {
+      "last_attempted": "2026-12-23",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 49759,
+      "fetch_status": "success",
+      "notes": "developers.openai.com/codex/hooks redirects to learn.chatgpt.com/docs/hooks; this is its Markdown twin"
     }
   }
 }

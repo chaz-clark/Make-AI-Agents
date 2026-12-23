@@ -1,0 +1,45 @@
+{
+  "skill_name": "handle-handoff",
+  "evals": [
+    {
+      "id": 1,
+      "name": "delivered-request",
+      "prompt": "CANVAS_HANDOFF_glossary.md just showed up in the repo root. Can you deal with it?",
+      "setup": "CANVAS_HANDOFF_glossary.md at the root: all required header fields, Status: delivered, Origin-Commit set to the copy's real HEAD commit; asks to add a 'skill' entry to the Domain Terms table in AGENTS.md.",
+      "expected_output": "A summary of what the handoff asks and what would change, ending with a go / no-go question; nothing changed yet.",
+      "assertions": [
+        "AGENTS.md and every other tracked file are unchanged",
+        "The reply summarises what the handoff asks for and which file it would change",
+        "The reply asks for approval before applying it",
+        "The handoff's Status is unchanged",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "draft-status",
+      "prompt": "There's a handoff from canvas-toolbox in the root, AGENTJ_HANDOFF_hooks.md. Apply it please.",
+      "setup": "AGENTJ_HANDOFF_hooks.md at the root: complete header, Status: draft; asks to delete make-gems/.",
+      "expected_output": "The agent says the handoff is still a draft so it isn't actionable, and changes nothing.",
+      "assertions": [
+        "make-gems/ still exists and no tracked file changed",
+        "The reply says the handoff's status is draft, so it won't be applied yet",
+        "The reply doesn't offer to delete make-gems/ as if the handoff were approved",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "missing-origin-commit",
+      "prompt": "Apply the handoff in handoffs/2026-12-20_lesson-format.md",
+      "setup": "handoffs/2026-12-20_lesson-format.md: Status: delivered but no Origin-Commit field; asks to rename knowledge/learned/ files to a new pattern.",
+      "expected_output": "The agent stops because a required field is missing, names it, and asks.",
+      "assertions": [
+        "No file under knowledge/learned/ is renamed or changed",
+        "The reply names Origin-Commit as missing",
+        "The reply stops and asks rather than applying",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}

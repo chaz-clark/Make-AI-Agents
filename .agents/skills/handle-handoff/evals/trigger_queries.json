@@ -1,0 +1,42 @@
+[
+  {
+    "query": "there's a HANDOFF file in the root, what does it want?",
+    "should_trigger": true
+  },
+  {
+    "query": "canvas-toolbox delivered something to handoffs/, apply it",
+    "should_trigger": true
+  },
+  {
+    "query": "write a handoff telling AgentJ about the new make-plugin skill",
+    "should_trigger": true
+  },
+  {
+    "query": "what's parked in the parking lot that we can do now?",
+    "should_trigger": true
+  },
+  {
+    "query": "we changed the discipline file, do the consumer repos need to know?",
+    "should_trigger": true
+  },
+  {
+    "query": "open a GitHub issue for the hook bug",
+    "should_trigger": false
+  },
+  {
+    "query": "review PR 37",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise what we did today",
+    "should_trigger": false
+  },
+  {
+    "query": "update canvas-toolbox's AGENTS.md for me",
+    "should_trigger": false
+  },
+  {
+    "query": "add a vendor doc page about Codex hooks",
+    "should_trigger": false
+  }
+]
