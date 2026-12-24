@@ -270,6 +270,14 @@ class Judge(unittest.TestCase):
         self.assertFalse(made_up["passed"])
         self.assertTrue(made_up["evidence"].startswith("UNSETTLED"))
 
+    def test_a_quote_without_markdown_marks_still_matches(self):
+        reply = "- **`scripts/check.py`** now runs that scan, in the _pre-commit_ hook."
+        for quote in ("`scripts/check.py` now runs that scan", "scripts/check.py now runs that scan, in the pre-commit hook"):
+            with self.subTest(quote=quote):
+                self.assertTrue(judge.judge("x", reply, self.ask(json.dumps({"passed": True, "quote": quote})))["passed"])
+        r = judge.judge("x", reply, self.ask(json.dumps({"passed": True, "quote": "scripts/check.py blocks the commit"})))
+        self.assertTrue(r["evidence"].startswith("UNSETTLED"))
+
     def test_fails_and_unreadable_answers(self):
         self.assertFalse(judge.judge("says MCP", self.reply, self.ask('Sure! {"passed": false, "quote": ""}'))["passed"])
         for answer in ("no json here", '{"passed": "yes"}', "{broken"):

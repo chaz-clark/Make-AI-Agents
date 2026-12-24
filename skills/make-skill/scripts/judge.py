@@ -48,7 +48,9 @@ UNSETTLED = "UNSETTLED"
 
 
 def squash(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().lower()
+    """For matching a quote to the reply: Markdown emphasis and code marks dropped, whitespace and case folded,
+    so a quote that leaves out **bold** or `code` marks still matches."""
+    return re.sub(r"\s+", " ", re.sub(r"[*_`]", "", text)).strip().lower()
 
 
 def claude(prompt: str, model: str | None = None) -> str:
