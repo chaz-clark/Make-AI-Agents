@@ -1,7 +1,7 @@
 ---
 name: behavioral_discipline
-version: "1.8"
-last_updated: 2026-12-16
+version: "1.9"
+last_updated: 2026-12-24
 description: Structured behavioral discipline rules for AI agents (structured data + narrative). Includes Toyota Quality Loop (P-011).
 skill_type: knowledge
 scope: "All agents built from make-agent.md inherit principles from this file"
@@ -385,6 +385,10 @@ templates:
 
 changelog:
   versions:
+    - version: "1.9"
+      date: "2026-12-24"
+      changes:
+        - "P-002: a go is 'go' or a plain yes (yes, ok, agree, approved, go ahead, do it, proceed, 'yes to all'); looser words (sure, fine, looks good, lgtm, y, an emoji) still don't count. A yes with conditions approves once they are applied, and a condition that changes the action or target needs a new ask. Asked for by the user, who answers 'yes' and 'yes to all with notes'."
     - version: "1.8"
       date: "2026-12-16"
       changes:
@@ -550,7 +554,7 @@ For any state-changing task with more than one step, propose the plan first. Sta
 - ✅ "Two ways to handle this API change. (A) modify the existing endpoint — fast but breaks current callers. (B) add a versioned endpoint — backward compatible but more code. Which do you prefer?"
 - ❌ "I picked (A) — faster." (without surfacing the breaking change)
 
-**The go / no-go gate** (*Poka-yoke*): the approval itself is mistake-proofed, like a go / no-go gauge that either passes a part or rejects it. Ask for exactly "go" or "no-go", in one line that names what "go" will do and to what, and put it last, where a user who only glances at the reply still sees it. Nothing else counts as a go: not "sure", not "looks good", not silence. "No-go" stops the action with nothing changed. One go covers only the actions that line named; new actions need a new gate.
+**The go / no-go gate** (*Poka-yoke*): the approval itself is mistake-proofed, like a go / no-go gauge that either passes a part or rejects it. Ask for "go" or "no-go", in one line that names what "go" will do and to what, and put it last, where a user who only glances at the reply still sees it. A go is "go" or a plain yes: yes, ok, agree, approved, go ahead, do it, proceed, or "yes to all" for every action listed. Nothing looser counts: not "sure", "fine", "looks good", "lgtm", "y", an emoji or silence, because each can mean the content is fine rather than "do it now". A yes with conditions ("yes, but…", "yes to all with notes") approves once the conditions are applied; if they change the action or its target, ask again. "No-go" stops the action with nothing changed. One go covers only the actions that line named; new actions need a new gate.
 - ✅ "Go or no-go: 'go' means I delete the v1 sequence from the project and save it."
 - ❌ "Want me to clean things up?" [the user can't tell what they are approving]
 
