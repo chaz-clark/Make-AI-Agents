@@ -175,7 +175,7 @@ Make-AI-Agents/
 ├── scripts/                   # check.py (run by CI and pre-commit), generate_adapters.py, the git guard hook
 ├── knowledge/                 # behavioral-discipline.md, source-docs-index.md, learned/ lessons
 ├── source-docs/               # 104 cached vendor docs (Anthropic, OpenAI, Google, xAI, GitHub, open standards and more)
-├── update-agents/             # doc refresh and analysis specs, and fetch_doc.py
+├── update-agents/             # fetch_doc.py, and the retired refresh specs (pointers)
 ├── make-*.md                  # older prompt templates, now pointers to the skills (see AGENTS.md)
 └── make-gems/                 # retired Gemini Gem templates, kept until after June 2027
 ```
@@ -198,7 +198,7 @@ The skills are built from the vendors' own docs, cached in `source-docs/` and li
 |---|---|
 | Add a vendor doc page | the `add-source-doc` skill |
 | Fetch one page | `uv run update-agents/fetch_doc.py <url>` (see its `--help`) |
-| Refresh stale docs and propose updates | the specs in `update-agents/`; a `refresh-source-docs` skill will replace them (#49) |
+| Refresh docs that are out of date | the `refresh-source-docs` skill; it reports which skills cite what changed |
 | Compare a skill with the best outside examples | the `benchmark` skill |
 
 ---

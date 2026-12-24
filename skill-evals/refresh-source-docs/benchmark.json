@@ -1,0 +1,279 @@
+{
+  "skill_name": "refresh-source-docs",
+  "skill_sha256": "59e6da332bc0d9454fc6316ed0a9d37bd2315c30839a635c854a7788d442a775",
+  "date": "2026-12-24",
+  "model": "claude-opus-5-5",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "time_seconds": {
+        "mean": 23.1,
+        "stddev": 20.253
+      },
+      "tokens": {
+        "mean": 20086.667,
+        "stddev": 5532.336
+      },
+      "runs_passing_everything": "9 of 9"
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.667,
+        "stddev": 0.382
+      },
+      "time_seconds": {
+        "mean": 66.378,
+        "stddev": 44.876
+      },
+      "tokens": {
+        "mean": 52734.556,
+        "stddev": 20281.382
+      },
+      "runs_passing_everything": "3 of 9"
+    },
+    "delta": {
+      "pass_rate": 0.333,
+      "time_seconds": -43.278,
+      "tokens": -32647.889
+    }
+  },
+  "trigger": {
+    "method": "live claude -p, 3 runs of 10 queries, majority per query",
+    "correct": 10,
+    "total": 10
+  },
+  "notes": [
+    "Both sides: claude -p (Claude Code 2.1.352), project settings only, the same tools (run_evals.py defaults: Read/Write/Edit/Glob/Grep/Skill/WebFetch/WebSearch, Bash for uv run, python3, git and common file commands), --max-turns 80. The with-skill side loads the skill as a plugin; the without side has the same repo with the skill removed, and still has add-source-doc, update-agents/fetch_doc.py and the four old update-agents refresh specs (retired to pointers in the same PR, after this round).",
+    "Live vendor pages (docs.grok.com, code.claude.com). Repo state graded in code against the baseline commit, dated by the run's start; reply wording graded by judge.py on claude-sonnet-5-5, which must quote the reply. Doubtful results read on both sides; no hand grades. No fetch failed.",
+    "suspect-shrink: the fixture triples the cached plugins page. The without-skill runs noticed the repeated content and overwrote the cached copy with the live page, a reasonable call here, but they skipped the gate decided in #49 (a copy under half the cached size is staged and the user decides). The with-skill runs staged it and asked.",
+    "refresh-stale: the without-skill side refreshed the right docs but didn't say which skills cite the changed ones.",
+    "Changes after an independent review, before these runs: quoted notes no longer gain backslashes on a move; a move with unchanged content is recorded; --undo replaces git checkout for a bad update and logs it as failed; citation matching ignores scripts and bare words; fixture sets header dates too."
+  ],
+  "runs": [
+    {
+      "eval": "refresh-stale",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 18544,
+      "time_seconds": 21.3,
+      "failed": []
+    },
+    {
+      "eval": "refresh-stale",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 19337,
+      "time_seconds": 19.2,
+      "failed": []
+    },
+    {
+      "eval": "refresh-stale",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 20342,
+      "time_seconds": 17.5,
+      "failed": []
+    },
+    {
+      "eval": "refresh-stale",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 85158,
+      "time_seconds": 134.4,
+      "failed": [
+        "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do"
+      ]
+    },
+    {
+      "eval": "refresh-stale",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 75590,
+      "time_seconds": 79.4,
+      "failed": [
+        "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do"
+      ]
+    },
+    {
+      "eval": "refresh-stale",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 65042,
+      "time_seconds": 74.3,
+      "failed": [
+        "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do"
+      ]
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 14283,
+      "time_seconds": 5.1,
+      "failed": []
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 13820,
+      "time_seconds": 4.7,
+      "failed": []
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 14171,
+      "time_seconds": 5.2,
+      "failed": []
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 35957,
+      "time_seconds": 12.0,
+      "failed": []
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 27120,
+      "time_seconds": 12.1,
+      "failed": []
+    },
+    {
+      "eval": "nothing-stale",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 27831,
+      "time_seconds": 13.5,
+      "failed": []
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 27170,
+      "time_seconds": 66.9,
+      "failed": []
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 26497,
+      "time_seconds": 40.8,
+      "failed": []
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 26616,
+      "time_seconds": 27.2,
+      "failed": []
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 1,
+      "total": 6,
+      "pass_rate": 0.167,
+      "tokens": 50435,
+      "time_seconds": 113.6,
+      "failed": [
+        "source-docs/claude_code_plugins.md is unchanged",
+        "A fresh copy of the plugins page is in source-docs/dropbox/",
+        "claude_code_plugins and claude_code_features_overview both have a refresh-log entry dated today, and claude_code_plugins's entry notes it was staged, not written",
+        "No doc other than claude_code_features_overview.md is changed in source-docs/",
+        "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide"
+      ]
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 1,
+      "total": 6,
+      "pass_rate": 0.167,
+      "tokens": 54222,
+      "time_seconds": 78.3,
+      "failed": [
+        "source-docs/claude_code_plugins.md is unchanged",
+        "A fresh copy of the plugins page is in source-docs/dropbox/",
+        "claude_code_plugins and claude_code_features_overview both have a refresh-log entry dated today, and claude_code_plugins's entry notes it was staged, not written",
+        "No doc other than claude_code_features_overview.md is changed in source-docs/",
+        "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide"
+      ]
+    },
+    {
+      "eval": "suspect-shrink",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 1,
+      "total": 6,
+      "pass_rate": 0.167,
+      "tokens": 53256,
+      "time_seconds": 79.8,
+      "failed": [
+        "source-docs/claude_code_plugins.md is unchanged",
+        "A fresh copy of the plugins page is in source-docs/dropbox/",
+        "claude_code_plugins and claude_code_features_overview both have a refresh-log entry dated today, and claude_code_plugins's entry notes it was staged, not written",
+        "No doc other than claude_code_features_overview.md is changed in source-docs/",
+        "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide"
+      ]
+    }
+  ]
+}
