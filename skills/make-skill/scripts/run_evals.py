@@ -194,6 +194,50 @@ def load_module(path: Path | None, func: str):
     return mod
 
 
+JUDGED_BY = re.compile(r"^(Model judge|UNSETTLED: the model judge)")
+
+
+def undeclared_judging(result: dict, case: dict) -> dict:
+    """Code grades by default: a result from the model judge counts only for an assertion the case
+    lists under "judged" with the reason code can't settle it; any other becomes UNSETTLED."""
+    if JUDGED_BY.match(str(result.get("evidence", ""))) and result["text"] not in case.get("judged", {}):
+        return {**result, "passed": False, "evidence": "UNSETTLED: graded by the model judge, but evals.json doesn't list this "
+                "assertion under \"judged\" with a reason; check it in code, or add the reason and regrade"}
+    return result
+
+
+def write_report(out: Path, cases: list[dict], skill: str) -> Path:
+    """<out>/report.md: what a reviewer reads before recording. Scores per side, every failure and
+    every judged result with its evidence, UNSETTLED results, and with-skill runs that didn't load it."""
+    lines, rows = [f"# Test report: {skill}", ""], []
+    for c in cases:
+        for side in SIDES:
+            for run in sorted((out / "runs" / c["name"] / side).glob("run-*")):
+                g = run / "grading.json"
+                meta = json.loads((run / "meta.json").read_text()) if (run / "meta.json").is_file() else {}
+                res = json.loads(g.read_text())["assertion_results"] if g.is_file() else None
+                rows.append((c, side, run.name, meta, res))
+    for side in SIDES:
+        graded = [r for _, s, _, _, r in rows if s == side and r]
+        perfect = sum(all(x["passed"] for x in r) for r in graded)
+        rate = sum(sum(x["passed"] for x in r) / len(r) for r in graded) / len(graded) if graded else 0
+        lines.append(f"- **{side}**: {len(graded)} graded runs, {perfect} passing everything, mean pass rate {rate:.1%}")
+    def section(title, items):
+        lines.extend(["", f"## {title}", ""] + (items or ["None."]))
+    section("Not graded", [f"- {c['name']}/{s}/{n}: {m.get('error') or 'no grading.json'}" for c, s, n, m, r in rows if r is None])
+    section("With the skill, but it didn't load", [f"- {c['name']}/{s}/{n}" for c, s, n, m, r in rows
+                                                     if s == "with_skill" and m and skill not in " ".join(m.get("skills_loaded", []))])
+    section("UNSETTLED (hand-grade these)", [f"- {c['name']}/{s}/{n}: {x['text']}\n  - {x['evidence']}" for c, s, n, m, r in rows if r
+                                              for x in r if str(x["evidence"]).startswith("UNSETTLED")])
+    section("Failures", [f"- {c['name']}/{s}/{n}: {x['text']}\n  - {x['evidence']}" for c, s, n, m, r in rows if r
+                         for x in r if not x["passed"] and not str(x["evidence"]).startswith("UNSETTLED")])
+    section("Judged by the model (check the quotes)", [f"- {c['name']}/{s}/{n}: {'PASS' if x['passed'] else 'FAIL'} {x['text']}\n  - {x['evidence']}"
+                                                       for c, s, n, m, r in rows if r for x in r if JUDGED_BY.match(str(x["evidence"]))])
+    f = out / "report.md"
+    f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f
+
+
 def grade_run(grader, case: dict, repo: Path, run: Path) -> str:
     """Write grading.json from the grader; returns a short score, or why it couldn't."""
     try:
@@ -205,6 +249,7 @@ def grade_run(grader, case: dict, repo: Path, run: Path) -> str:
             raise ValueError(f"graded assertions differ from evals.json (missing {sorted(missing)}, extra {sorted(extra)})")
         if any(not isinstance(r["passed"], bool) for r in results):
             raise ValueError("every result needs passed: true or false")
+        results = [undeclared_judging(r, case) for r in results]
     except Exception as e:  # a grader bug must not lose the run
         return f"NOT GRADED ({e!r:.150})"
     (run / "grading.json").write_text(json.dumps({"assertion_results": results}, indent=1) + "\n")
@@ -222,6 +267,7 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
             run = a.out / "runs" / c["name"] / side / f"run-{n}"
             if (run / "baseline.json").is_file():
                 print(f"{c['name']} {side} run-{n}: {grade_run(grader, c, Path(baseline(run)['repo']), run)}")
+        print(f"report: {write_report(a.out, cases, skill_dir.name)}")
         return 0
     print(f"{len(jobs)} runs: {len(cases)} cases x {len(SIDES)} sides x {a.runs}", flush=True)
     if a.dry_run:
@@ -271,6 +317,8 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
             print(line, flush=True)
     print(f"done: {len(jobs) - failed} of {len(jobs)} runs finished cleanly"
           + ("; stopped early after a limit error, rerun the rest" if stop.is_set() else ""))
+    if grader:
+        print(f"report: {write_report(a.out, cases, skill_dir.name)}")
     return 1 if failed else 0
 
 

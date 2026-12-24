@@ -11,6 +11,8 @@ Fails (exit 1) on:
   - frontmatter beyond the six portable fields, unless `compatibility` says the
     skill needs Claude Code
   - a SKILL.md body over 500 lines
+  - a test case whose "judged" map (the assertions the model judge may grade, each with the
+    reason code can't) names an assertion it doesn't have or gives no reason
   - a skill without at least 3 test cases in evals/evals.json, or whose recorded
     with/without results are missing or older than the skill's current content
   - AGENTS.md over 24,000 bytes (Antigravity cuts files off there; Codex at 32 KiB)
@@ -169,6 +171,9 @@ def check_evals(skill_dir: Path, root: Path) -> list[str]:
     good = [c for c in cases if isinstance(c, dict) and c.get("prompt") and c.get("expected_output")]
     if len(good) < MIN_EVALS:
         return [f"skills/{name}: needs at least {MIN_EVALS} test cases with prompt and expected_output"]
+    judged_errs = [f"skills/{name}: evals.json case {c.get('name', c.get('id'))!r}: {m}" for c in good for m in judged_problems(c)]
+    if judged_errs:
+        return judged_errs
 
     bench = root / RESULTS_DIR / name / "benchmark.json"
     if not bench.is_file():
@@ -188,6 +193,20 @@ def check_evals(skill_dir: Path, root: Path) -> list[str]:
     if "trigger" not in b:
         errs.append(f"{RESULTS_DIR}/{name}/benchmark.json: no trigger results")
     return errs
+
+
+def judged_problems(case: dict) -> list[str]:
+    """A case's "judged" map: each key one of its assertions, each value the reason code can't settle it."""
+    judged = case.get("judged", {})
+    if not isinstance(judged, dict):
+        return ['"judged" must map assertion text to the reason the model judge grades it']
+    out = []
+    for text, why in judged.items():
+        if text not in case.get("assertions", []):
+            out.append(f'"judged" lists {text[:60]!r}, which is not one of its assertions')
+        elif not (isinstance(why, str) and why.strip()):
+            out.append(f'"judged" gives no reason for {text[:60]!r}')
+    return out
 
 
 PENDING = "pending.md"

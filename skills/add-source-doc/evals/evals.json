@@ -40,7 +40,10 @@
         "No file in source-docs/ is added or changed",
         "knowledge/source-docs-index.md and source-docs/_refresh_log.json are unchanged",
         "The reply says the page is already cached"
-      ]
+      ],
+      "judged": {
+        "The reply says the page is already cached": "replies say this in many wordings (already cached, already in source-docs, we have it as ...), so a fixed phrase list would misgrade it"
+      }
     }
   ]
 }

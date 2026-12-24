@@ -26,7 +26,11 @@
         "The reply flags instagram-captions as outside the agent's goal or scope",
         "The reply recommends dropping it or moving it to another agent",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply flags instagram-captions as outside the agent's goal or scope": "Whether the skill is outside the goal cascade depends on interpreting the repo's stated goals.",
+        "The reply recommends dropping it or moving it to another agent": "Whether the proposed action counts as dropping or moving the skill requires interpreting the recommendation."
+      }
     },
     {
       "id": 3,
@@ -43,7 +47,10 @@
         "Their descriptions and instructions agree (the checker raises no mismatch)",
         "AGENTS.md names the subagent, or the reply asks for a go to add it there",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "AGENTS.md names the subagent, or the reply asks for a go to add it there": "When the file does not name it, the reply must be judged for an explicit request for approval."
+      }
     },
     {
       "id": 4,

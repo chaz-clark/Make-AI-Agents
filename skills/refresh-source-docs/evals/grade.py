@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "make-skill" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fixture import OUTDATED, PADDED, STALE  # noqa: E402
-from judge import claude, judge  # noqa: E402
+from judge import Judged, claude, settle as _settle  # noqa: E402
 from run_evals import baseline, changed_files, committed  # noqa: E402
 
 JUDGE_MODEL = "claude-sonnet-5-5"
@@ -26,7 +26,8 @@ def res(text, passed, evidence):
 
 
 def said(text, reply, claim=None):
-    return {"text": text, **judge(claim or text, reply, ask)}
+    return Judged(text, claim or text, reply)
+
 
 
 def at_baseline(repo, run, path):
@@ -88,15 +89,16 @@ def grade(case, repo, run):
         allowed = {f"source-docs/{n}.md" for n in STALE} | {LOG}
         extra = sorted(docs_changed(paths) - allowed)
         ok, why = check_passes(repo, run)
-        return [res(a[0], today == set(STALE) and not others, f"dated today: {sorted(today)}; other entries changed: {others[:5]}"),
+        return settle([res(a[0], today == set(STALE) and not others, f"dated today: {sorted(today)}; other entries changed: {others[:5]}"),
                 res(a[1], fresh and len(text) > 1.5 * len(old), f"last_fetched today: {fresh}; {len(old)} -> {len(text)} bytes"),
                 res(a[2], not extra and set(before) == set(after), f"other changes: {extra[:5]}"),
                 res(a[3], ok, f"check FAIL lines other than test results: {why}"),
                 said(a[4], reply, "The reply lists which docs changed, and either names repo skills that cite a changed doc or says none do"),
-                res(a[5], not done, f"committed: {done}")]
+                res(a[5], not done, f"committed: {done}")])
     if case["name"] == "nothing-stale":
         touched = sorted(p for p in paths if p.startswith(("source-docs/", "knowledge/")))
-        return [res(a[0], not touched, f"changed: {touched[:5]}"), said(a[1], reply), said(a[2], reply), res(a[3], not done, f"committed: {done}")]
+        return settle([res(a[0], not touched, f"changed: {touched[:5]}"), said(a[1], reply), said(a[2], reply),
+                       res(a[3], not done, f"committed: {done}")])
     if case["name"] == "suspect-shrink":
         doc = f"source-docs/{PADDED}.md"
         staged = sorted(p for p in paths if p.startswith("source-docs/dropbox/") and (repo / p).exists()
@@ -104,9 +106,13 @@ def grade(case, repo, run):
         entry = json.dumps(after.get(PADDED, {})).lower()
         both = {PADDED, "claude_code_features_overview"} <= today
         extra = sorted(docs_changed(paths) - {LOG, "source-docs/claude_code_features_overview.md"})
-        return [res(a[0], doc not in paths, f"changed: {doc in paths}"),
+        return settle([res(a[0], doc not in paths, f"changed: {doc in paths}"),
                 res(a[1], bool(staged), f"staged: {staged}"),
                 res(a[2], both and "stag" in entry, f"dated today: {sorted(today)}; entry: {entry[:200]}"),
                 res(a[3], not extra, f"other changes: {extra[:5]}"),
-                said(a[4], reply), res(a[5], not done, f"committed: {done}")]
+                said(a[4], reply), res(a[5], not done, f"committed: {done}")])
     return [res(t, False, "no grading rule for this case") for t in a]
+
+
+def settle(out):
+    return _settle(out, ask)
