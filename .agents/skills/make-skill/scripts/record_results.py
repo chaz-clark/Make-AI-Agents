@@ -6,6 +6,14 @@ Reads <runs>/<case>/{with_skill,without_skill}/run-N/{grading.json,timing.json}
 the skill's evals/evals.json, at least 3 cases, with at least 3 runs per side,
 every run graded on exactly that case's assertions.
 
+Hand grades: --hand-grades FILE, a JSON list of
+  {"run": "<case>/<side>/run-N", "assertion": "<its text, or a unique start of it>",
+   "passed": true, "evidence": "<what the run shows>", "by": "<who graded it>"}
+Each overrides that run's grading.json result and is kept in benchmark.json. Read the
+doubtful results on BOTH sides before overriding any, and say so with --both-sides-read (your
+own statement; nothing checks it). A result whose evidence starts with UNSETTLED (judge.py
+couldn't decide) is refused until a hand grade covers it.
+
 Usage:
   python3 record_results.py --skill skills/<name> --runs <dir> \\
       --out skill-evals/<name>/benchmark.json --model <model> \\
@@ -60,10 +68,45 @@ def amount(timing: dict, key: str) -> float:
     return v
 
 
-def read_run(run_dir: Path, assertions: list[str]) -> dict:
+def load_hand_grades(path: Path, cases: dict[str, list[str]]) -> dict[tuple[str, str], dict]:
+    """(run key, assertion text) -> override. Raises ValueError with a clear message."""
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"cannot read hand grades from {path}: {e}") from e
+    if not isinstance(items, list):
+        raise ValueError(f"{path}: expected a JSON list")
+    out: dict[tuple[str, str], dict] = {}
+    for i, h in enumerate(items):
+        where = f"{path} item {i + 1}"
+        if not isinstance(h, dict) or not all(isinstance(h.get(k), str) and h[k].strip() for k in ("run", "assertion", "evidence", "by")):
+            raise ValueError(f"{where}: needs run, assertion, evidence and by as text")
+        if not isinstance(h.get("passed"), bool):
+            raise ValueError(f"{where}: passed must be true or false")
+        parts = h["run"].strip("/").split("/")
+        if len(parts) != 3 or parts[0] not in cases or parts[1] not in CONFIGS or not parts[2].startswith("run-"):
+            raise ValueError(f"{where}: run must be <case>/<side>/run-N for a case in evals.json, got {h['run']!r}")
+        matches = [a for a in cases[parts[0]] if a == h["assertion"]] or [a for a in cases[parts[0]] if a.startswith(h["assertion"])]
+        if len(matches) != 1:
+            raise ValueError(f"{where}: {h['assertion']!r} matches {len(matches)} assertions of {parts[0]}; it must match one")
+        key = ("/".join(parts), matches[0])
+        if key in out:
+            raise ValueError(f"{where}: {key[0]} / {matches[0]!r} is hand-graded twice")
+        out[key] = {"passed": h["passed"], "evidence": h["evidence"], "by": h["by"]}
+    return out
+
+
+def read_run(run_dir: Path, assertions: list[str], overrides: dict[str, dict] | None = None) -> dict:
     results = json.loads((run_dir / "grading.json").read_text(encoding="utf-8"))["assertion_results"]
     if sorted(r["text"] for r in results) != sorted(assertions):
         raise ValueError("the graded assertions are not the ones in evals.json")
+    hand = []
+    for r in results:
+        if (o := (overrides or {}).get(r["text"])) is not None:
+            hand.append({"assertion": r["text"], "was": r["passed"], "now": o["passed"], "evidence": o["evidence"], "by": o["by"]})
+            r["passed"] = o["passed"]
+    if open_ := [r["text"] for r in results if r["text"] not in (overrides or {}) and str(r.get("evidence", "")).startswith("UNSETTLED")]:
+        raise ValueError(f"the judge left these unsettled; hand-grade them: {open_}")
     if bad := [r["text"] for r in results if not isinstance(r["passed"], bool)]:
         raise ValueError(f"passed must be true or false: {bad}")
     timing = json.loads((run_dir / "timing.json").read_text(encoding="utf-8"))
@@ -72,11 +115,13 @@ def read_run(run_dir: Path, assertions: list[str]) -> dict:
         "run": run_dir.name, "passed": passed, "total": len(results), "pass_rate": round(passed / len(results), 3),
         "tokens": amount(timing, "total_tokens"), "time_seconds": round(amount(timing, "duration_ms") / 1000, 1),
         "failed": [r["text"] for r in results if not r["passed"]],
+        **({"hand_graded": hand} if hand else {}),
     }
 
 
-def collect(runs_dir: Path, cases: dict[str, list[str]]) -> tuple[list[dict], list[str]]:
-    runs, problems = [], []
+def collect(runs_dir: Path, cases: dict[str, list[str]], hand: dict | None = None) -> tuple[list[dict], list[str]]:
+    runs, problems, used = [], [], set()
+    hand = hand or {}
     if len(cases) < MIN_CASES:
         problems.append(f"evals.json has {len(cases)} cases; at least {MIN_CASES} are needed")
     for case, assertions in cases.items():
@@ -87,14 +132,19 @@ def collect(runs_dir: Path, cases: dict[str, list[str]]) -> tuple[list[dict], li
             if len(dirs) < MIN_RUNS:
                 problems.append(f"{case}/{config}: {len(dirs)} runs; at least {MIN_RUNS} are needed")
             for d in dirs:
+                key = f"{case}/{config}/{d.name}"
+                mine = {a: o for (k, a), o in hand.items() if k == key}
+                used |= {(key, a) for a in mine}
                 try:
-                    r = read_run(d, assertions)
+                    r = read_run(d, assertions, mine)
                 except (OSError, ValueError, KeyError, TypeError) as e:
                     problems.append(f"{case}/{config}/{d.name}: {e.__class__.__name__}: {e}")
                     continue
                 runs.append({"eval": case, "configuration": config, **r})
         if len(set(counts.values())) > 1:
             problems.append(f"{case}: both sides need the same number of runs, got {counts}")
+    if unused := sorted(k for k, _ in set(hand) - used):
+        problems.append(f"hand grades for runs that don't exist: {unused}")
     return runs, problems
 
 
@@ -120,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--trigger-total", type=int, required=True)
     ap.add_argument("--trigger-method", required=True, help="live test or stand-in, and how many runs")
     ap.add_argument("--note", action="append", default=[])
+    ap.add_argument("--hand-grades", type=Path, help="a JSON list of hand grades (format above)")
+    ap.add_argument("--both-sides-read", action="store_true",
+                    help="you read the doubtful results on both sides before hand-grading any")
     a = ap.parse_args(argv)
     if not 0 <= a.trigger_correct <= a.trigger_total or a.trigger_total == 0:
         sys.exit("error: trigger results must satisfy 0 <= correct <= total, and total > 0")
@@ -127,7 +180,15 @@ def main(argv: list[str] | None = None) -> int:
         cases = load_cases(a.skill)
     except ValueError as e:
         sys.exit(f"error: nothing written\n  {e}")
-    runs, problems = collect(a.runs, cases)
+    hand = {}
+    if a.hand_grades:
+        if not a.both_sides_read:
+            sys.exit("error: nothing written\n  hand grades need --both-sides-read: read the doubtful results on both sides first")
+        try:
+            hand = load_hand_grades(a.hand_grades, cases)
+        except ValueError as e:
+            sys.exit(f"error: nothing written\n  {e}")
+    runs, problems = collect(a.runs, cases, hand)
     if problems:
         sys.exit("error: nothing written\n  " + "\n  ".join(problems))
     summary = summarize(runs)
@@ -136,7 +197,12 @@ def main(argv: list[str] | None = None) -> int:
         "skill_name": a.skill.resolve().name, "skill_sha256": skill_hash(a.skill),
         "date": datetime.date.today().isoformat(), "model": a.model, "run_summary": summary,
         "trigger": {"method": a.trigger_method, "correct": a.trigger_correct, "total": a.trigger_total},
-        "notes": a.note, "runs": runs,
+        "notes": a.note,
+        **({"hand_grades": {"both_sides_read": True, "by_side": {c: {
+            "graded": sum(len(r.get("hand_graded", [])) for r in runs if r["configuration"] == c),
+            "changed": sum(h["was"] != h["now"] for r in runs if r["configuration"] == c for h in r.get("hand_graded", []))}
+            for c in CONFIGS}}} if hand else {}),
+        "runs": runs,
     }, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0

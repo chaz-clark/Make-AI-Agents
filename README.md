@@ -1,6 +1,6 @@
 # Make AI Agents
 
-A set of templates that turn the AI tool you already use — Claude Code, Cursor, Codex, Antigravity, GitHub Copilot — into a specialist for the project in your current repo. Drop the templates into your repo, point your AI at them, and your AI behaves like the specialist they describe. No daemon to install, no system to maintain, no vendor account holding the definition hostage.
+Skills that turn the AI tool you already use — Claude Code, Cursor, Codex, Antigravity, GitHub Copilot — into a specialist for the project in your current repo. Each agent gets one goal, a short `AGENTS.md`, and small skills it loads when they're needed. Bring the skills into your repo, describe the agent you want, and your AI builds it. No daemon to install, no system to maintain, no vendor account holding the definition hostage.
 
 Built for developers, designers, and faculty who want their AI assistant to consistently behave like a specialist for a specific project — and want that "specialist definition" to live with the code, not in a vendor account.
 
@@ -8,15 +8,13 @@ Built for developers, designers, and faculty who want their AI assistant to cons
 
 # What you can do with it
 
-- **Generate a new agent spec** without writing JSON yourself — describe the agent in conversation, the AI fills the templates for you
-- **Make your project's AI specialist portable** across Claude Code, Cursor, Aider, Antigravity, Codex, and any other tool that reads `AGENTS.md`
-- **Validate a spec is production-ready** with a 20-rule QC pass that checks behavior, contracts, pitfalls, and test cases
-- **Generate your project's `AGENTS.md`** so every AI tool that opens the repo gets the same project context, automatically
-- **Generate runtime knowledge files** — glossaries, principles, or playbooks the agent consults at execution time
-- **Document a multi-agent orchestrator** with the same template family the individual specs use
-- **Build the same shape Google's Gemini Enterprise Agent Platform standardized on** in April 2026: portable agent definitions as `Markdown + YAML`, versioned in the repo
+- **Build an agent for your project** by describing it in conversation: one goal, its boundaries, and the skills it needs. The `make-agent` skill writes the `AGENTS.md` and the skills.
+- **Turn a procedure into a skill** your AI tool loads when it's needed, tested with and without the skill before it counts as done (`make-skill`).
+- **Write or slim down an `AGENTS.md`** so every AI tool that opens the repo gets the same short constitution (`make-agents-md`).
+- **Share finished skills** with coworkers as a plugin they install with one command (`make-plugin`; it never publishes without your go).
+- **Keep it portable** across Claude Code, Codex, Cursor, Antigravity, GitHub Copilot and any tool that reads `AGENTS.md` and Agent Skills.
 
-Full template index lives at the bottom of this file under [This repo's structure](#this-repos-structure).
+The full list is the skills index in [`AGENTS.md`](AGENTS.md#skills).
 
 ---
 
@@ -26,9 +24,9 @@ Three small choices and the templates are usable:
 
 1. **Pick an IDE** — the app where you open files and talk to your AI assistant.
 2. **Pick an AI assistant** — use whichever subscription you already have, so you don't pay twice.
-3. **Get the templates into your project** — your AI walks you through it (recommended), or do the steps yourself.
+3. **Get the skills into your project** — your AI walks you through it (recommended), or do the steps yourself.
 
-You don't have to be a frameworks expert. The AI handles the structural bits; you describe the agent you want.
+You don't have to be a frameworks expert. The AI handles the structure; you describe the agent you want.
 
 ---
 
@@ -63,7 +61,7 @@ Use the subscription you **already have** so you don't pay twice. In your IDE, o
 
 ---
 
-## Step 3 — Get the templates into your project
+## Step 3 — Get the skills into your project
 
 Pick the path that fits your comfort level. Most people use Option A.
 
@@ -71,9 +69,9 @@ Pick the path that fits your comfort level. Most people use Option A.
 
 Open your existing project in the IDE you set up in Steps 1-2, then give your AI assistant this prompt:
 
-> *"Help me set up Make AI Agents so I can document my project's agents. The templates are at https://github.com/chaz-clark/Make-AI-Agents — please clone the repo into a `Make-AI-Agents/` folder, gitignore it, and read its `AGENTS.md` so you know how to use the templates."*
+> *"Help me set up Make AI Agents for this project. Clone https://github.com/chaz-clark/Make-AI-Agents into a `Make-AI-Agents/` folder, gitignore it, read its `AGENTS.md`, then use its `make-agent` skill to help me build an agent for this repo."*
 
-The agent clones the repo, adds the gitignore line, reads the templates, and is ready to help. You just answer its questions.
+The agent clones the repo, reads it, and starts asking about the agent you want: its goal, what's out of scope, and what it needs to do.
 
 ### Option B — Manual setup
 
@@ -82,76 +80,56 @@ git clone https://github.com/chaz-clark/Make-AI-Agents.git
 echo "Make-AI-Agents/" >> .gitignore
 ```
 
-Then open your project in your IDE. Any AI tool that supports the `AGENTS.md` convention (see the table further down) will discover the templates automatically — you just have to ask for them by name in conversation.
+Copy the skills you want from `Make-AI-Agents/skills/` into the folder your tool reads skills from: `.claude/skills/` for Claude Code, `.agents/skills/` for Codex and most others. Then ask for what you want in conversation.
 
 ### Option C — A colleague is setting it up for you
 
-You just need to describe the agent you want — what it should do, what its input is, what its output is, and a one-sentence mission. They'll do the rest.
+Describe the agent you want: its one goal, who it's for, what it must not do, and the jobs it does again and again. They'll do the rest.
 
 ---
 
-# Your first agent spec (5-minute walkthrough)
+# Your first agent (walkthrough)
 
-**Goal:** end this walkthrough with two files in your project — `summarizer.json` (the structured contract) and `summarizer.md` (the narrative mission) — that any AI tool can read to make itself act like your "Simple Summarizer" specialist.
+**Goal:** end with an `AGENTS.md` and one tested skill, so any AI tool that opens your repo acts as your project's specialist.
 
 **Ask your agent:**
 
-> *"Use the Make AI Agents templates to create a new Tier 1 agent spec for a 'Simple Summarizer'. The implementation will be at `src/agents/summarizer.py`."*
+> *"Use make-agent to set up an agent for this repo. It helps our analysts write the weekly data report."*
 
-*Tier 1 is the smallest tier — minimal fields, ~15 minutes total to fill. (See the [Tier System](#tier-system) for when to use Tier 2 or 3.)*
+It will question you until the design is settled. A typical exchange:
 
-Your agent will then start asking for the details. A typical conversation:
-
-> **AI:** "What kind of agent is this — LLM-backed, code-only, or hybrid?"
+> **AI:** "What's the one goal? And what's out of scope: should it ever send the report, or only draft it?"
 >
-> **You:** "LLM-backed."
+> **You:** "Draft it. Never send anything."
 >
-> **AI:** "What's the input and output contract?"
+> **AI:** "What does it do every week, step by step?"
 >
-> **You:** "Input is a string named 'text'. Output is a string named 'summary'."
+> **You:** "Pull the numbers from `data/weekly.csv`, compare with last week, write the summary in our template."
 >
-> **AI:** "What's the system prompt?"
->
-> **You:** "*You are a very concise summarizer.*"
->
-> **AI:** "Any validation test cases?"
->
-> **You:** "Given a 1000-word article, the summary should be ≤ 200 chars. Test command: `pytest tests/test_summarizer.py`."
+> **AI:** "That's a procedure, so it'll be a skill, `write-weekly-report`. The never-send rule goes in `AGENTS.md`, because it must hold in every session. Go?"
 
-Then for the narrative:
-
-> *"For the `summarizer.md` companion: the mission is to summarize long articles using GPT-4. Add a pitfall about texts longer than 10K tokens."*
-
-**Result:** two files now live in your project. Any AI tool that opens the repo reads them and acts as the Simple Summarizer specialist.
-
-To validate the spec is production-ready, ask:
-
-> *"Run the make_agent QC checks against `summarizer.json`."*
-
-That runs 20 quality rules over the spec and reports any gaps.
+**Result:** an `AGENTS.md` with the goal, scope and always-on rules, and a `skills/write-weekly-report/` skill tested with and without it. Ask *"check this agent"* to have `make-agent` run its checks.
 
 ---
 
 # Common things to ask your agent
 
-Once the templates are in your project, this is the everyday vocabulary. Same pattern: state the outcome, not the file path. The AI finds the template.
+State the outcome; the agent picks the skill.
 
 | You want to… | Ask your agent (example) |
 |---|---|
-| **Create a new agent spec** | *"Create a new Tier 1 agent spec for a code reviewer. The implementation will be at `src/agents/code_review.py`."* |
-| **Edit an existing spec** | *"In my `translator.md`, update the mission so it focuses on legal documents."* |
-| **Validate a spec** | *"Run the make_agent QC checks against `my_agent.json`. Tier 2 production rules."* |
-| **Generate or refresh `AGENTS.md`** | *"Generate an `AGENTS.md` for this project."* or *"Refresh the `AGENTS.md` so it reflects recent changes."* |
-| **Generate a knowledge file the agent consults at runtime** | *"Create a procedural-shape knowledge file at `knowledge/incident_playbooks` for the on-call agent."* |
-| **Understand an existing spec** | *"Summarize the key principles and pitfalls in `my_agent.md`."* |
-
-The pattern is: state what you want to be true, the AI uses the templates to make it true.
+| **Build an agent** | *"Set up an agent for this repo that reviews student submissions against the rubric."* |
+| **Turn a repeated correction into a skill** | *"We keep explaining how to write release notes. Make that a skill."* |
+| **Decide what something should be** | *"Should 'never commit API keys' be a skill or a hook?"* (a hook: it's a hard rule) |
+| **Write or slim down `AGENTS.md`** | *"Our AGENTS.md is too long. Slim it down."* |
+| **Share skills** | *"Package our review and research skills so coworkers can install them."* |
+| **Learn from others** | *"Benchmark our release-notes skill against the best examples out there."* |
 
 ---
 
 # Using with AI coding tools
 
-This repo's templates are read by any AI tool that supports the `AGENTS.md` convention. With the `Make-AI-Agents/` clone in your project root, the AI tool discovers the templates when you open the repo.
+Any AI tool that supports the `AGENTS.md` convention reads the constitution; tools that support Agent Skills (Claude Code, Codex, GitHub Copilot and others) load the skills from their skills folder when a request matches.
 
 | Tool | How it loads |
 |---|---|
@@ -165,14 +143,14 @@ Once loaded, ask in conversation. Outcome-language, not file paths.
 
 # What this is (and what it isn't)
 
-**This is** a documentation template system for AI agents — Markdown + JSON files that any agentic AI tool reads as instructions.
+**This is** a set of skills, plus the short constitution each agent gets, in plain Markdown that any agentic AI tool reads.
 
-- **You implement** the agent's actual code (Python, JavaScript, whatever).
-- **The templates** are how the AI tool consistently knows what your agent is, what it does, and how to validate it.
+- **An agent** is one goal with boundaries: an `AGENTS.md` and the skills that serve that goal. It orchestrates its skills; connects to outside software through the vendor's MCP server (or a skill calling its API); and uses subagents and hooks only when a skill isn't enough.
+- **A skill** is a folder with a `SKILL.md` (and any scripts or references) that the tool loads when it's needed. It counts as done only when tests show it helps.
 
-**This is NOT** a runtime. It doesn't ship to production. It doesn't run agents. It doesn't install a daemon. It's a specification layer the AI tool reads — the actual execution happens in your code and your AI tool.
+**This is NOT** a runtime. It doesn't run agents or install a daemon; your AI tool does the work.
 
-If you need *scheduled / background* execution of the same specs (cron jobs, Telegram bots, webhooks), the sibling project **[AgentJ](https://github.com/chaz-clark/agentj)** runs Make-AI-Agents specs on a schedule without changing anything in them.
+If you need *scheduled / background* runs (cron jobs, Telegram bots, webhooks), the sibling project **[AgentJ](https://github.com/chaz-clark/agentj)** runs agents on a schedule.
 
 ---
 
@@ -180,111 +158,48 @@ If you need *scheduled / background* execution of the same specs (cron jobs, Tel
 
 ```
 project/
-├── Make-AI-Agents/                 # the templates (clone-and-gitignore)
-├── src/agents/
-│   └── <agent>.py                  # your implementation
-├── docs/agents/
-│   ├── <agent>.json                # agent definition (this template)
-│   └── <agent>.md                  # agent narrative (this template)
-└── tests/
-    └── test_<agent>.py             # references validation.test_cases from JSON
+├── AGENTS.md                 # the agent's constitution: goal, scope, always-on rules, skills index
+├── CLAUDE.md                 # one line, @AGENTS.md, for Claude Code
+├── skills/<skill>/SKILL.md   # each skill, with its evals/ and any scripts/ or references/
+├── .claude/skills/           # copies for Claude Code
+└── .agents/skills/           # copies for Codex and most other tools
 ```
 
 ## This repo's structure
 
 ```
 Make-AI-Agents/
-├── AGENTS.md                          # project context for any agentic dev tool (canonical)
-├── make-agent.md / .json              # agent spec template (the meta-skill)
-├── make-agent-qc.md / .json           # agent spec QC template (20 rules, 17 dimensions)
-├── skills/make-agents-md/             # writes and checks AGENTS.md (was make-AGENTS.md and its QC)
-├── make-orchestrator-agent.md / .json # multi-agent orchestrator template (2026-05-13)
-├── make-agent-knowledge.md / .json    # runtime knowledge file template (2026-05-13)
-├── make_gems/                         # Gemini Gem templates (sibling to make_agent)
-│   ├── make_gem.md / .json
-│   └── make_gem_qc.md / .json
-├── knowledge/                         # source-of-truth + generated knowledge files
-│   ├── behavioral-discipline.md       # Toyota Way + Karpathy framework (YAML frontmatter + narrative)
-│   └── source_docs_index.{md,json}    # reference-shape catalog of the 35 cached platform docs
-├── update_agents/                     # doc refresh + analysis agents + fetch utility
-│   ├── update_agent.md / .json
-│   ├── doc_refresh_agent.md / .json
-│   ├── doc_analysis_agent.md / .json
-│   └── fetch_doc.py                   # raw-HTTP doc fetcher (5 modes, 2026-05-13)
-└── source_docs/                       # 35 cached platform docs (Anthropic / Google ADK / OpenAI / xAI)
+├── AGENTS.md                  # this repo's constitution and skills index
+├── skills/                    # the skills (canonical); copies in .claude/skills/ and .agents/skills/
+├── skill-evals/               # each skill's with/without test results
+├── scripts/                   # check.py (run by CI and pre-commit), generate_adapters.py, the git guard hook
+├── knowledge/                 # behavioral-discipline.md, source-docs-index.md, learned/ lessons
+├── source-docs/               # 104 cached vendor docs (Anthropic, OpenAI, Google, xAI, GitHub, open standards and more)
+├── update-agents/             # doc refresh and analysis specs, and fetch_doc.py
+├── make-*.md                  # older prompt templates, now pointers to the skills (see AGENTS.md)
+└── make-gems/                 # retired Gemini Gem templates, kept until after June 2027
 ```
-
----
-
-# Tier system
-
-Pick the tier that matches what you're building. The template adapts:
-
-- **Tier 1 (Core)** — *prototypes, internal tools.* ~15 min to fill.
-- **Tier 2 (Production)** — *shared, deployed services.* ~25 min to fill.
-- **Tier 3 (Complex)** — *frameworks, platform components.* ~40 min to fill.
-
-See `make-agent.md` YAML frontmatter and tier guidance sections for which fields belong to which tier.
 
 ---
 
 # Behavioral discipline (baked into every agent)
 
-Every spec generated by `make_agent` inherits a behavioral discipline drawn from the **Toyota Production System** (system-level) reinforced by **Andrej Karpathy's four coding-agent guidelines** (worker-level habits). The discipline produces agents that are **visible** (you see what they do), **predictable** (no silent claims), and **correctable** (failures halt and surface).
+Every agent built here inherits a behavioral discipline drawn from the **Toyota Production System** (system level) and **Andrej Karpathy's coding-agent guidelines** (worker level). It makes agents **visible** (you see what they do), **predictable** (no silent claims) and **correctable** (failures stop and surface).
 
-Full detail — the 10 principles (P-001 through P-010), when each applies, when each can be overridden — lives at [`knowledge/behavioral-discipline.md`](knowledge/behavioral-discipline.md). The `make_agent_qc` skill validates new specs against the BD-QC family (BD-QC-001 through BD-QC-009).
-
-The discipline propagates across the meta-skill family:
-
-- **`make_agent` / `make_agent_qc`** — bake all 10 principles into agent specs based on declared `interaction_pattern`.
-- **`make_gem` / `make_gem_qc`** — bake the Gem-tailored subset into Gemini Gem instructions.
-- **`make-agents-md`** (skill) — keeps the discipline pointer and the always-on rules in every generated `AGENTS.md`; its checker replaces the old QC.
-
-The Gem and AGENTS QC skills delegate to the same canonical BD-QC checks — no rule duplication.
+The principles (P-001 to P-011), when each applies and when each can be overridden, are in [`knowledge/behavioral-discipline.md`](knowledge/behavioral-discipline.md). `make-agents-md` keeps the rules with no override in every `AGENTS.md` it writes, and `make-agent` checks for them.
 
 ---
 
-# Optional sections in agent specs
+# Keeping the skills current
 
-Beyond the core sections, `make-agent.md` supports several optional sections that earn their place when relevant:
+The skills are built from the vendors' own docs, cached in `source-docs/` and listed in `knowledge/source-docs-index.md`.
 
-- **Domain Terms** — vocabulary table for agents in domains with non-obvious terminology
-- **Existing Tooling** — reuse-first inventory when integrating with an existing codebase
-- **External System Lessons** — hard-won knowledge about external systems' non-obvious behavior (distinct from agent-design pitfalls)
-- **Quality Bar** — per-response professional standards checklist (distinct from validation test cases)
-- **File I/O Mode** — declare whether the agent operates on a single text input, a single file, or a folder of files (drives downstream tooling like AgentJ to render the right UI control)
-
----
-
-# Why this design (alternatives considered)
-
-### 1. Hybrid Split (JSON + MD)
-**Problem**: How to store both structured data AND narrative context?
-**Result**: Machines parse JSON for contracts, humans read MD for mission. AI agents process JSON 3x faster.
-
-### 2. Tiered Fields (3 tiers)
-**Problem**: How to support simple prototypes AND complex production agents?
-**Result**: One template adapts. Reduces completion time by 60% for simple agents.
-
-### 3. One Validation Block (consolidated)
-**Pain point**: "Which test is the source of truth?"
-**Result**: Single source of truth. Tests stay in sync with agent definition.
-
----
-
-# Keeping templates current
-
-All `make_*` templates are kept up to date with evolving AI platform best practices via a two-agent documentation update system plus a raw-HTTP fetch utility:
-
-| Component | Files | What it does |
-|---|---|---|
-| **Doc Refresh Agent** | `update_agents/doc_refresh_agent.md/.json` | Spec for the refresh workflow (staleness → fetch → validate → write → report). Uses `fetch_doc.py` as its fetcher. |
-| **Doc Analysis Agent** | `update_agents/doc_analysis_agent.md/.json` | Reads cached docs, diffs against templates using an intent-first reading protocol, and proposes minimal additive improvements — always updating both the `.json` and companion `.md` together. |
-| **fetch_doc.py** | `update_agents/fetch_doc.py` | Raw-HTTP fetcher with 5 modes (default fetch, `--list-links`, `--batch`, `--from-html`, `--check`). Run via `uv run update_agents/fetch_doc.py <url>`. |
-
-**Typical cadence**: run `doc_refresh_agent` monthly (or after a major platform release), then run `doc_analysis_agent` to surface any proposals worth adding to the templates.
-
-Cached source documentation lives in `source_docs/` (35 files as of 2026-05-13, across Anthropic, Google ADK/Gemini, OpenAI, and xAI). See `update_agents/update_agent.md` for a quick navigation guide.
+| To… | Use |
+|---|---|
+| Add a vendor doc page | the `add-source-doc` skill |
+| Fetch one page | `uv run update-agents/fetch_doc.py <url>` (see its `--help`) |
+| Refresh stale docs and propose updates | the specs in `update-agents/`; a `refresh-source-docs` skill will replace them (#49) |
+| Compare a skill with the best outside examples | the `benchmark` skill |
 
 ---
 
@@ -299,7 +214,7 @@ Make AI Agents takes the opposite shape: **portable agent specs that live in you
 | | Hermes / OpenClaw | Make AI Agents |
 |---|---|---|
 | **Install** | uv, Python 3.11, Node.js, ffmpeg, MinGit, then the system itself; configure a provider, a gateway, and skills | **Zero.** Use whatever agentic CLI/IDE you already have. |
-| **Where the agent lives** | A centralized store (`~/.hermes/skills/`) shared across projects | **In your repo,** as `agent.md` + `agent.json`. Each repo's agent is the repo's agent. |
+| **Where the agent lives** | A centralized store (`~/.hermes/skills/`) shared across projects | **In your repo,** as `AGENTS.md` + its skills. Each repo's agent is the repo's agent. |
 | **Activation** | Run the system, talk to its CLI or gateway | **Open the repo in your tool.** The `AGENTS.md` is the agent's role — your tool reads it and acts on it. |
 | **Lock-in** | Skills run in Hermes (or OpenClaw via migration) | **Open standard.** `AGENTS.md` is tool-agnostic; the same spec runs anywhere it's read. |
 | **Maintenance** | Daemons, gateway processes, upgrades, dependency churn | **None of yours.** The host tool maintains itself. |
@@ -312,20 +227,17 @@ Make AI Agents takes the opposite shape: **portable agent specs that live in you
 - **True tool-portability.** Google's April 2026 *Gemini Enterprise Agent Platform* standardized on the exact shape Make AI Agents uses — *"subagents as Markdown + YAML in a repo, storable in a repository, enabling teams to standardize and version specialized agents."* The [Hermes Kanban v1 spec](https://github.com/NousResearch/hermes-agent/blob/main/docs/hermes-kanban-v1-spec.pdf) (§1.3) explicitly names this as a gap in their own approach — *"No portable file artifact yet."*
 
 **Use Hermes / OpenClaw** if you're building an unattended Telegram-pingable assistant on a cloud VM.
-**Use Make AI Agents** if you want repos that come with their own AI specialist, run in whatever tool you and your audience already use, and stay portable across tools. For scheduled or background execution, layer in **AgentJ** — it runs the same specs without changing anything in them.
+**Use Make AI Agents** if you want repos that come with their own AI specialist, run in whatever tool you and your audience already use, and stay portable across tools. For scheduled or background execution, layer in **AgentJ**.
 
 ---
 
 # FAQ
 
-### Q1: How is this different from OpenAPI / Swagger?
-OpenAPI documents REST APIs. This documents entire **agents**, including behavior, prompts, logic, and validation.
+### Q1: Do I need an AI tool to use this?
+The skills are plain Markdown, so you can read and copy them by hand, but they're written for an AI assistant to load and follow.
 
-### Q2: Do I need an AI tool to use these templates?
-You can copy and edit the templates manually if you prefer. The workflow is designed to be **10× faster** when used with an AI assistant that can parse the templates and fill them based on conversation.
+### Q2: What happened to the JSON + Markdown agent specs and the tiers?
+They're retired. Agents are now an `AGENTS.md` plus skills, which every major AI tool reads natively. The old `make-*.md` files point to the skills that replaced them; see "Older files" in `AGENTS.md`.
 
 ### Q3: What's "NGAI"?
-Short for **N**on-**G**eneral **AI**. It's the framing the templates were originally built under — *"turn a general AI into a specialist for one specific job"*. You don't need to know the term to use the templates; it just shows up in some older sibling docs.
-
-### Q4: Where does the "loader" code from the old README go?
-The concept is the same, but the AI assistant typically handles loading and instantiation as part of its internal process, guided by your spec. Your `validation.commands` should point to a script that performs a real-world test.
+Short for **N**on-**G**eneral **AI**: turn a general AI into a specialist for one job. It's why each agent has one goal with boundaries.

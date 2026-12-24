@@ -2,7 +2,7 @@
 name: doc_refresh_agent
 version: "1.0"
 last_updated: 2026-07-06
-description: Fetches live AI platform documentation and writes results to source_docs/ cache files. Does not analyze or propose changes.
+description: Fetches live AI platform documentation and writes results to source-docs/ cache files. Does not analyze or propose changes.
 generated_by: make_agent v1.0 (dogfood pass)
 tier: tier_1_core
 agent_type:
@@ -19,15 +19,15 @@ io_contract:
       required: true
   outputs:
     - refresh_summary (refreshed_count, dropbox_staged_count, failed_count, notes_per_source)
-    - updated_cache_files (source_docs/*.md)
+    - updated_cache_files (source-docs/*.md)
     - _refresh_log.json (updated with latest fetch results)
-  side_effects: Writes source_docs/*.md and source_docs/_refresh_log.json
+  side_effects: Writes source-docs/*.md and source-docs/_refresh_log.json
   non_interactive_mode: false
 implementation:
   workflow_based:
     steps_count: 5
     entry_point: Conversational request to refresh docs
-    fetch_tool: uv run update_agents/fetch_doc.py
+    fetch_tool: uv run update-agents/fetch_doc.py
 validation:
   success_criteria:
     - BD-QC-001 through BD-QC-007 pass
@@ -38,42 +38,44 @@ validation:
 cross_references:
   knowledge_files:
     - path: knowledge/source-docs-index.md
-      purpose: Lookup table of 103 cached platform docs (YAML frontmatter)
+      purpose: Lookup table of 104 cached platform docs (YAML frontmatter)
 metadata:
   companion_json_deprecated: "2026-07-08 - consolidated into YAML frontmatter per JSON purge"
   template_version: "1.0"
-  sources_count: 103
+  sources_count: 104
   staleness_threshold_days: 30
 ---
 
 > **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
+
+> **JSON companions folded in (2026-07-08).** The `*.json` files this spec names became its YAML frontmatter; sections not in the frontmatter (the source list, fetch config, rubric, diff rules) no longer exist. The source list is `knowledge/source-docs-index.md`, and `source-docs/dropbox/` is a staging folder made when needed. A `refresh-source-docs` skill (#49) will replace this spec.
 
 # Doc Refresh Agent Guide
 
 ## Agent Instructions
 1. Read this for mission, principles, quickstart, and pitfalls.
 2. See YAML frontmatter above for structured data, source list reference, fetch configuration.
-3. This agent fetches live documentation from AI platform URLs and writes the results to `source_docs/`. It does not analyze content or propose changes — that is the job of `doc_analysis_agent`.
+3. This agent fetches live documentation from AI platform URLs and writes the results to `source-docs/`. It does not analyze content or propose changes — that is the job of `doc_analysis_agent`.
 
 ---
 
 ## Mission (core)
 
-Keeps the `source_docs/` cache current by fetching live documentation from AI platform developer pages and writing the results to local `.md` files.
+Keeps the `source-docs/` cache current by fetching live documentation from AI platform developer pages and writing the results to local `.md` files.
 
-**What it does**: Reads the source list from `doc_refresh_agent.json`, checks which cache files are stale or failed, fetches their URLs, and overwrites the corresponding `source_docs/*.md` files with fresh content and updated metadata headers.
+**What it does**: Reads the source list from `doc_refresh_agent.json`, checks which cache files are stale or failed, fetches their URLs, and overwrites the corresponding `source-docs/*.md` files with fresh content and updated metadata headers.
 
 **Why it exists**: The analysis agent needs readable, local source files to work offline and reproducibly. Without a dedicated refresh step, stale cache files silently produce outdated proposals.
 
 **Who uses it**: Repo maintainers, run manually before an analysis cycle when sources are known to be outdated (or on a scheduled cadence).
 
-**Example**: "Detects that `source_docs/anthropic_tool_use.md` is 45 days old (over the 30-day threshold), fetches the URL in its header, and overwrites the file with fresh content and `last_fetched: 2026-04-25`."
+**Example**: "Detects that `source-docs/anthropic_tool_use.md` is 45 days old (over the 30-day threshold), fetches the URL in its header, and overwrites the file with fresh content and `last_fetched: 2026-04-25`."
 
 ---
 
 ## Agent Quickstart (core)
 
-1. **[Check Staleness]**: Read each `cache_file` in `source_docs/`, parse the header for `last_fetched` and `fetch_status`
+1. **[Check Staleness]**: Read each `cache_file` in `source-docs/`, parse the header for `last_fetched` and `fetch_status`
    - Flag sources older than `staleness_threshold_days` or with `fetch_status: failed`
 
 2. **[Fetch]**: For each stale or failed source, fetch the `source_url` from the file header
@@ -122,7 +124,7 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 **How**: Strip only obvious navigation chrome (headers/footers/nav menus). Preserve all substantive paragraphs, code blocks, lists, and headers exactly as found.
 
 ### 2. Always Preserve the Metadata Header
-**Description**: Every `source_docs/` file must begin with the standard metadata block: `platform`, `label`, `source_url`, `last_fetched`, `fetch_status`, `notes`.
+**Description**: Every `source-docs/` file must begin with the standard metadata block: `platform`, `label`, `source_url`, `last_fetched`, `fetch_status`, `notes`.
 
 **Why**: The analysis agent reads these headers to decide which sources are usable. A missing or malformed header means the source is silently skipped.
 
@@ -136,11 +138,11 @@ For source list, staleness threshold, and fetch config, see `doc_refresh_agent.j
 **How**: On fetch failure, write the original file back with `fetch_status: failed`, updated `last_fetched`, and a `fetch_error` note. Log clearly to run summary.
 
 ### 4. Never Modify Template Files
-**Description**: This agent only writes to `source_docs/`. It never touches the generator skills in `skills/` or `make-gems/`.
+**Description**: This agent only writes to `source-docs/`. It never touches the generator skills in `skills/` or `make-gems/`.
 
 **Why**: Separation of concerns. Refresh = fetch + cache. Analysis = diff + propose. Mixing them makes both agents harder to trust.
 
-**How**: Hard constraint — the only write targets are paths matching `source_docs/*.md`.
+**How**: Hard constraint — the only write targets are paths matching `source-docs/*.md`.
 
 ---
 
@@ -169,8 +171,8 @@ For full principle definitions, examples, and override rationale, see `../knowle
 
 ### Prerequisites
 - `doc_refresh_agent.json` present with source list
-- `source_docs/` folder exists (will be written to)
-- `update_agents/fetch_doc.py` available (the canonical fetcher); `uv` installed for PEP 723 inline-deps execution
+- `source-docs/` folder exists (will be written to)
+- `update-agents/fetch_doc.py` available (the canonical fetcher); `uv` installed for PEP 723 inline-deps execution
 - Optional: a browser, for the `--from-html` fallback on JS-rendered sources
 - No special API keys required (all sources are public documentation)
 
@@ -201,33 +203,33 @@ for source in cfg["sources"]:
 Preferred path — raw HTTP (Tier 1) handles all 5 platforms currently in the cache:
 ```bash
 # Single source
-uv run update_agents/fetch_doc.py <url> --out source_docs/dropbox/<short_name>.md
+uv run update-agents/fetch_doc.py <url> --out source-docs/dropbox/<short_name>.md
 
 # Batch (one URL per line)
-uv run update_agents/fetch_doc.py --batch /tmp/urls.txt --sleep 1.0
+uv run update-agents/fetch_doc.py --batch /tmp/urls.txt --sleep 1.0
 
 # Drift audit before overwriting (no-op, reports % delta)
-uv run update_agents/fetch_doc.py <url> --check source_docs/<short_name>.md
+uv run update-agents/fetch_doc.py <url> --check source-docs/<short_name>.md
 ```
 
 Fallback for sources marked `fetch_method: manual` (currently `support.google.com` Gems pages; any future Cloudflare-gated or JS-rendered docs):
 ```bash
-# 1. Open the URL in a browser, "Save Page As" → HTML, drop file into source_docs/dropbox/
+# 1. Open the URL in a browser, "Save Page As" → HTML, drop file into source-docs/dropbox/
 # 2. Convert without re-fetching:
-uv run update_agents/fetch_doc.py --from-html source_docs/dropbox/saved.html --out source_docs/dropbox/<short_name>.md
+uv run update-agents/fetch_doc.py --from-html source-docs/dropbox/saved.html --out source-docs/dropbox/<short_name>.md
 ```
 
-**Step 3: Merge staged content into source_docs/ preserving metadata header**
+**Step 3: Merge staged content into source-docs/ preserving metadata header**
 
 Pseudocode of the merge step (no canonical Python yet — see `/tmp` scratch scripts from prior refreshes for reference):
 ```python
 for source in fetched_sources:
-    staged_body = Path(f"source_docs/dropbox/{source['short_name']}.md").read_text()
+    staged_body = Path(f"source-docs/dropbox/{source['short_name']}.md").read_text()
     target = Path(source["cache_file"])
     front_matter = extract_yaml_front_matter(target.read_text())
     update_header(front_matter, last_fetched=today, fetch_status="success", size_bytes=len(staged_body))
     target.write_text(front_matter + staged_body)
-    Path(f"source_docs/dropbox/{source['short_name']}.md").unlink()  # clear staging
+    Path(f"source-docs/dropbox/{source['short_name']}.md").unlink()  # clear staging
 ```
 
 **Step 4: Verify outputs**
@@ -252,8 +254,8 @@ for source in stale_sources:
 
 **Solution**: Use `fetch_doc.py --from-html` with a browser-saved HTML file. Steps:
 1. Open the URL in a browser
-2. File → "Save Page As" → "Web Page, HTML Only" → save to `source_docs/dropbox/`
-3. Run `uv run update_agents/fetch_doc.py --from-html source_docs/dropbox/saved.html --out source_docs/dropbox/<short_name>.md`
+2. File → "Save Page As" → "Web Page, HTML Only" → save to `source-docs/dropbox/`
+3. Run `uv run update-agents/fetch_doc.py --from-html source-docs/dropbox/saved.html --out source-docs/dropbox/<short_name>.md`
 4. Mark `fetch_method: manual` for that source entry in `doc_refresh_agent.json` so future refresh runs skip the Tier 1 attempt
 
 **Known JS-rendered domains** (empirically validated 2026-05-13): `support.google.com` (Google Gems pages). The set is small; `adk.dev`, `openai.github.io`, `ai.google.dev/gemini-api/docs/*`, `developers.openai.com`, `docs.x.ai`, `platform.claude.com`, `code.claude.com` all work via Tier 1.
@@ -261,16 +263,16 @@ for source in stale_sources:
 **Example**:
 ```
 # ❌ Result of fetching a JS-rendered page via Tier 1
-$ uv run update_agents/fetch_doc.py https://support.google.com/...
+$ uv run update-agents/fetch_doc.py https://support.google.com/...
   HTTP 200  18402 bytes HTML
   → markdown 312 bytes   ← shell, not real content
 
 # ✅ Fallback
-$ # Save page in browser to source_docs/dropbox/gems.html
-$ uv run update_agents/fetch_doc.py --from-html source_docs/dropbox/gems.html
+$ # Save page in browser to source-docs/dropbox/gems.html
+$ uv run update-agents/fetch_doc.py --from-html source-docs/dropbox/gems.html
   → /tmp/.../gems.html (18402 bytes HTML)
     → markdown 14823 bytes
-    ✓ source_docs/dropbox/gems.md
+    ✓ source-docs/dropbox/gems.md
 ```
 
 ### 2. Overwriting a Good Cache with a Failed Response
@@ -367,7 +369,7 @@ For detailed validation rules, see `doc_refresh_agent.json` → `validation` sec
 
 ### Agent Files
 - **`doc_refresh_agent.json`**: Source list, fetch config, validation rules
-- **`source_docs/`**: Output folder — all cache files written here
+- **`source-docs/`**: Output folder — all cache files written here
 - **`doc_analysis_agent.md`**: Downstream agent that reads these files
 
 ### Related Agents
@@ -377,7 +379,7 @@ For detailed validation rules, see `doc_refresh_agent.json` → `validation` sec
 ### How to Use This Documentation System
 1. **Start here** (.md) for understanding when and why to refresh
 2. **Use JSON** for source URLs, fetch parameters, and validation rules
-3. **Check `source_docs/` headers** to see current status of each source
+3. **Check `source-docs/` headers** to see current status of each source
 
 ---
 
@@ -385,12 +387,12 @@ For detailed validation rules, see `doc_refresh_agent.json` → `validation` sec
 
 | Aspect | Value |
 |--------|-------|
-| **Purpose** | Fetch live AI platform docs and update `source_docs/` cache files |
+| **Purpose** | Fetch live AI platform docs and update `source-docs/` cache files |
 | **Input** | Source list from `doc_refresh_agent.json` |
-| **Output** | Updated `source_docs/*.md` files with fresh content and metadata |
+| **Output** | Updated `source-docs/*.md` files with fresh content and metadata |
 | **Agent Type** | workflow |
 | **Complexity** | simple |
-| **Key Files** | `doc_refresh_agent.json`, `source_docs/` |
+| **Key Files** | `doc_refresh_agent.json`, `source-docs/` |
 | **Quickstart** | Check staleness → fetch stale sources → write cache files → verify |
 | **Common Pitfall** | Overwriting good cache with a bad fetch response |
-| **Dependencies** | `update_agents/fetch_doc.py` (raw HTTP + bs4 + html2text via `uv run`), `source_docs/` folder |
+| **Dependencies** | `update-agents/fetch_doc.py` (raw HTTP + bs4 + html2text via `uv run`), `source-docs/` folder |

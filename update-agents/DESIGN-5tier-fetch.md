@@ -1,5 +1,7 @@
 # 5-Tier Fetch Architecture Design
 
+> **JSON companions folded in (2026-07-08).** The `*.json` files this spec names became its YAML frontmatter; sections not in the frontmatter (the source list, fetch config, rubric, diff rules) no longer exist. The source list is `knowledge/source-docs-index.md`, and `source-docs/dropbox/` is a staging folder made when needed. A `refresh-source-docs` skill (#49) will replace this spec.
+
 ## Overview
 
 Hierarchical fallback for fetching platform documentation with maximum automation.
@@ -40,11 +42,11 @@ Hierarchical fallback for fetching platform documentation with maximum automatio
 ### Tier 4: Manual Fallback Logging
 **When**: All automated tiers fail
 **How**:
-- Write entry to `source_docs/_manual_needed.json`:
+- Write entry to `source-docs/_manual_needed.json`:
   ```json
   {
     "url": "https://...",
-    "target_file": "source_docs/foo.md",
+    "target_file": "source-docs/foo.md",
     "reason": "tier_3_playwright_failed",
     "direct_link": "https://...",
     "timestamp": "2026-06-29T18:30:00Z",
@@ -56,7 +58,7 @@ Hierarchical fallback for fetching platform documentation with maximum automatio
   ⚠️  Manual retrieval needed for: foo.md
   📄 Open in browser: https://...
   💾 Save as HTML to: ~/Downloads/foo.html
-  🔄 Then run: uv run update_agents/fetch_doc.py --scan-downloads
+  🔄 Then run: uv run update-agents/fetch_doc.py --scan-downloads
   ```
 **Success**: User notified with clear next steps
 **Completion → Tier 5**
@@ -102,7 +104,7 @@ Hierarchical fallback for fetching platform documentation with maximum automatio
 
 ```bash
 # Standard flow (tries all tiers automatically)
-uv run update_agents/fetch_doc.py https://openai.github.io/openai-agents-python/
+uv run update-agents/fetch_doc.py https://openai.github.io/openai-agents-python/
 
 # Tier 1: API fetch (if GitHub-hosted)
 → Detected GitHub-hosted docs, fetching via API
@@ -126,7 +128,7 @@ uv run update_agents/fetch_doc.py https://openai.github.io/openai-agents-python/
 💾 Save HTML to ~/Downloads/
 
 # Tier 5: Scan downloads
-uv run update_agents/fetch_doc.py --scan-downloads
+uv run update-agents/fetch_doc.py --scan-downloads
 → Scanning ~/Downloads for manual saves...
 ✓ Found: gemini-gems-overview.html → google_gems_overview.md
 ✓ 1 file processed, 0 remaining in manual queue
@@ -159,7 +161,7 @@ Add to `doc_refresh_agent.json`:
       "wait_for": "networkidle"
     },
     "tier_4_manual_log": {
-      "log_path": "source_docs/_manual_needed.json",
+      "log_path": "source-docs/_manual_needed.json",
       "max_age_days": 30
     },
     "tier_5_downloads_scan": {

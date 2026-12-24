@@ -2,7 +2,7 @@
 name: doc_analysis_agent
 version: "1.0"
 last_updated: 2026-04-29
-description: Reads cached source docs from source_docs/, diffs against templates using intent-first reading, scores candidates, proposes additive improvements.
+description: Reads cached source docs from source-docs/, diffs against templates using intent-first reading, scores candidates, proposes additive improvements.
 generated_by: make_agent v1.0 (dogfood pass)
 tier: tier_1_core
 agent_type:
@@ -46,12 +46,14 @@ metadata:
 
 > **Update targets changed (#31, 2026-12-23).** The generators are now skills. Proposals target `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/` (their `SKILL.md`, `references/` and `scripts/`), not `make_*.json` or the old `make-*.md` files, which are pointers. Validate with each skill's checker and its tests (`make-skill`), not `make_agent_qc`. `make-gems/` is retired and takes no proposals. Examples below that name `make_agent.json` show the old layout.
 
+> **JSON companions folded in (2026-07-08).** The `*.json` files this spec names became its YAML frontmatter; sections not in the frontmatter (the source list, fetch config, rubric, diff rules) no longer exist. The source list is `knowledge/source-docs-index.md`, and `source-docs/dropbox/` is a staging folder made when needed. A `refresh-source-docs` skill (#49) will replace this spec.
+
 # Doc Analysis Agent Guide
 
 ## Agent Instructions
 1. Read this for mission, principles, quickstart, and pitfalls.
 2. See YAML frontmatter above for structured data, source list, update targets, scoring rubric reference.
-3. This agent reads cached documentation from `source_docs/`, diffs against repo templates, and proposes additive improvements for human approval. It does not fetch live documentation — that is the job of `doc_refresh_agent`.
+3. This agent reads cached documentation from `source-docs/`, diffs against repo templates, and proposes additive improvements for human approval. It does not fetch live documentation — that is the job of `doc_refresh_agent`.
 
 ---
 
@@ -59,11 +61,11 @@ metadata:
 
 Identifies documentation patterns from cached AI platform docs that are missing from the repo's templates and surfaces them as scored, source-cited proposals for human approval.
 
-**What it does**: Reads cached source docs from `source_docs/` (34 files as of 2026-05-13), diffs their content against `make-agent.md`/`.json`, `make-orchestrator-agent.md`/`.json`, `make-agent-knowledge.md`/`.json`, `make_AGENTS.md`/`.json`, `make_gems/make_gem.md`/`.json`, `make_gems/make_gem_qc.md`/`.json`, and `README.md`, scores each candidate addition, and presents a numbered proposal list. It halts before applying any change — no file is modified without explicit per-proposal approval. When approved proposals change a meta-skill template, it also checks whether `README.md` and `AGENTS.md` need updating to stay accurate.
+**What it does**: Reads cached source docs from `source-docs/` (34 files as of 2026-05-13), diffs their content against `make-agent.md`/`.json`, `make-orchestrator-agent.md`/`.json`, `make-agent-knowledge.md`/`.json`, `make_AGENTS.md`/`.json`, `make_gems/make_gem.md`/`.json`, `make_gems/make_gem_qc.md`/`.json`, and `README.md`, scores each candidate addition, and presents a numbered proposal list. It halts before applying any change — no file is modified without explicit per-proposal approval. When approved proposals change a meta-skill template, it also checks whether `README.md` and `AGENTS.md` need updating to stay accurate.
 
 **Why it exists**: AI platform documentation evolves continuously. Without a systematic process to detect and adopt new patterns, the repo's templates silently become outdated. This agent closes that gap by treating template improvement as a reviewable, traceable workflow.
 
-**Who uses it**: Repo maintainers, run after `doc_refresh_agent` has updated the `source_docs/` cache, or on demand when a platform has released major documentation updates.
+**Who uses it**: Repo maintainers, run after `doc_refresh_agent` has updated the `source-docs/` cache, or on demand when a platform has released major documentation updates.
 
 **Example**: "Detects that Anthropic, OpenAI, and xAI all document a `tool_choice: required` pattern for forcing tool invocation — absent from `make_agent.json`. Generates a convergence-bonus proposal (score 100) targeting `implementation.llm_agent.parameters` with the exact JSON to add."
 
@@ -71,11 +73,11 @@ Identifies documentation patterns from cached AI platform docs that are missing 
 
 ## Agent Quickstart (core)
 
-1. **[Check Cache]**: Verify each `source_docs/` file is fresh (within `staleness_threshold_days`) and has `fetch_status: success` or `partial`
+1. **[Check Cache]**: Verify each `source-docs/` file is fresh (within `staleness_threshold_days`) and has `fetch_status: success` or `partial`
    - Sources with `fetch_status: failed` are noted in the run summary but do not block analysis
    - If most sources are stale, run `doc_refresh_agent` first
 
-2. **[Load Sources]**: Read all available `source_docs/*.md` files, parsing metadata headers and body content
+2. **[Load Sources]**: Read all available `source-docs/*.md` files, parsing metadata headers and body content
 
 3. **[Load Targets]**: Read the current `SKILL.md`, `references/` and `scripts/` of `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/` and `skills/make-plugin/`, plus `README.md`.
 
@@ -144,7 +146,7 @@ For scoring rubric, proposal template, update targets, and diff rules, see `doc_
 
 **Why**: Without citations, a proposal is opinion. With citations, it's verifiable. The human reviewer should be able to open the source URL and confirm the proposal before approving.
 
-**How**: All proposals reference `source_url` and `fetched_date` from the `source_docs/` metadata header. The proposal schema requires these fields — a proposal without them fails structural validation.
+**How**: All proposals reference `source_url` and `fetched_date` from the `source-docs/` metadata header. The proposal schema requires these fields — a proposal without them fails structural validation.
 
 ### 3. Score Before Surfacing
 **Description**: Only proposals scoring ≥ `min_threshold` (default: 60) are presented. Low-confidence or low-value candidates are filtered before reaching the human.
@@ -214,7 +216,7 @@ For full principle definitions, examples, and override rationale, see `../knowle
 ## How to Use This Agent (core)
 
 ### Prerequisites
-- `source_docs/` folder populated with recent cache files (run `doc_refresh_agent` if stale)
+- `source-docs/` folder populated with recent cache files (run `doc_refresh_agent` if stale)
 - All target files present: `skills/make-agent/SKILL.md`, `skills/make-agents-md/SKILL.md`, `skills/make-skill/SKILL.md`, `skills/make-plugin/SKILL.md`, `README.md`
 - `doc_analysis_agent.json` loaded for scoring rubric and proposal template
 - No LLM API key required for reading cached docs; LLM needed for diff interpretation and proposal generation
@@ -277,7 +279,7 @@ apply_approved(
 
 ### 1. Running Analysis on Stale Cache
 
-**Problem**: Running the analysis agent when `source_docs/` files are 60+ days old. Proposals are generated based on outdated content — possibly missing recent platform updates, or referencing deprecated features.
+**Problem**: Running the analysis agent when `source-docs/` files are 60+ days old. Proposals are generated based on outdated content — possibly missing recent platform updates, or referencing deprecated features.
 
 **Why it happens**: The analysis agent is offline by design. It reads the cache without checking how old it is. If the user skips the refresh step, stale data silently produces stale proposals.
 
@@ -337,9 +339,9 @@ apply_approved(
 
 ### Example 1: Routine Monthly Analysis
 
-**Scenario**: 30 days have passed since the last refresh. All `source_docs/` files are fresh. Running the analysis agent to check for new proposals.
+**Scenario**: 30 days have passed since the last refresh. All `source-docs/` files are fresh. Running the analysis agent to check for new proposals.
 
-**Input**: 34 source files in `source_docs/`, all `fetch_status: success` or `partial`, all within 30 days. 7+ target files (make_agent, make_orchestrator_agent, make_agent_knowledge, make_AGENTS, make_gem, make_gem_qc, README).
+**Input**: 34 source files in `source-docs/`, all `fetch_status: success` or `partial`, all within 30 days. 7+ target files (make_agent, make_orchestrator_agent, make_agent_knowledge, make_AGENTS, make_gem, make_gem_qc, README).
 
 **Approach**: Agent reads all sources, diffs against templates, generates scored candidates. Applies convergence bonus where applicable. Presents 4 proposals above threshold.
 
@@ -395,18 +397,18 @@ For detailed validation rules and test cases, see `doc_analysis_agent.json` → 
 
 ### Agent Files
 - **`doc_analysis_agent.json`**: Scoring rubric, proposal template, update targets, diff rules, validation
-- **`source_docs/`**: Input folder — cached platform documentation written by `doc_refresh_agent`
-- **`doc_refresh_agent.md`**: Upstream agent that populates the `source_docs/` cache
+- **`source-docs/`**: Input folder — cached platform documentation written by `doc_refresh_agent`
+- **`doc_refresh_agent.md`**: Upstream agent that populates the `source-docs/` cache
 
 ### Related Agents
-- `doc_refresh_agent` — run before this agent when sources are stale; populates `source_docs/`
+- `doc_refresh_agent` — run before this agent when sources are stale; populates `source-docs/`
 - `make_agent_qc` — run after applying approved proposals to validate the updated templates
 - `make_agent` — primary update target; the template all new agents in this repo follow
 
 ### How to Use This Documentation System
 1. **Start here** (.md) for mission, principles, and pitfall awareness
 2. **Use JSON** for scoring thresholds, proposal schema, update targets, and diff rules
-3. **Check `source_docs/`** to see current status of cached source files
+3. **Check `source-docs/`** to see current status of cached source files
 
 ---
 
@@ -415,11 +417,11 @@ For detailed validation rules and test cases, see `doc_analysis_agent.json` → 
 | Aspect | Value |
 |--------|-------|
 | **Purpose** | Diff cached AI platform docs against repo templates, propose additive improvements |
-| **Input** | `source_docs/*.md` (from `doc_refresh_agent`) + 4 target template files |
+| **Input** | `source-docs/*.md` (from `doc_refresh_agent`) + 4 target template files |
 | **Output** | Numbered proposals sorted by score, awaiting human approval |
 | **Agent Type** | workflow + llm_agent |
 | **Complexity** | standard |
 | **Key Files** | `source-docs/`, `skills/make-agent/`, `skills/make-agents-md/`, `skills/make-skill/`, `skills/make-plugin/` |
 | **Quickstart** | Check staleness → load sources → diff → score → present proposals → halt |
 | **Common Pitfall** | Approving proposals without opening the source URL to verify context |
-| **Dependencies** | LLM (diff + proposal generation), `source_docs/` cache, 4 target files |
+| **Dependencies** | LLM (diff + proposal generation), `source-docs/` cache, 4 target files |

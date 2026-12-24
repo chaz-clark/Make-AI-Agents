@@ -2,7 +2,7 @@
 name: merge_agent
 version: "1.0"
 last_updated: 2026-05-13
-description: Promotes manually-staged docs from source_docs/dropbox/ into canonical cache with front-matter preservation.
+description: Promotes manually-staged docs from source-docs/dropbox/ into canonical cache with front-matter preservation.
 generated_by: make_agent v1.0 (dogfood pass 2026-05-13)
 tier: tier_1_core
 agent_type:
@@ -18,8 +18,8 @@ io_contract:
       type: string
       required: true
   outputs:
-    - merged_target_file (source_docs/<short_name>.md)
-    - updated_refresh_log (source_docs/_refresh_log.json)
+    - merged_target_file (source-docs/<short_name>.md)
+    - updated_refresh_log (source-docs/_refresh_log.json)
     - a3_report (Markdown A3 change report)
   side_effects: Writes target + log, deletes dropbox file
   non_interactive_mode: false
@@ -46,22 +46,24 @@ metadata:
 
 # Merge Agent Guide
 
+> **JSON companions folded in (2026-07-08).** The `*.json` files this spec names became its YAML frontmatter; sections not in the frontmatter (the source list, fetch config, rubric, diff rules) no longer exist. The source list is `knowledge/source-docs-index.md`, and `source-docs/dropbox/` is a staging folder made when needed. A `refresh-source-docs` skill (#49) will replace this spec.
+
 ## Agent Instructions
 1. Read this for mission, principles, quickstart, and pitfalls.
 2. See YAML frontmatter above for structured data, tier classification, io_contract, and validation rules.
-3. This agent does ONE thing per invocation: merge a single staged file from `source_docs/dropbox/` into its target `source_docs/<short_name>.md`, update `source_docs/_refresh_log.json`, and delete the dropbox file. It is `single_write_workflow` shaped — propose plan, wait for confirmation, then perform the merge as one atomic operation per file.
+3. This agent does ONE thing per invocation: merge a single staged file from `source-docs/dropbox/` into its target `source-docs/<short_name>.md`, update `source-docs/_refresh_log.json`, and delete the dropbox file. It is `single_write_workflow` shaped — propose plan, wait for confirmation, then perform the merge as one atomic operation per file.
 
 ---
 
 ## Mission (core)
 
-**What it does**: Promotes a manually-staged document from `source_docs/dropbox/<short_name>.md` into the canonical cache at `source_docs/<short_name>.md`, preserving the YAML front matter, updating `last_fetched` / `fetch_status` / `size_bytes`, mirroring the change into `source_docs/_refresh_log.json`, and removing the dropbox file once merge is verified.
+**What it does**: Promotes a manually-staged document from `source-docs/dropbox/<short_name>.md` into the canonical cache at `source-docs/<short_name>.md`, preserving the YAML front matter, updating `last_fetched` / `fetch_status`, mirroring the change into `source-docs/_refresh_log.json`, and removing the dropbox file once merge is verified.
 
-**Why it exists**: `doc_refresh_agent` cannot fetch every doc — some platforms 403, summarize at the small-model layer, or are JS-rendered. Those gaps land in `source_docs/dropbox/` after a manual fetch. Promoting them by hand is repetitive, error-prone, and routinely loses the YAML front matter or fails to update `_refresh_log.json`. This agent encapsulates the promote step as one named operation.
+**Why it exists**: `doc_refresh_agent` cannot fetch every doc — some platforms 403, summarize at the small-model layer, or are JS-rendered. Those gaps land in `source-docs/dropbox/` after a manual fetch. Promoting them by hand is repetitive, error-prone, and routinely loses the YAML front matter or fails to update `_refresh_log.json`. This agent encapsulates the promote step as one named operation.
 
-**Who uses it**: Whoever just manually staged a doc into `source_docs/dropbox/`. Invoked directly, or by `doc_refresh_workflow` as the merge step after refresh.
+**Who uses it**: Whoever just manually staged a doc into `source-docs/dropbox/`. Invoked directly, or by `doc_refresh_workflow` as the merge step after refresh.
 
-**Example**: "Merge `source_docs/dropbox/openai_handoffs.md` into `source_docs/openai_handoffs.md`, preserving the existing front matter and bumping `last_fetched` to today."
+**Example**: "Merge `source-docs/dropbox/openai_handoffs.md` into `source-docs/openai_handoffs.md`, preserving the existing front matter and bumping `last_fetched` to today."
 
 ---
 
@@ -69,20 +71,20 @@ metadata:
 
 0. **interaction_pattern**: `single_write_workflow` — exactly one promote operation per invocation, with confirmation before the irreversible delete. Behavioral discipline is embedded below.
 
-1. **[Identify]**: Resolve the dropbox file path and the target source_docs path. Either both supplied explicitly, or supplied as `short_name` and discovered via the filename mapping (target = `source_docs/<short_name>.md`, dropbox = `source_docs/dropbox/<short_name>.md`).
+1. **[Identify]**: Resolve the dropbox file path and the target source_docs path. Either both supplied explicitly, or supplied as `short_name` and discovered via the filename mapping (target = `source-docs/<short_name>.md`, dropbox = `source-docs/dropbox/<short_name>.md`).
 
 2. **[Read both files]**: P-001 requires reading actual content first. Parse:
    - Dropbox file → new body (with or without its own front matter)
    - Target file → existing front matter + existing body, existing size
    - `_refresh_log.json` → existing entry under `sources[<short_name>]` if any
 
-3. **[Suspect-overwrite check]**: If existing target body is non-placeholder (size_bytes > 1000) and incoming dropbox body is less than 80% of existing body length, halt per P-003. Stage the dropbox file as `source_docs/<short_name>.md.new` and surface the regression. Threshold mirrors `doc_refresh_agent.json → fetch_config.suspect_overwrite_threshold` (0.20 / inverted to 0.80 retention floor) — see `merge_agent.json → suspect_overwrite_rule` for the exact arithmetic.
+3. **[Suspect-overwrite check]**: If existing target body is non-placeholder (body over 1,000 bytes) and incoming dropbox body is less than 80% of existing body length, halt per P-003. Stage the dropbox file as `source-docs/<short_name>.md.new` and surface the regression. Threshold mirrors `doc_refresh_agent.json → fetch_config.suspect_overwrite_threshold` (0.20 / inverted to 0.80 retention floor) — see `merge_agent.json → suspect_overwrite_rule` for the exact arithmetic.
 
 4. **[Propose plan]**: Before writing, emit the plan:
-   - Target: `source_docs/<short_name>.md`
+   - Target: `source-docs/<short_name>.md`
    - New body size (bytes), front-matter delta (`last_fetched: <today>`, `fetch_status: success`, optional `notes` append)
    - `_refresh_log.json` update: `last_attempted`, `action` (`updated` if existing | `added` if new), `size_before`, `size_after`, `fetch_status`, `notes` append
-   - Delete: `source_docs/dropbox/<short_name>.md`
+   - Delete: `source-docs/dropbox/<short_name>.md`
    Wait for user confirmation.
 
 5. **[Apply]**: On confirmation, in order:
@@ -90,7 +92,7 @@ metadata:
    2. Update `_refresh_log.json` (read, modify in-memory, write back — preserve key order via JSON parse/serialize)
    3. Delete the dropbox file
 
-6. **[Verify]**: Re-read the target file's front matter; confirm `last_fetched` is today and `size_bytes` matches the on-disk size. Confirm `_refresh_log.json` parses as valid JSON. Confirm the dropbox file no longer exists.
+6. **[Verify]**: Re-read the target file's front matter; confirm `last_fetched` is today and `_refresh_log.json → size_after` matches the on-disk file size. Confirm `_refresh_log.json` parses as valid JSON. Confirm the dropbox file no longer exists.
 
 7. **[Output]**: A3-style change report (per P-006): current → target → countermeasure → verification, plus a one-line summary suitable for downstream consumers.
 
@@ -113,12 +115,12 @@ For detailed procedure, see `merge_agent.json → primary_data.merge_procedure`.
 **How**: `io_contract.inputs` is one file path (or one `short_name`). Loop invocation if multiple files need promotion.
 
 ### 2. Front Matter Is Source-Of-Truth, Not Disposable Metadata
-**Description**: The YAML front matter at the top of `source_docs/<short_name>.md` carries `platform`, `label`, `source_url`, `last_fetched`, `fetch_status`, `notes`. Promotion preserves all of these and updates only the time-varying fields.
+**Description**: The YAML front matter at the top of `source-docs/<short_name>.md` carries `platform`, `label`, `source_url`, `last_fetched`, `fetch_status`, `notes`. Promotion preserves all of these and updates only the time-varying fields.
 **Why**: `doc_refresh_agent`, `doc_analysis_agent`, and any downstream consumer parse the front matter. A merge that overwrites the file body without re-emitting the front matter silently breaks every consumer.
-**How**: Read the existing front matter into a parsed dict. Update `last_fetched` to today, `fetch_status` to `success` (or as supplied), optionally append to `notes`. Re-emit front matter using the same field order as found. If the dropbox file already has front matter, the EXISTING file's front matter wins on `platform` / `label` / `source_url` / `notes` (the dropbox front matter is typically minimal); only `last_fetched`, `fetch_status`, `size_bytes` come from the new content.
+**How**: Read the existing front matter into a parsed dict. Update `last_fetched` to today, `fetch_status` to `success` (or as supplied), optionally append to `notes`. Re-emit front matter using the same field order as found. If the dropbox file already has front matter, the EXISTING file's front matter wins on `platform` / `label` / `source_url` / `notes` (the dropbox front matter is typically minimal); only `last_fetched` and `fetch_status` (and `size_bytes`, in the rare front matter that has it) come from the new content.
 
 ### 3. Refresh-Log and Cache File Move Together
-**Description**: A promote that updates only `source_docs/<short_name>.md` and skips `_refresh_log.json` produces drift — the log says "last refreshed 2026-04-30, size 0" while the file says "last_fetched 2026-05-13, size 19563 bytes".
+**Description**: A promote that updates only `source-docs/<short_name>.md` and skips `_refresh_log.json` produces drift — the log says "last refreshed 2026-04-30, size 0" while the file says "last_fetched 2026-05-13, size 19563 bytes".
 **Why**: `doc_refresh_agent` reads `_refresh_log.json` to decide what's stale. A drifted log re-fetches files that were just manually promoted.
 **How**: Both writes are part of the same merge transaction. If `_refresh_log.json` write fails, halt and surface — do not leave the cache file ahead of the log.
 
@@ -158,24 +160,24 @@ For full principle definitions, examples, and override rationale, see `knowledge
 ## How to Use This Agent (core)
 
 ### Prerequisites
-- `source_docs/` and `source_docs/dropbox/` both exist
-- `source_docs/_refresh_log.json` exists and parses
+- `source-docs/` and `source-docs/dropbox/` both exist
+- `source-docs/_refresh_log.json` exists and parses
 - The dropbox file to promote exists and is non-empty
-- The target `source_docs/<short_name>.md` either exists (action = `updated`) or does not (action = `added`)
+- The target `source-docs/<short_name>.md` either exists (action = `updated`) or does not (action = `added`)
 
 ### Existing Tooling
 | Tool / File | Purpose | When to use |
 |---|---|---|
-| `source_docs/_refresh_log.json` | Authoritative log of every refresh attempt per source | READ existing entry to merge `notes`; WRITE updated entry on merge |
-| `update_agents/doc_refresh_agent.json` → `fetch_config.suspect_overwrite_threshold` | Threshold value (0.20 → 80% retention floor) | Mirrored here in `suspect_overwrite_rule`; if the doc_refresh threshold changes, mirror the change here |
-| `update_agents/doc_refresh_agent.json` → `fetch_config.metadata_header_format` | Front-matter shape | Use the same shape when re-emitting; do not invent fields |
+| `source-docs/_refresh_log.json` | Authoritative log of every refresh attempt per source | READ existing entry to merge `notes`; WRITE updated entry on merge |
+| `update-agents/doc_refresh_agent.json` → `fetch_config.suspect_overwrite_threshold` | Threshold value (0.20 → 80% retention floor) | Mirrored here in `suspect_overwrite_rule`; if the doc_refresh threshold changes, mirror the change here |
+| `update-agents/doc_refresh_agent.json` → `fetch_config.metadata_header_format` | Front-matter shape | Use the same shape when re-emitting; do not invent fields |
 
-**Reuse-first rule**: If a script in `update_agents/` (e.g. `fetch_doc.py`) already handles the front-matter parsing or the suspect-overwrite math, call it rather than re-implementing.
+**Reuse-first rule**: If a script in `update-agents/` (e.g. `fetch_doc.py`) already handles the front-matter parsing or the suspect-overwrite math, call it rather than re-implementing.
 
 ### Basic Usage
 
 **Step 1: Invoke conversationally**
-> "Use merge_agent to promote `source_docs/dropbox/openai_handoffs.md` into `source_docs/openai_handoffs.md`."
+> "Use merge_agent to promote `source-docs/dropbox/openai_handoffs.md` into `source-docs/openai_handoffs.md`."
 
 or
 
@@ -235,11 +237,11 @@ Agent re-reads, reports A3 change report.
 
 ### source_docs front-matter — `size_bytes` is content-length, not file-length
 
-**Behavior**: The `size_bytes` in some legacy front matters refers to the body byte count after `---`, not the full file size including the front matter block. Other front matters omit `size_bytes` entirely.
+**Behavior**: No cached front matter has `size_bytes` today (checked 2026-12-23). In older ones it was the body byte count after `---`, not the full file size.
 
-**Why it matters**: A merge that writes `size_bytes: <full file len>` produces a number that disagrees with `_refresh_log.json → sources[<short_name>].size_after` (which is body-only).
+**Why it matters**: The two sizes use different conventions. `_refresh_log.json → sources[<short_name>].size_after` is the whole file, front matter included (checked 2026-12-23: every entry matches the full file length, none the body).
 
-**How to handle it**: Compute `size_bytes` as the byte length of the body after the closing `---\n` newline. Use the same convention for `_refresh_log.json → size_after`. If the existing front matter omits `size_bytes`, do not introduce the field.
+**How to handle it**: Write `size_after` as the full file's byte length. Where a front matter has `size_bytes`, keep it as the body length after the closing `---\n`. If the existing front matter omits `size_bytes`, do not introduce the field.
 
 ---
 
@@ -247,13 +249,13 @@ Agent re-reads, reports A3 change report.
 
 ### Example 1: Promote a previously-summarized doc
 
-**Scenario**: `openai_handoffs.md` was placeholder-sized (3KB summary). User manually fetched the full doc (13KB) into `source_docs/dropbox/openai_handoffs.md`.
+**Scenario**: `openai_handoffs.md` was placeholder-sized (3KB summary). User manually fetched the full doc (13KB) into `source-docs/dropbox/openai_handoffs.md`.
 
 **Input**: `merge_agent` invoked with `short_name=openai_handoffs`.
 
 **Approach**:
-1. Read `source_docs/openai_handoffs.md` (front matter + placeholder body, ~3KB)
-2. Read `source_docs/dropbox/openai_handoffs.md` (raw fetch, ~13KB)
+1. Read `source-docs/openai_handoffs.md` (front matter + placeholder body, ~3KB)
+2. Read `source-docs/dropbox/openai_handoffs.md` (raw fetch, ~13KB)
 3. Suspect-overwrite check: 13KB > 0.8 × 3KB → PASS (growing, not shrinking)
 4. Propose plan: front matter `last_fetched: 2026-05-13`, body replaced with dropbox content, `_refresh_log.json[openai_handoffs].size_after: 13000` (approx)
 5. Confirm → apply → delete dropbox file
@@ -261,9 +263,9 @@ Agent re-reads, reports A3 change report.
 
 ### Example 2: Suspect-overwrite halts merge
 
-**Scenario**: User accidentally saved an anti-bot login HTML page as `source_docs/dropbox/anthropic_files.md` (1KB) over an existing 12KB cached doc.
+**Scenario**: User accidentally saved an anti-bot login HTML page as `source-docs/dropbox/anthropic_files.md` (1KB) over an existing 12KB cached doc.
 
-**Approach**: Suspect-overwrite check: 1KB < 0.8 × 12KB → HALT per P-003. Stage as `source_docs/anthropic_files.md.new`. Surface: "Cannot proceed — incoming content is 8% of existing. Either confirm the regression is intentional or replace the dropbox file with a complete fetch." Dropbox file is preserved unchanged.
+**Approach**: Suspect-overwrite check: 1KB < 0.8 × 12KB → HALT per P-003. Stage as `source-docs/anthropic_files.md.new`. Surface: "Cannot proceed — incoming content is 8% of existing. Either confirm the regression is intentional or replace the dropbox file with a complete fetch." Dropbox file is preserved unchanged.
 
 ### Example 3: New source (no existing target)
 
@@ -292,9 +294,9 @@ See `merge_agent.json` → `validation`.
 - `merge_agent.json` — structured procedure, suspect-overwrite rule, validation
 
 ### Related Agents
-- `update_agents/doc_refresh_agent.{md,json}` — produces stale-detection signals that motivate manual fetches into dropbox
-- `update_agents/doc_analysis_agent.{md,json}` — consumes the merged `source_docs/` content for proposal generation
-- `update_agents/doc_refresh_workflow.{md,json}` — orchestrator that calls this agent as the merge step
+- `update-agents/doc_refresh_agent.{md,json}` — produces stale-detection signals that motivate manual fetches into dropbox
+- `update-agents/doc_analysis_agent.{md,json}` — consumes the merged `source-docs/` content for proposal generation
+- `update-agents/doc_refresh_workflow.{md,json}` — orchestrator that calls this agent as the merge step
 
 ### Knowledge Files
 - `knowledge/source_docs_index.{md,json}` — lookup table of the 34 cached docs (also produced in this dogfood pass)
@@ -307,11 +309,11 @@ See `merge_agent.json` → `validation`.
 |--------|-------|
 | **Purpose** | Promote one dropbox file into source_docs with full front-matter + refresh-log update |
 | **Input** | Dropbox file path OR short_name (string) |
-| **Output** | Updated `source_docs/<short_name>.md` + updated `_refresh_log.json` + deleted dropbox file + A3 report |
+| **Output** | Updated `source-docs/<short_name>.md` + updated `_refresh_log.json` + deleted dropbox file + A3 report |
 | **Agent Type** (implementation) | workflow |
 | **Interaction Pattern** (behavior) | single_write_workflow |
 | **Complexity** | simple |
 | **Key Files** | `merge_agent.md`, `merge_agent.json` |
 | **Quickstart** | Conversational invocation: "Use merge_agent to promote <short_name>" |
 | **Common Pitfall** | #1 Dropping the front matter |
-| **Dependencies** | `source_docs/`, `source_docs/dropbox/`, `source_docs/_refresh_log.json` |
+| **Dependencies** | `source-docs/`, `source-docs/dropbox/`, `source-docs/_refresh_log.json` |

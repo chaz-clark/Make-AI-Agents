@@ -1,5 +1,7 @@
 # Kebab-Case Migration Plan — Make-AI-Agents
 
+> **Symlink status (2026-12-23).** The three snake_case links in `knowledge/learned/` were removed (#47); nothing referred to them. The other 40 compatibility links stay until after June 2027, when the retired `make-gems/` is deleted, and are removed together then.
+
 **Status**: Last repo requiring migration to kebab-case standard
 **Created**: 2026-07-08
 **Estimated Effort**: 9-13 hours

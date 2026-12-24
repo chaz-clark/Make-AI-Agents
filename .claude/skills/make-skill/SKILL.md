@@ -1,6 +1,6 @@
 ---
 name: make-skill
-description: Build, rebuild or improve an agent skill, tested with and without it before it counts as done. Use when asked to make a skill, or to turn a procedure, prompt, checklist or repeated correction into something agents do on their own. Also decides when the need is really a rule, hook, MCP server, subagent or plugin. Not for packaging finished skills as a plugin, using or explaining a skill that exists, or editing a constitution or other docs.
+description: Build, rebuild or improve an agent skill, tested with and without it before it counts as done. Use when asked to make a skill, to turn a procedure, prompt, checklist or repeated correction into something agents do on their own, or to decide whether a need should be a skill at all or a rule, hook, MCP server, subagent or plugin. Not for packaging finished skills as a plugin, using or explaining a skill that exists, or editing a constitution or other docs.
 license: MIT
 metadata:
   owner-agent: make-ai-agents
@@ -13,16 +13,18 @@ A skill is finished when tests show it helps, not when it is written. Work the s
 
 ## 1. Place the need
 
-Decide what the need is before building anything:
+Decide what the need is before building anything. A skill is the default: most needs are procedures or reference an agent uses with judgement.
 
 | The need | Build |
 |---|---|
 | A fact or rule wanted in every session | A line in the constitution (`AGENTS.md` or `CLAUDE.md`) |
-| Something that must happen, or be blocked, every time | A hook, git hook or CI check. Instructions can be missed; code runs |
-| Live access to an outside system or its data | An MCP server, or that system's CLI |
+| A hard boundary the user wants enforced with no exceptions ("never", "can't be skipped", "block") | A hook, git hook or CI check: code runs where instructions can be missed. Hooks are rare; anything that needs judgement or allows exceptions is a skill or a rule |
+| Connecting to outside software: live access to a system or its data | An MCP server: look for the vendor's official one first. If there is none but the system has an API (or a CLI), a skill whose script calls it |
 | Work needing its own context, parallel runs, independent review, restricted tools or unattended runs | A subagent |
 | Giving finished skills to other people or several repos | A plugin |
 | A procedure, or reference used only in some sessions | A skill: continue |
+
+Whether a need is a hard boundary is the user's call: when you question them with `grilling` (step 3), ask it there and write the answer into the spec. Until they ask for a hard restriction, build the skill or rule and mention a hook or CI check only as an option, never as part of the plan you recommend.
 
 If it isn't a skill, stop: name the right form, say why in a sentence or two, draft it or offer to, and create no skill. Hook, MCP, subagent and plugin formats differ by tool and change often, so before drafting one read that tool's current docs: the repo's cached copy (`source-docs/` in Make-AI-Agents) if there is one, otherwise the official page. Get the user's go before changing a constitution, hook or CI. If only part of the need is a skill, say which part and build that part.
 
@@ -60,7 +62,7 @@ Write `skills/<name>/SKILL.md` in the repo's canonical skills folder. If the rep
 - **Description:** at most 1,024 characters. What it does, then "Use when...", then the near misses it isn't for.
 - **Owner:** `metadata.owner-agent` and `metadata.goal`, as quoted or plain strings.
 - **Size:** under 500 lines. Move detail that only some runs need to `references/`, and say in `SKILL.md` when to read it.
-- **Scripts:** put mechanical work in `scripts/`. A script fails with a clear message and changes nothing when its input is wrong. Test it directly before any agent runs it.
+- **Scripts:** put mechanical work in `scripts/`. A script fails with a clear message and changes nothing when its input is wrong.
 - **Discipline:** if the repo has a behavioral discipline file, point to it by path and name the rules that matter most here. Don't copy it.
 
 **Writing checklist** (`writing-for-agents` has the full version; use it when installed)
@@ -76,21 +78,21 @@ Then add the skill to the owning agent's index, the `## Skills` table in its con
 
 Done when: the index lists the skill and the check fails on nothing except missing test results.
 
-## 6. Test with and without the skill
+## 6. Review before testing
 
-Follow [references/testing.md](references/testing.md): at least three prompts, three runs each with the skill and three without, each run in its own copy of the repo. Test triggering separately. No other skill is needed. Record the results with `scripts/record_results.py`.
+The with and without runs are the expensive part, and any change to the skill afterwards means running them all again, so find the faults first. If the skill ships a script, write its unit tests and run them, covering the edge cases in [references/testing.md](references/testing.md) (*Scripts*), not just the input you built it for. Then review the skill and its scripts with `code-review` against the request and the repo's standards. Without that skill, reread the diff once for each.
 
-Read the runs themselves as well as the scores, fix what they show, and rerun: a changed skill needs fresh results. If the skill doesn't beat the baseline on quality, cost or consistency, tell the user and recommend dropping it.
+Done when: the script tests pass and every review finding is fixed or explained.
+
+## 7. Test with and without the skill
+
+Follow [references/testing.md](references/testing.md): at least three prompts, three runs each with the skill and three without, each run in its own repo. `scripts/run_evals.py` builds the repos and runs both sides; keep the cases' fixture and grader in the skill's `evals/` folder. Test triggering separately. Record the results with `scripts/record_results.py`.
+
+Read the runs themselves as well as the scores, and the doubtful results on both sides before hand-grading any. Fix what they show; if that changes the skill, review the change and rerun: a changed skill needs fresh results. If the skill doesn't beat the baseline on quality, cost or consistency, tell the user and recommend dropping it.
 
 If you can't run the tests here, for example because you can't start separate agent runs, the skill is a **draft**. Say so, and give the user the exact step that remains. Never record results from runs that didn't happen.
 
 Done when: `benchmark.json` holds real results for the skill's current version and the repo's check passes.
-
-## 7. Review
-
-Review the diff with `code-review` against the request and the repo's standards. Without that skill, reread the diff once for each. If the skill changed, repeat step 6.
-
-Done when: every finding is fixed or explained.
 
 ## 8. Keep the lesson
 

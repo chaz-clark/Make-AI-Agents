@@ -825,6 +825,14 @@
       "size_after": 23026,
       "fetch_status": "success",
       "notes": ""
+    },
+    "claude_code_permission_modes": {
+      "last_attempted": "2026-12-23",
+      "action": "added",
+      "size_before": 0,
+      "size_after": 130649,
+      "fetch_status": "success",
+      "notes": "Long page (~130 KB): one page covers every mode, the auto-mode classifier and protected paths. Cached for #48: why claude -p runs can't write .claude/."
     }
   }
 }

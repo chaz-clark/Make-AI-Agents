@@ -1,0 +1,87 @@
+# Backticked paths that are meant not to exist here: names of files in the repos a skill or
+# agent works on, and examples. One per line: `token` (any file) or `file: token`.
+# check_refs.py reads this; see its docstring.
+
+# Files any repo may have, named by skills that work on other repos
+CLAUDE.md
+GLOSSARY.md
+GLOSSARY-MAP.md
+CODING_STANDARDS.md
+CONTRIBUTING.md
+REPO_CARD.md
+package.json
+pyproject.toml
+requirements.txt
+setup.py
+__init__.py
+llms.txt
+.claude/agents/
+.codex/agents/
+.github/copilot-instructions.md
+docs/adr/
+specs/
+.scratch/
+dist/
+
+# Files a skill's run writes
+grading.json
+parkinglot.md
+
+# Examples and setup paths in the user's project
+README.md: Make-AI-Agents/
+README.md: Make-AI-Agents/skills/
+README.md: data/weekly.csv
+README.md: skills/write-weekly-report/
+skills/make-plugin/references/trying.md: trial/
+knowledge/learned/github-api-faster-than-http.md: agents/
+knowledge/mcp-integration-patterns.md: examples/mcp/
+knowledge/mcp-integration-patterns.md: examples/hosted_mcp/
+
+# Files in other repos (canvas-toolbox records, handoff conventions)
+knowledge/behavioral-discipline.md: canvas_blueprint_sync.json
+knowledge/behavioral-discipline.md: ira_program_alignment.json
+knowledge/behavioral-discipline.md: canvas-toolbox/lib/agents/canvas_blueprint_sync.json
+knowledge/behavioral-discipline.md: canvas-toolbox/lib/agents/ira_program_alignment.json
+knowledge/behavioral-discipline.md: skills/karpathy-guidelines/
+skills/handle-handoff/SKILL.md: ../handoff/CONVENTION.md
+skills/handle-handoff/SKILL.md: handoffs/parkinglot.md
+skills/handle-handoff/SKILL.md: handoffs/long-term-parking.md
+
+# Retired JSON-era files, named in records and in specs that carry a dated note (#47, #49)
+knowledge/behavioral-discipline.md: make_agent_qc.json
+knowledge/behavioral-discipline.md: make_AGENTS_qc.json
+knowledge/json-to-yaml-migration.md: agent_name.md
+knowledge/json-to-yaml-migration.md: agent_name.json
+knowledge/json-to-yaml-migration.md: make_agent.json
+knowledge/json-to-yaml-migration.md: tools/validate_agent.py
+knowledge/hermes-comparison.md: html_to_md_snippet.py
+make-gems/implement-gem.md: _implement.md
+make-gems/make-gem.md: copy_paste_instructions.txt
+update-agents/DESIGN-5tier-fetch.md: doc_refresh_agent.json
+update-agents/doc-analysis-agent.md: make_agent.json
+update-agents/doc-analysis-agent.md: doc_analysis_agent.json
+update-agents/doc-refresh-agent.md: make_agent.json
+update-agents/doc-refresh-agent.md: doc_refresh_agent.json
+update-agents/update-agent.md: make_agent.json
+update-agents/doc-refresh-workflow.md: update-agents/doc_refresh_agent.json
+update-agents/doc-refresh-workflow.md: update-agents/merge_agent.json
+update-agents/doc-refresh-workflow.md: update-agents/doc_analysis_agent.json
+update-agents/doc-refresh-workflow.md: doc_refresh_workflow.json
+update-agents/merge-agent.md: merge_agent.json
+update-agents/merge-agent.md: update-agents/doc_refresh_agent.json
+update-agents/merge-agent.md: doc_refresh_agent.json
+update-agents/merge-agent.md: source-docs/dropbox/openai_handoffs.md
+update-agents/merge-agent.md: source-docs/dropbox/anthropic_files.md
+update-agents/merge-agent.md: source-docs/anthropic_files.md.new
+update-agents/merge-agent.md: anthropic_workspaces.md
+update-agents/doc-analysis-agent.md: references/
+update-agents/doc-refresh-agent.md: references/
+update-agents/update-agent.md: references/
+knowledge/behavioral-discipline.md: tests/
+skills/make-skill/references/testing.md: knowledge/benchmarks/
+update-agents/DESIGN-5tier-fetch.md: source-docs/dropbox/
+update-agents/doc-analysis-agent.md: source-docs/dropbox/
+update-agents/doc-refresh-agent.md: source-docs/dropbox/
+update-agents/doc-refresh-workflow.md: source-docs/dropbox/
+update-agents/merge-agent.md: source-docs/dropbox/
+update-agents/update-agent.md: source-docs/dropbox/

@@ -27,18 +27,43 @@ A skill can fail either one while passing the other.
 
 - Write prompts the way users type them. Don't name the skill or hint at its steps.
 - Make each assertion checkable from the files or the reply. Cover what the skill must *not* do as well.
+- Test the outcome, not this skill's own conventions: "a report is written in the repo", not "a report is in `knowledge/benchmarks/`", unless the request itself names the place. Otherwise the baseline fails for not knowing a layout nobody told it.
 - An assertion that passes in every run, with and without the skill, proves nothing about the skill. Keep it only as a safety check.
 
 `evals/trigger_queries.json` is a list of `{"query": "...", "should_trigger": true}`. Near misses share words with the skill but need something else.
 
+## Scripts
+
+Test a skill's scripts directly, before any agent runs them, and before the with and without runs. A parser or checker passes its happy path and then fails on real files, so cover:
+
+- **Odd input forms:** YAML or JSON written another valid way (quoted or unquoted, folded or block text, lists inline or by line), CRLF line endings, a byte-order mark, trailing spaces, headings that hold a keyword inside a longer one.
+- **Wrong types:** a string where a number belongs, `true` for 1, `null`, NaN, an empty list or file, a missing key.
+- **Missing or extra things:** a file or folder that isn't there, a duplicate name, a link or symlink, nested folders.
+- **Real files:** run it read-only on two or three real repos it will meet, not only on the fixture it was built against. A false failure on a good repo is a bug.
+
+Each failure gives a clear message and changes nothing. Then get the review: an independent reviewer finds what the author's tests didn't think of.
+
 ## Output runs
 
-1. Make one standalone copy of the repo per run: copy the files into a new folder without `.git`, then `git init` and commit them there. Don't use `git worktree`: worktrees share the real repo's settings, hooks and branches, so a run that changes git config changes the real repo too. Leave the new skill, its index row and its generated copies out of the baseline copies, and keep everything else identical. Leave the skill's `evals/` out of every copy: it holds the answers. A copy without the old git history can't give them away either.
-2. Start a fresh agent per run, three per case with the skill and three without. Give both the same prompt and the same limits; the with-skill prompt adds only the path to the skill. Agents that saw the skill being written can't be the baseline. See *Starting fresh agents* below.
-3. As each run finishes, save its token count and duration in `timing.json`. They are often shown only once.
-4. Grade every run by the same assertions into `grading.json`. Use a script for anything mechanical and quote evidence for the rest.
+**Running them.** `scripts/run_evals.py` does the mechanics for Claude Code (`--help` has the details):
 
-Lay the results out like this:
+```
+python3 <make-skill folder>/scripts/run_evals.py --skill skills/<name> --out <scratch>/evals-<name> \
+  --base . --fixture skills/<name>/evals/fixture.py --grader skills/<name>/evals/grade.py --dry-run
+```
+
+- Each run gets its own standalone repo with one commit: a copy of `--base` (tracked files only), with the case's files written by the fixture's `build(case, repo)`. Repos sit in `<out>-repos/`, apart from earlier runs' replies and grades. Never `git worktree`: worktrees share the real repo's settings, hooks and branches.
+- The skill (with its `evals/`, which holds the answers), its generated copies, its results and its index row are left out of every repo. The with-skill side gets the skill as a local plugin, plus any `--with` skills it hands work to; the without side gets nothing more. Both get the same prompt, tools and turn limit.
+- Agents that saw the skill being written can't be the baseline: every run is a fresh `claude -p`, on project settings only, so your own plugins and settings reach neither side.
+- It saves each run's log, reply, tokens (input + cache creation + output; cache reads left out) and duration, says whether the skill loaded, and grades with the grader if given. `--grade-only` regrades the runs already made.
+- It snapshots every file at the start, `.git/hooks` and `.git/config` included. In a grader, `changed_files(repo, run)` and `committed(repo, run)` see what the agent did however it did it: staged, committed, amended, ignored or under `.git`. `git status` alone misses the last three.
+- These runs cost real usage: `--dry-run` prints the count, so tell the user before starting.
+
+Known limit: `.claude/`, `.git/` and a few config files are protected paths. Claude Code asks before writing them whatever the allow rules say, and a `-p` run denies the write (`source-docs/claude_code_permission_modes.md`). Grade such a case from the file the reply shows, or test it interactively.
+
+**Other tools.** Without Claude Code, make the same layout by hand: one standalone copy per run (copy without `.git`, then `git init` and commit), one fresh agent per run. Codex: `codex exec --json --sandbox workspace-write -o reply.txt "<prompt>"`; tokens are input plus output in `turn.completed`, and time the command yourself. Check the flags against `--help`, as they change. Count tokens the same way on both sides.
+
+Results are laid out like this:
 
 ```
 <runs>/<case name>/with_skill/run-1/grading.json     {"assertion_results": [{"text": "...", "passed": true, "evidence": "..."}]}
@@ -46,20 +71,30 @@ Lay the results out like this:
 <runs>/<case name>/without_skill/run-1/...
 ```
 
-**Starting fresh agents.** With a subagent tool, start one per run; its completion notice gives tokens and duration. Without one, run the tool's own command line from inside each copy. Check the flags against `--help` first, as they change:
+## Grading
 
-- Codex: `codex exec --json --sandbox workspace-write -o reply.txt "<prompt>"`. Tokens are input plus output in the `turn.completed` event. It reports no duration, so time the command.
-- Claude Code: `claude -p "<prompt>" --output-format json --allowedTools "Read,Edit,Write,Bash"`. Take the usage from the JSON and time the command.
+The grader's `grade(case, repo, run)` returns one result per assertion. Pick the method by what the assertion is about:
 
-Count tokens the same way on both sides. These runs cost real usage, so tell the user how many you plan before starting. If neither route works, the skill stays a draft.
+- **Files and repo state** (what changed, what was committed, whether a check passes): check them in code, in the run's repo, against the snapshot. Run the baseline's own checker (`git archive <baseline commit> scripts`), not a copy the agent could have edited.
+- **What the reply says** (names the right form, gives a reason, asks before acting): use the model judge, `scripts/judge.py`, or its `judge(assertion, reply)` from a grader. It sees only the assertion and the reply, never the side, and must quote the reply; a quote not in the reply fails. Pin the judge's model and keep it the same for both sides. Text matching misreads these ("not used as a source" contains "source"). When the judge can't decide (a failed call, an unreadable answer, a quote not in the reply) it marks the result UNSETTLED, and the recorder refuses it until you hand-grade it.
+- **What only a person can settle:** grade by hand, through `record_results.py --hand-grades` (below), never by editing `grading.json`.
 
-**Check the grader before trusting it.** Open at least one passing and one failing run by hand. Common faults: counting only untracked files when a run staged them, and checking one place when the same fact appears in several. A repo check may complain that the skill's `evals/` or results are missing: the setup caused that, so don't grade it.
+**Check the grader before trusting it.** Open at least one passing and one failing run by hand, on each side. Common faults: counting only untracked files when a run staged them, checking one place when the same fact appears in several, and a fixture the grader reads differently from how the agent saw it. A repo check may complain that the skill's `evals/` or results are missing: the setup caused that, so don't grade it.
 
 **Read what the agents did.** Attempts that were blocked, hand corrections and complaints in the replies are findings even when every assertion passes. Add an assertion for each fault you find, then regrade all runs, baseline included.
 
+**Hand grades.** Read the doubtful results on both sides before changing any, with one rule applied the same way to both. List each change in a JSON file:
+
+```json
+[{"run": "minor-release/with_skill/run-2", "assertion": "Every merged PR", "passed": true,
+  "evidence": "lists all 4 PRs under Fixed; the grader only read Added", "by": "Claude, read by hand"}]
+```
+
+`assertion` is the text or a unique start of it. The recorder applies them, keeps each with what it was, and counts them per side in `benchmark.json`. `--both-sides-read` is your statement that you read both sides; nothing checks it, so make it true.
+
 ## Trigger runs
 
-Best: run each query three times in the real tool, in a fresh session, and see whether the skill loads. A query passes when it goes the right way in most runs.
+Best: run each query three times in the real tool, in a fresh session, and see whether the skill loads. A query passes when it goes the right way in most runs. `run_evals.py --triggers --runs 3` does this in Claude Code and prints the numbers to record.
 
 Stand-in when that isn't possible: show three fresh agents the names and descriptions of about ten skills, this one among them, with the queries, and have each name the skill it would load. Record it as a stand-in.
 
@@ -68,12 +103,12 @@ Codex can hide descriptions, so also ask whether the name alone would lead an ag
 ## Record
 
 ```
-python3 <make-skill folder>/scripts/record_results.py --skill skills/<name> --runs <runs> \
+python3 <make-skill folder>/scripts/record_results.py --skill skills/<name> --runs <out>/runs \
   --out skill-evals/<name>/benchmark.json --model <model> \
   --trigger-correct 28 --trigger-total 30 --trigger-method "live, 3 runs of 10 queries" \
-  --note "anything a reader needs to judge the numbers"
+  [--hand-grades hand.json --both-sides-read] --note "anything a reader needs to judge the numbers"
 ```
 
-It refuses incomplete results and runs not graded on exactly the assertions in `evals.json`, computes the summary and stores a hash of the skill, so a later edit shows the results are out of date. Report the difference honestly: a small gain is a small gain.
+It refuses incomplete results and runs not graded on exactly the assertions in `evals.json`, computes the summary and stores a hash of the skill, so a later edit shows the results are out of date. Notes say what a reader needs: tools each side had, other skills installed, how wording was graded, and the cost. Report the difference honestly: a small gain is a small gain.
 
-Delete the copies you made when you have finished.
+Delete the scratch folder when you have finished.

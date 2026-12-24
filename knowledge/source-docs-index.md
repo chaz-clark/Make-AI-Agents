@@ -2,11 +2,11 @@
 name: source_docs_index
 version: "1.0"
 last_updated: 2026-12-23
-description: Lookup table of the 103 cached platform documentation files in source_docs/.
+description: Lookup table of the 104 cached platform documentation files in source_docs/.
 shape: reference
 generated_by: make_agent_knowledge v1.0 (dogfood pass 2026-05-13)
 runtime_strategy: read_at_runtime
-runtime_strategy_rationale: 103 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
+runtime_strategy_rationale: 104 rows × ~5 fields each exceeds the 8000-token embed threshold. Consumers retrieve at runtime via platform file primitives.
 consumed_by:
   - update_agents/doc_analysis_agent.md
   - update_agents/merge_agent.md
@@ -734,26 +734,37 @@ facts:
     source_url: https://learn.chatgpt.com/docs/agent-configuration/subagents
     runtime_strategy: platform_cached
 
+  - id: claude_code_permission_modes
+    short_name: claude_code_permission_modes
+    platform: Anthropic
+    topic_keywords: "permission modes, acceptEdits, plan mode, auto mode, bypassPermissions, protected paths, .claude folder, claude -p denials"
+    source_url: https://code.claude.com/docs/en/permission-modes
+    runtime_strategy: platform_cached
+
 provenance:
   sources:
-    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 103 cached docs)
+    - source_docs/_refresh_log.json (sources keys + fetch_status + size context for all 104 cached docs)
     - update_agents/doc_refresh_agent.md frontmatter → primary_data.sources[] (platform, label, source_url, section_focus)
   last_reviewed: 2026-05-13
 
 metadata:
-  facts_count: 103
+  facts_count: 104
   platforms: [Anthropic, Google Gemini, Google ADK, OpenAI, xAI]
   platform_breakdown:
-    Anthropic: 7
-    Google ADK: 10
-    Google Gemini: 6
-    OpenAI: 7
-    xAI: 4
+    Amazon: 5
+    Anthropic: 23
+    Google ADK: 19
+    Google Gemini: 13
+    "Microsoft/GitHub": 8
+    Nous Research: 1
+    Open standards: 7
+    OpenAI: 15
+    xAI: 13
 ---
 
 # Source Docs Index
 
-> Reference. Lookup table of the 103 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
+> Reference. Lookup table of the 104 cached platform documentation files in `source_docs/` — keyed by short_name, with platform, topic keywords, and source URL.
 
 **Scope**: Catalogs every doc currently cached in `source_docs/*.md` so consumers (`doc_analysis_agent`, `merge_agent`, future agents) can resolve a short_name to its platform / topic / URL without grepping the cache or re-reading `_refresh_log.json` and `doc_refresh_agent.md` frontmatter together. Bounds OUT: live-doc fetching (that's `doc_refresh_agent`), proposal generation (that's `doc_analysis_agent`), and any per-doc body content (the cached `.md` files themselves remain the body authority).
 
@@ -779,7 +790,7 @@ _Last updated: 2026-05-13_
 
 ## Entries
 
-The 103 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 103, since each is already cached locally in `source_docs/`).
+The 104 entries are enumerated in YAML frontmatter → `facts[]`. Each entry carries: `short_name`, `platform`, `topic_keywords`, `source_url`, `runtime_strategy` (`platform_cached` for all 104, since each is already cached locally in `source_docs/`).
 
 Below is a per-platform summary for human scanning; the authoritative list is in the frontmatter.
 
@@ -793,7 +804,7 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `agent_plugins_build`: building a minimal Agent Plugin, adding components
 - `agent_plugins_clients`: clients that load Agent Plugins and which components each supports
 
-### Anthropic (22 docs)
+### Anthropic (23 docs)
 
 - `anthropic_advisor_tool`: executor + advisor model pairing, tool parameters, billing, best practices
 - `anthropic_agent_sdk`: agent SDK, agent loop, subagents, sessions, hooks, compaction, permissions
@@ -817,6 +828,7 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `claude_code_plugins`: what a plugin is, marketplaces, install scopes
 - `claude_code_skills`: skill locations, configuration, arguments, bundled skills, advanced patterns
 - `claude_code_subagents`: custom subagents, configuration, forks, examples
+- `claude_code_permission_modes`: permission modes, acceptEdits, plan mode, auto mode, bypassPermissions, protected paths, .claude folder, claude -p denials
 
 ### Google ADK (19 docs)
 
@@ -913,8 +925,8 @@ Below is a per-platform summary for human scanning; the authoritative list is in
 - `kiro_hooks`: Kiro agent hooks, triggers and actions
 - `kiro_custom_agents`: Kiro custom agents and subagents
 
-Total: **103 docs**.
+Total: **104 docs**.
 
 ## Why this is `read_at_runtime`
 
-With 103 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.
+With 104 entries each carrying short_name + platform + topic keywords + URL + runtime_strategy, the frontmatter body comfortably exceeds the 8000-token embed threshold. Consumers should retrieve this file at runtime rather than embed it in the system prompt of every call. See `runtime_strategy` in the YAML frontmatter.

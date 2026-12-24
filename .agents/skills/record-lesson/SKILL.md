@@ -1,6 +1,6 @@
 ---
 name: record-lesson
-description: Save a specific, reusable lesson from the work just done to knowledge/learned/, so later sessions don't rediscover it. Use at the end of a task that brought a surprise, took longer than expected, or showed a tool behaving in a non-obvious way, or when the user asks to remember or write down what was learned. Not for task summaries, user memory or preferences outside the repo, or changing a skill or AGENTS.md.
+description: Save a specific, reusable lesson from the work just done to knowledge/learned/, so later sessions don't rediscover it. Use at the end of a task that brought a surprise, took longer than expected, or showed a tool behaving in a non-obvious way, when wrapping up a session and noting anything non-obvious, or when the user asks to remember or write down what was learned. Not for task summaries, user memory or preferences outside the repo, or changing a skill or AGENTS.md.
 license: MIT
 metadata:
   owner-agent: make-ai-agents
