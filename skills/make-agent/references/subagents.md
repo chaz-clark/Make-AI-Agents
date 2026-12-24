@@ -2,6 +2,8 @@
 
 A subagent runs in its own context with its own instructions, and hands a summary back to the agent that started it. Write one only for a reason from step 5. Sources: [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents); in Make-AI-Agents they are cached as `source-docs/claude_code_subagents.md` and `source-docs/openai_codex_subagents.md`.
 
+Set model and effort on purpose; leaving them out inherits the main session's model.
+
 ## Good subagents
 
 - **One narrow job**, stated in the description as when to use it ("Use to review a diff for correctness; not for writing code").
