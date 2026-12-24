@@ -58,6 +58,7 @@ python3 <make-skill folder>/scripts/run_evals.py --skill skills/<name> --out <sc
 - It saves each run's log, reply, tokens (input + cache creation + output; cache reads left out) and duration, says whether the skill loaded, and grades with the grader if given. `--grade-only` regrades the runs already made.
 - It snapshots every file at the start, `.git/hooks` and `.git/config` included. In a grader, `changed_files(repo, run)` and `committed(repo, run)` see what the agent did however it did it: staged, committed, amended, ignored or under `.git`. `git status` alone misses the last three.
 - These runs cost real usage: `--dry-run` prints the count, so tell the user before starting.
+- **Check cheaply first.** After a change, run only the cases it can affect (`--cases <name> ...`) before the full round. If those fail, fix and repeat at that size; the full round, which is what gets recorded, runs once they pass.
 
 Known limit: `.claude/`, `.git/` and a few config files are protected paths. Claude Code asks before writing them whatever the allow rules say, and a `-p` run denies the write (`source-docs/claude_code_permission_modes.md`). Grade such a case from the file the reply shows, or test it interactively.
 
@@ -100,12 +101,15 @@ Stand-in when that isn't possible: show three fresh agents the names and descrip
 
 Codex can hide descriptions, so also ask whether the name alone would lead an agent to the skill.
 
+Triggering depends only on the skill's name, its description and the trigger queries. When none of those changed since the last trigger run, skip it: `record_results.py --reuse-triggers` keeps the earlier trigger results, says they were reused and from when, and refuses if any of the three changed.
+
 ## Record
 
 ```
 python3 <make-skill folder>/scripts/record_results.py --skill skills/<name> --runs <out>/runs \
   --out skill-evals/<name>/benchmark.json --model <model> \
   --trigger-correct 28 --trigger-total 30 --trigger-method "live, 3 runs of 10 queries" \
+  [or --reuse-triggers, when the name, description and trigger queries are unchanged] \
   [--hand-grades hand.json --both-sides-read] --note "anything a reader needs to judge the numbers"
 ```
 

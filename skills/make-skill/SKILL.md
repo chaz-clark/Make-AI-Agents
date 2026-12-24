@@ -1,6 +1,6 @@
 ---
 name: make-skill
-description: Build, rebuild or improve an agent skill, tested with and without it before it counts as done. Use when asked to make a skill, to turn a procedure, prompt, checklist or repeated correction into something agents do on their own, or to decide whether a need should be a skill at all or a rule, hook, MCP server, subagent or plugin. Not for packaging finished skills as a plugin, using or explaining a skill that exists, or editing a constitution or other docs.
+description: Build, rebuild or improve an agent skill, tested with and without it before it counts as done. Use when asked to make a skill, to turn a procedure, prompt, checklist or repeated correction into something agents do on their own, to set something up so agents stop forgetting a step, or to decide whether a need should be a skill at all or a rule, hook, MCP server, subagent or plugin. Not for packaging finished skills as a plugin, using or explaining a skill that exists, or editing a constitution or other docs.
 license: MIT
 metadata:
   owner-agent: make-ai-agents
@@ -90,7 +90,7 @@ Follow [references/testing.md](references/testing.md): at least three prompts, t
 
 Read the runs themselves as well as the scores, and the doubtful results on both sides before hand-grading any. Fix what they show; if that changes the skill, review the change and rerun: a changed skill needs fresh results. If the skill doesn't beat the baseline on quality, cost or consistency, tell the user and recommend dropping it.
 
-The runs take a while. In a session you'll come back to, you can start them in the background and pick them up when they finish. In a run that ends with your reply (`claude -p`, a scheduled or CI job), nothing comes back afterwards: run them in the foreground and wait for them, or, if they can't finish, treat the skill as a draft (below). Don't end a reply promising results you won't be there to record.
+The runs take a while; wait for them. Before you reply, every test run you started has finished and its results are read, because nothing may come back to you after the reply (in `claude -p`, a scheduled or a CI run, nothing does). If one can't finish here, stop it and treat the skill as a draft (below).
 
 If you can't run the tests here, for example because you can't start separate agent runs, the skill is a **draft**. Say so, and give the user the exact step that remains. Never record results from runs that didn't happen.
 

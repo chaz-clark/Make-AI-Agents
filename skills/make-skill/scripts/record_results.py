@@ -14,6 +14,11 @@ doubtful results on BOTH sides before overriding any, and say so with --both-sid
 own statement; nothing checks it). A result whose evidence starts with UNSETTLED (judge.py
 couldn't decide) is refused until a hand grade covers it.
 
+Trigger results: --trigger-correct/--trigger-total/--trigger-method from a trigger run, or
+--reuse-triggers to keep the ones already in --out. Reuse is allowed only when what triggering
+depends on is unchanged: the skill's name and description and evals/trigger_queries.json
+(recorded as trigger.inputs_sha256). The reused block says so and keeps its original date.
+
 Usage:
   python3 record_results.py --skill skills/<name> --runs <dir> \\
       --out skill-evals/<name>/benchmark.json --model <model> \\
@@ -26,6 +31,7 @@ import datetime
 import hashlib
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -33,6 +39,32 @@ from pathlib import Path
 CONFIGS = ("with_skill", "without_skill")
 MIN_CASES = 3
 MIN_RUNS = 3
+
+
+def trigger_inputs_hash(skill_dir: Path) -> str:
+    """What a trigger test depends on: the frontmatter name and description, and the trigger queries."""
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    head = text.split("\n---", 1)[0]
+    fields = [m.group(0).strip() for m in re.finditer(r"^(name|description):.*$", head, re.M)]
+    queries = skill_dir / "evals" / "trigger_queries.json"
+    h = hashlib.sha256("\n".join(fields).encode())
+    h.update(queries.read_bytes() if queries.is_file() else b"")
+    return h.hexdigest()
+
+
+def reused_trigger(out: Path, current: str) -> dict:
+    try:
+        old = json.loads(out.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--reuse-triggers needs earlier results at {out}: {e}")
+    t = old.get("trigger") or {}
+    if t.get("inputs_sha256") != current:
+        raise ValueError("--reuse-triggers: the description or trigger queries changed since the last trigger run"
+                         if t.get("inputs_sha256") else
+                         "--reuse-triggers: the earlier results don't record what their trigger run tested; run the trigger tests")
+    first = t.get("reused_from") or old.get("date")
+    return {**t, "reused_from": first,
+            "method": t["method"] if t.get("reused_from") else f"{t['method']} (run {first}; reused: description and trigger queries unchanged)"}
 
 
 def skill_hash(skill_dir: Path) -> str:
@@ -166,16 +198,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--trigger-correct", type=int, required=True)
-    ap.add_argument("--trigger-total", type=int, required=True)
-    ap.add_argument("--trigger-method", required=True, help="live test or stand-in, and how many runs")
+    ap.add_argument("--trigger-correct", type=int)
+    ap.add_argument("--trigger-total", type=int)
+    ap.add_argument("--trigger-method", help="live test or stand-in, and how many runs")
+    ap.add_argument("--reuse-triggers", action="store_true",
+                    help="keep the trigger results already in --out (allowed only if the description and trigger queries are unchanged)")
     ap.add_argument("--note", action="append", default=[])
     ap.add_argument("--hand-grades", type=Path, help="a JSON list of hand grades (format above)")
     ap.add_argument("--both-sides-read", action="store_true",
                     help="you read the doubtful results on both sides before hand-grading any")
     a = ap.parse_args(argv)
-    if not 0 <= a.trigger_correct <= a.trigger_total or a.trigger_total == 0:
-        sys.exit("error: trigger results must satisfy 0 <= correct <= total, and total > 0")
+    given = [x is not None for x in (a.trigger_correct, a.trigger_total, a.trigger_method)]
+    if a.reuse_triggers == any(given) or (not a.reuse_triggers and not all(given)):
+        sys.exit("error: give --trigger-correct, --trigger-total and --trigger-method, or --reuse-triggers alone")
+    current = trigger_inputs_hash(a.skill)
+    if a.reuse_triggers:
+        try:
+            trigger = reused_trigger(a.out, current)
+        except ValueError as e:
+            sys.exit(f"error: nothing written\n  {e}")
+    else:
+        if not 0 <= a.trigger_correct <= a.trigger_total or a.trigger_total == 0:
+            sys.exit("error: trigger results must satisfy 0 <= correct <= total, and total > 0")
+        trigger = {"method": a.trigger_method, "correct": a.trigger_correct, "total": a.trigger_total, "inputs_sha256": current}
     try:
         cases = load_cases(a.skill)
     except ValueError as e:
@@ -196,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     a.out.write_text(json.dumps({
         "skill_name": a.skill.resolve().name, "skill_sha256": skill_hash(a.skill),
         "date": datetime.date.today().isoformat(), "model": a.model, "run_summary": summary,
-        "trigger": {"method": a.trigger_method, "correct": a.trigger_correct, "total": a.trigger_total},
+        "trigger": trigger,
         "notes": a.note,
         **({"hand_grades": {"both_sides_read": True, "by_side": {c: {
             "graded": sum(len(r.get("hand_graded", [])) for r in runs if r["configuration"] == c),
