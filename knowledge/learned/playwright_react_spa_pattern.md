@@ -1,1 +1,0 @@
-playwright-react-spa-pattern.md

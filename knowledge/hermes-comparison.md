@@ -308,7 +308,7 @@ def post_session_hook(session_transcript: str):
 ```python
 # In agent execution
 results = search_learned_lessons("documentation refresh patterns")
-# Returns: ["5tier_fetch_automation.md", "playwright_react_spa_pattern.md", ...]
+# Returns: ["5tier-fetch-automation.md", "playwright-react-spa-pattern.md", ...]
 
 # Agent reads top N results for context
 ```

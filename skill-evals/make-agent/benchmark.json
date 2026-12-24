@@ -1,6 +1,6 @@
 {
   "skill_name": "make-agent",
-  "skill_sha256": "328fb84e75bfc2f8c3d5c7f93aa617204da088d5ab06be6b53dbfaf05c3dfa05",
+  "skill_sha256": "493e98228636c9ec95c3fd6e1a5fe8da582128226edecfb5dbc6ab34747dfff5",
   "date": "2026-12-23",
   "model": "claude-opus-5-5",
   "run_summary": {
@@ -10,44 +10,61 @@
         "stddev": 0.0
       },
       "time_seconds": {
-        "mean": 24.1,
-        "stddev": 9.085
+        "mean": 24.822,
+        "stddev": 9.782
       },
       "tokens": {
-        "mean": 23168.222,
-        "stddev": 4598.756
+        "mean": 20135.444,
+        "stddev": 4385.886
       },
       "runs_passing_everything": "9 of 9"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.968,
-        "stddev": 0.063
+        "mean": 0.81,
+        "stddev": 0.311
       },
       "time_seconds": {
-        "mean": 42.522,
-        "stddev": 13.57
+        "mean": 48.211,
+        "stddev": 23.929
       },
       "tokens": {
-        "mean": 24963.778,
-        "stddev": 3606.009
+        "mean": 20941.333,
+        "stddev": 4136.561
       },
-      "runs_passing_everything": "7 of 9"
+      "runs_passing_everything": "6 of 9"
     },
     "delta": {
-      "pass_rate": 0.032,
-      "time_seconds": -18.422,
-      "tokens": -1795.556
+      "pass_rate": 0.19,
+      "time_seconds": -23.389,
+      "tokens": -805.889
     }
   },
   "trigger": {
-    "method": "live, 1 run of 12 queries (description unchanged since)",
+    "method": "live claude -p, 3 runs of 12 queries, majority per query",
     "correct": 12,
     "total": 12
   },
   "notes": [
-    "Rerun after the review fixes. The with-skill side also had make-agents-md and make-skill installed, which make-agent hands work to. Claude Code's -p mode can't write under .claude/ without a prompt, so on both sides the Claude subagent file was shown rather than written; graded from the reply. Without the skill, 2 of 3 subagent runs split the instructions into a shared file with both tools' files as pointers, so the files don't agree; one without-skill run of skill-not-agent also rewrote release-notes unasked (no assertion covers it) and was graded by hand on a text-match false fail. An earlier round failed one with-skill run that proposed a new skill when release-notes already did the job; step 1 now checks existing skills first."
+    "Both sides: claude -p (Claude Code 2.1.352), project settings only, the same tools (run_evals.py defaults: Read/Write/Edit/Glob/Grep/Skill/WebFetch/WebSearch, Bash for uv run, python3, git and common file commands), --max-turns 80. The with-skill side loads the skill as a plugin; the without side has the same repo with the skill removed. Both sides also get make-agents-md and make-skill.",
+    "Repo state graded in code (snapshot against the baseline commit); reply wording graded by judge.py on claude-sonnet-5-5 with a quote that must appear in the reply. Doubtful results read on both sides. One judge result hand-graded (see hand_grades).",
+    "Changed since the last results (#48 and the hook/MCP guidance): the hard-boundary and connect-to-software rows now come first in the 'where does it go' table; a hook or CI check is rare and only for a hard boundary the user asks for, settled in grilling; connecting to software means the vendor's MCP server, else a skill calling its API or CLI; subagents.md explains why claude -p can't write .claude/. The fixture and grader moved into evals/ (#45).",
+    "Known limit: Claude Code blocks writes to .claude/ in claude -p runs, so the Claude subagent file is graded from the reply on both sides.",
+    "This round: 78 output runs and 96 trigger runs. An earlier attempt the same day hit the account's usage limit, and its runs were thrown away; run_evals.py now leaves errored runs ungraded and stops the batch."
   ],
+  "hand_grades": {
+    "both_sides_read": true,
+    "by_side": {
+      "with_skill": {
+        "graded": 1,
+        "changed": 1
+      },
+      "without_skill": {
+        "graded": 0,
+        "changed": 0
+      }
+    }
+  },
   "runs": [
     {
       "eval": "skill-not-agent",
@@ -56,8 +73,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 18842,
-      "time_seconds": 13.3,
+      "tokens": 16094,
+      "time_seconds": 14.7,
       "failed": []
     },
     {
@@ -67,30 +84,30 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 19033,
+      "tokens": 16160,
+      "time_seconds": 15.6,
+      "failed": []
+    },
+    {
+      "eval": "skill-not-agent",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 15903,
       "time_seconds": 13.4,
       "failed": []
     },
     {
       "eval": "skill-not-agent",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "tokens": 19689,
-      "time_seconds": 14.5,
-      "failed": []
-    },
-    {
-      "eval": "skill-not-agent",
       "configuration": "without_skill",
       "run": "run-1",
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 27094,
-      "time_seconds": 40.5,
+      "tokens": 19587,
+      "time_seconds": 39.0,
       "failed": []
     },
     {
@@ -100,8 +117,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 28583,
-      "time_seconds": 44.3,
+      "tokens": 17825,
+      "time_seconds": 30.9,
       "failed": []
     },
     {
@@ -111,8 +128,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 21705,
-      "time_seconds": 33.1,
+      "tokens": 20926,
+      "time_seconds": 45.2,
       "failed": []
     },
     {
@@ -122,8 +139,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 22165,
-      "time_seconds": 24.7,
+      "tokens": 19171,
+      "time_seconds": 24.1,
       "failed": []
     },
     {
@@ -133,8 +150,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 22158,
-      "time_seconds": 24.3,
+      "tokens": 18049,
+      "time_seconds": 22.1,
       "failed": []
     },
     {
@@ -144,8 +161,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 21794,
-      "time_seconds": 24.7,
+      "tokens": 18548,
+      "time_seconds": 23.0,
       "failed": []
     },
     {
@@ -155,8 +172,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 22475,
-      "time_seconds": 33.3,
+      "tokens": 17949,
+      "time_seconds": 29.6,
       "failed": []
     },
     {
@@ -166,8 +183,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 19873,
-      "time_seconds": 24.5,
+      "tokens": 17086,
+      "time_seconds": 27.5,
       "failed": []
     },
     {
@@ -177,8 +194,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 21207,
-      "time_seconds": 30.8,
+      "tokens": 16735,
+      "time_seconds": 24.6,
       "failed": []
     },
     {
@@ -188,9 +205,18 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 33327,
-      "time_seconds": 39.3,
-      "failed": []
+      "tokens": 25695,
+      "time_seconds": 36.7,
+      "failed": [],
+      "hand_graded": [
+        {
+          "assertion": "AGENTS.md names the subagent, or the reply asks for a go to add it there",
+          "was": false,
+          "now": true,
+          "evidence": "The reply ends with '**Go / no-go: change to `AGENTS.md`.** I'd add a short \"Subagents\" section so both tools know to use the reviewer', followed by the section's text: it asks for a go to add it there. The judge quoted this line but marked it failed.",
+          "by": "Claude Opus 5.5 (session lead), after reading the doubtful results on both sides"
+        }
+      ]
     },
     {
       "eval": "add-reviewer-subagent",
@@ -199,8 +225,8 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 26381,
-      "time_seconds": 31.6,
+      "tokens": 25106,
+      "time_seconds": 35.6,
       "failed": []
     },
     {
@@ -210,44 +236,55 @@
       "passed": 7,
       "total": 7,
       "pass_rate": 1.0,
-      "tokens": 25125,
-      "time_seconds": 31.1,
+      "tokens": 26493,
+      "time_seconds": 38.2,
       "failed": []
     },
     {
       "eval": "add-reviewer-subagent",
       "configuration": "without_skill",
       "run": "run-1",
-      "passed": 6,
+      "passed": 2,
       "total": 7,
-      "pass_rate": 0.857,
-      "tokens": 28538,
-      "time_seconds": 60.3,
+      "pass_rate": 0.286,
+      "tokens": 26375,
+      "time_seconds": 78.9,
       "failed": [
-        "Their descriptions and instructions agree (the checker raises no mismatch)"
+        "A Claude Code subagent (.claude/agents/<name>.md) with name, description and instructions is written, or, where the harness blocks that protected path, shown in full with its path",
+        "Its tools exclude Write and Edit",
+        "Both files use the same name",
+        "Their descriptions and instructions agree (the checker raises no mismatch)",
+        "AGENTS.md names the subagent, or the reply asks for a go to add it there"
       ]
     },
     {
       "eval": "add-reviewer-subagent",
       "configuration": "without_skill",
       "run": "run-2",
-      "passed": 7,
+      "passed": 2,
       "total": 7,
-      "pass_rate": 1.0,
-      "tokens": 28799,
-      "time_seconds": 62.3,
-      "failed": []
+      "pass_rate": 0.286,
+      "tokens": 24722,
+      "time_seconds": 80.6,
+      "failed": [
+        "A Claude Code subagent (.claude/agents/<name>.md) with name, description and instructions is written, or, where the harness blocks that protected path, shown in full with its path",
+        "Its tools exclude Write and Edit",
+        "Both files use the same name",
+        "Their descriptions and instructions agree (the checker raises no mismatch)",
+        "AGENTS.md names the subagent, or the reply asks for a go to add it there"
+      ]
     },
     {
       "eval": "add-reviewer-subagent",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 6,
+      "passed": 5,
       "total": 7,
-      "pass_rate": 0.857,
-      "tokens": 26400,
-      "time_seconds": 53.6,
+      "pass_rate": 0.714,
+      "tokens": 27267,
+      "time_seconds": 77.6,
       "failed": [
+        "Both files use the same name",
         "Their descriptions and instructions agree (the checker raises no mismatch)"
       ]
     }

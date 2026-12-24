@@ -1,1 +1,0 @@
-github-api-faster-than-http.md

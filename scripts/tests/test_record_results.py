@@ -18,7 +18,7 @@ rec = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rec)
 
 
-class Record(unittest.TestCase):
+class Setup(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -39,17 +39,18 @@ class Record(unittest.TestCase):
         (d / "grading.json").write_text(json.dumps({"assertion_results": [{"text": f"a{i}", "passed": p} for i, p in enumerate(passes)]}))
         (d / "timing.json").write_text(json.dumps({"total_tokens": tokens, "duration_ms": 2000}))
 
-    def record(self):
+    def record(self, *extra):
         with redirect_stdout(io.StringIO()):
             return rec.main(["--skill", str(self.skill), "--runs", str(self.root / "runs"), "--out", str(self.out), "--model", "m",
-                             "--trigger-correct", "9", "--trigger-total", "10", "--trigger-method", "stand-in"])
+                             "--trigger-correct", "9", "--trigger-total", "10", "--trigger-method", "stand-in", *extra])
 
-    def refused(self, text):
+    def refused(self, text, *extra):
         with self.assertRaises(SystemExit) as e:
-            self.record()
+            self.record(*extra)
         self.assertIn(text, str(e.exception))
         self.assertFalse(self.out.exists())
 
+class Record(Setup):
     def test_records_summary_that_the_repo_check_accepts(self):
         self.record()
         b = json.loads(self.out.read_text())
@@ -93,6 +94,52 @@ class Record(unittest.TestCase):
     def test_missing_test_cases_give_a_clear_message(self):
         (self.skill / "evals" / "evals.json").unlink()
         self.refused("cannot read test cases")
+
+
+class HandGrades(Setup):
+    def hand(self, items, *extra):
+        path = self.root / "hand.json"
+        path.write_text(json.dumps(items))
+        return ("--hand-grades", str(path), *extra)
+
+    def item(self, run="c0/without_skill/run-1", assertion="a1", passed=True, **kw):
+        return {"run": run, "assertion": assertion, "passed": passed, "evidence": "read the reply", "by": "tester", **kw}
+
+    def test_override_is_applied_and_kept(self):
+        self.record(*self.hand([self.item(), self.item(run="c1/with_skill/run-2", assertion="a0")], "--both-sides-read"))
+        b = json.loads(self.out.read_text())
+        run = next(r for r in b["runs"] if r["eval"] == "c0" and r["configuration"] == "without_skill" and r["run"] == "run-1")
+        self.assertEqual(run["passed"], 2)
+        self.assertEqual(run["hand_graded"][0], {"assertion": "a1", "was": False, "now": True, "evidence": "read the reply", "by": "tester"})
+        self.assertEqual(b["hand_grades"]["by_side"]["without_skill"], {"graded": 1, "changed": 1})
+        self.assertEqual(b["hand_grades"]["by_side"]["with_skill"], {"graded": 1, "changed": 0})
+        self.assertEqual(b["run_summary"]["without_skill"]["runs_passing_everything"], "1 of 9")
+        self.assertEqual(json.loads((self.root / "runs/c0/without_skill/run-1/grading.json").read_text())["assertion_results"][1]["passed"], False)
+
+    def test_needs_both_sides_read(self):
+        self.refused("--both-sides-read", *self.hand([self.item()]))
+
+    def test_unsettled_judge_results_need_a_hand_grade(self):
+        d = self.root / "runs/c0/without_skill/run-1"
+        (d / "grading.json").write_text(json.dumps({"assertion_results": [
+            {"text": "a0", "passed": True}, {"text": "a1", "passed": False, "evidence": "UNSETTLED: the model judge failed"}]}))
+        self.refused("hand-grade them")
+        self.record(*self.hand([self.item()], "--both-sides-read"))
+
+    def test_refuses_bad_hand_grades(self):
+        for items, text in (
+            ([self.item(run="c9/with_skill/run-1")], "must be <case>/<side>/run-N"),
+            ([self.item(run="c0/sideways/run-1")], "must be <case>/<side>/run-N"),
+            ([self.item(assertion="a")], "matches 2 assertions"),
+            ([self.item(assertion="zz")], "matches 0 assertions"),
+            ([self.item(passed="yes")], "passed must be true or false"),
+            ([self.item(evidence="")], "needs run, assertion, evidence and by"),
+            ([self.item(), self.item()], "hand-graded twice"),
+            ([self.item(run="c0/with_skill/run-7")], "runs that don't exist"),
+            ({"run": "x"}, "expected a JSON list"),
+        ):
+            with self.subTest(text=text):
+                self.refused(text, *self.hand(items, "--both-sides-read"))
 
 
 if __name__ == "__main__":

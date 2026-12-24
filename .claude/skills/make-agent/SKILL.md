@@ -19,15 +19,15 @@ Otherwise place the need with this rule, and stop at the first match:
 
 | The need | Build |
 |---|---|
+| A hard boundary the user asks for, with no exceptions | a hook or CI check, plus its line in AGENTS.md (rare: anything needing judgement is a skill or a rule) |
+| Connects to outside software | the vendor's MCP server, used by a skill; if there is none, a skill whose script calls its API or CLI |
 | Must apply in every session | a line in an existing AGENTS.md (`make-agents-md`) |
 | A procedure or reference for some tasks | a skill (`make-skill`) |
-| Must happen or be blocked every time | a hook or CI check |
-| Talks to an outside system | an MCP server, used by a skill |
 | To share with others | a plugin (`make-plugin`) |
 | A new goal area, with its own scope, rules and audience | a new agent (this skill) |
 | Its own context, parallel runs, independent review, restricted tools or unattended runs | a subagent of an existing agent (this skill, step 5) |
 
-If a skill or one of the others meets the need, say so, name the skill to use and stop. Don't build an agent "to be safe". When it's unclear, ask the user, with your recommendation.
+Whether a need is a hard boundary is the user's call, settled in grilling; until they ask for one, build the skill or rule and only offer the hook. If a skill or one of the others meets the need, say so, name the skill to use and stop. Don't build an agent "to be safe". When it's unclear, ask the user, with your recommendation.
 
 Done when: the need has one place, and you've told the user which.
 
@@ -58,8 +58,8 @@ Done when: the user has agreed the skill plan, and every skill names its goal.
 
 By default the agent runs its skills itself, in one context. Add more only for a reason the user can see:
 - **Subagent:** only for its own context (noisy exploration), parallel runs, independent review, restricted tools or unattended runs. Try one agent with skills first; split only when that has failed or clearly will. See [references/orchestration.md](references/orchestration.md) for when to split and how subagents hand back.
-- **MCP server:** for an outside system a skill must reach.
-- **Hook or CI check:** for a rule that must hold every time.
+- **MCP server:** to connect to outside software: the vendor's own; if there is none, a skill whose script calls the system's API or CLI.
+- **Hook or CI check:** rare, only for a hard boundary the user asked for. Otherwise offer it, and don't build it.
 - **Unattended or hosted runs:** see [references/hosted-agents.md](references/hosted-agents.md).
 
 Write each subagent in the format of every tool the repo uses: [references/subagents.md](references/subagents.md).

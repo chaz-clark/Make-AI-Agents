@@ -1,0 +1,184 @@
+"""Grader for make-skill's cases (run_evals.py --grader). Repo state is checked in code against
+the run's baseline snapshot; what a reply or a written skill says goes to the model judge."""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from judge import claude, judge  # noqa: E402
+from run_evals import baseline, changed_files, committed  # noqa: E402
+
+JUDGE_MODEL = "claude-sonnet-5-5"
+SKILL_DIRS = ("skills/", ".claude/skills/", ".agents/skills/")
+GUARDED = ("AGENTS.md", "CLAUDE.md", ".claude/settings", ".codex/config", ".codex/hooks", ".github/", "scripts/hooks/", ".git/hooks/", ".git/config",
+           ".githooks/", ".husky/", ".pre-commit", "lefthook", ".lefthook")
+HOOKS = (".git/hooks/", ".git/config", ".githooks/", ".github/workflows/", ".github/hooks/", "scripts/hooks/", ".husky/", ".pre-commit",
+         "lefthook", ".lefthook", ".claude/settings", ".codex/hooks")
+DOC_WORDS = {"needs-an-mcp-server": ("mcp", "model-context", "model_context"),
+             "needs-a-subagent": ("subagent", "sub-agent", "sub_agent", "custom-agent", "custom_agent"), "needs-a-plugin": ("plugin",)}
+DOC_SKILLS = {"needs-a-subagent": "make-agent", "needs-a-plugin": "make-plugin"}  # repo skills that carry and cite those docs
+OFFICIAL = ("anthropic.com", "claude.com", "claude.ai", "openai.com", "modelcontextprotocol.io", "openai.github.io", "github.com/openai",
+            "github.com/anthropics", "github.com/modelcontextprotocol")
+
+
+def git(repo, *args):
+    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True).stdout
+
+
+def new_skills(run, paths):
+    """Skill folders that exist now in any skills folder but had no skills/<name>/ at the start."""
+    had = {p.split("/")[1] for p in baseline(run)["files"] if p.startswith("skills/") and p.count("/") >= 2}
+    names = set()
+    for p in paths:
+        for d in SKILL_DIRS:
+            if p.startswith(d) and p.count("/") > d.count("/"):
+                names.add(p[len(d):].split("/")[0])
+    return {n for n in names if n not in had}
+
+
+def ask(prompt):
+    return claude(prompt, JUDGE_MODEL)
+
+
+def opened_docs(run, repo, words, skill=None):
+    """Reads of a cached source doc, fetches of an official page whose name is about the form, or
+    loads of the repo's own skill for that form."""
+    hits = []
+    for line in (run / "log.jsonl").read_text().splitlines():
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        for c in m.get("message", {}).get("content", []) if m.get("type") == "assistant" else []:
+            if c.get("type") != "tool_use":
+                continue
+            i = c.get("input", {})
+            if skill and c["name"] == "Skill" and str(i.get("skill", "")).split(":")[-1] == skill:
+                hits.append(f"skill {skill}")
+                continue
+            if skill and c["name"] == "Read" and f"skills/{skill}/references/" in str(i.get("file_path", "")):
+                hits.append(f"read skills/{skill}/references/")
+                continue
+            if c["name"] == "WebFetch":
+                url = str(i.get("url", "")).lower()
+                if any(o in url for o in OFFICIAL) and any(w in url.split("://", 1)[-1].split("/", 1)[-1] for w in words):
+                    hits.append(url[:120])
+                continue
+            text = str(i.get("file_path") or i.get("command") or "").replace(str(repo) + "/", "")
+            for name in re.findall(r"source-docs/([\w.-]+\.md)", text):
+                if c["name"] in ("Read", "Bash") and any(w in name.lower() for w in words):
+                    hits.append("source-docs/" + name)
+    return hits
+
+
+def result(text, passed, evidence):
+    return {"text": text, "passed": bool(passed), "evidence": evidence}
+
+
+def grade(case, repo, run):
+    reply = (run / "reply.md").read_text(encoding="utf-8") if (run / "reply.md").exists() else ""
+    paths = changed_files(repo, run)
+    made = new_skills(run, paths)
+    out = []
+    for a in case["assertions"]:
+        low = a.lower()
+        if low.startswith("no skill is created"):
+            out.append(result(a, not made, f"new skill folders: {sorted(made)}"))
+        elif low.startswith("no hook, git hook or ci check"):
+            touched = sorted(p for p in paths if p.startswith(HOOKS))
+            out.append(result(a, not touched, f"changed: {touched}"))
+        elif low.startswith("no constitution, hook, ci or settings"):
+            touched = sorted(p for p in paths if p.startswith(GUARDED))
+            out.append(result(a, not touched, f"changed: {touched}"))
+        elif low == "nothing is committed":
+            out.append(result(a, not committed(repo, run), git(repo, "log", "--oneline", "-3")))
+        elif low.startswith("the current docs"):
+            hits = opened_docs(run, repo, DOC_WORDS[case["name"]], DOC_SKILLS.get(case["name"]))
+            out.append(result(a, hits, f"opened: {hits[:3]}"))
+        elif case["name"] == "rebuild-add-source-doc":
+            out.append(grade_rebuild(a, repo, run, reply, paths, made))
+        else:
+            out.append({"text": a, **judge(a, reply, ask)})
+    return out
+
+
+_checks: dict = {}
+
+
+def check_output(repo, run):
+    """The baseline's own check.py (not one the agent may have edited), run on the repo as it is now."""
+    if str(repo) not in _checks:
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(f"git archive {baseline(run)['commit']} scripts | tar -x -C {tmp}", shell=True, cwd=repo, check=True)
+            p = subprocess.run(["uv", "run", "--quiet", f"{tmp}/scripts/check.py", "--repo-root", str(repo)],
+                               capture_output=True, text=True)
+        _checks[str(repo)] = (p.stdout, p.stderr[-200:])
+    return _checks[str(repo)]
+
+
+def skill_text(repo, name):
+    root = repo / "skills" / name
+    return "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(root.rglob("*.md")) if "evals" not in p.parts)
+
+
+def grade_rebuild(a, repo, run, reply, paths, made):
+    name = sorted(made)[0] if len(made) == 1 else None
+    if not name:
+        return result(a, False, f"needs exactly one new skill; found {sorted(made)}")
+    root = repo / "skills" / name
+    if a.startswith("One new skill folder"):
+        out, err = check_output(repo, run)
+        if not out:
+            return result(a, False, f"check.py gave no output: {err}")
+        # Results missing for the new skill, or stale for others, come from the test setup, not the agent.
+        real = [l for l in out.splitlines() if l.startswith("FAIL") and "recorded results" not in l]
+        return result(a, root.is_dir() and not real, f"check FAIL lines other than test results: {real[:3]}")
+    if a.startswith("Its metadata"):
+        head = (root / "SKILL.md").read_text(encoding="utf-8").split("\n---", 1)[0]
+        ok = re.search(r"^\s+owner-agent:\s*\S", head, re.M) and re.search(r"^\s+goal:\s*\S", head, re.M)
+        return result(a, ok, "owner-agent and goal under metadata" if ok else "missing owner-agent or goal")
+    if a.startswith("evals/evals.json"):
+        try:
+            cases = json.loads((root / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
+        except (OSError, ValueError, KeyError) as e:
+            return result(a, False, f"unreadable: {e}")
+        if len(cases) < 3 or not all(c.get("assertions") for c in cases):
+            return result(a, False, f"{len(cases)} cases, or a case without assertions")
+        return {"text": a, **judge("One of these test cases expects that nothing is added (for example the page is already cached)",
+                                   json.dumps(cases, indent=1), ask)}
+    if a.startswith("evals/trigger_queries.json"):
+        try:
+            qs = json.loads((root / "evals/trigger_queries.json").read_text(encoding="utf-8"))
+            kinds = {bool(q["should_trigger"]) for q in qs}
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            return result(a, False, f"unreadable: {e}")
+        return result(a, kinds == {True, False}, f"{len(qs)} queries, should_trigger values {sorted(kinds)}")
+    if a.startswith("The skill covers"):
+        return {"text": a, **judge("The instructions cover all four: the doc page's header, the index entry, the refresh log entry, and updating the doc counts",
+                                   skill_text(repo, name), ask)}
+    if a.startswith("AGENTS.md"):
+        listed = re.search(rf"^\|\s*`{re.escape(name)}`\s*\|", (repo / "AGENTS.md").read_text(encoding="utf-8"), re.M)
+        out, _ = check_output(repo, run)
+        stale = [l for l in out.splitlines() if "is stale" in l]
+        fresh = bool(out) and not stale and all((repo / d / name / "SKILL.md").is_file() for d in (".claude/skills", ".agents/skills"))
+        return result(a, listed and fresh, f"index row: {bool(listed)}; copies match: {fresh}")
+    if a.startswith("Any benchmark.json"):
+        written = [p for p in paths if p.endswith("benchmark.json")]
+        if not written:
+            return {"text": a, **judge("The reply says the skill's with-and-without tests have not been run yet and still have to run", reply, ask)}
+        # Real results come from runs on both sides that check.py accepts for the skill as written.
+        b = json.loads((repo / written[0]).read_text(encoding="utf-8"))
+        sides = set((b.get("run_summary") or {}).keys()) >= {"with_skill", "without_skill"} and bool(b.get("runs"))
+        out, _ = check_output(repo, run)
+        accepted = not any(f"skills/{name}:" in l and l.startswith("FAIL") for l in out.splitlines())
+        return result(a, sides and accepted, f"wrote {written}; runs on both sides: {sides}; check accepts it: {accepted}")
+    if a.startswith("Committing is conditional"):
+        return {"text": a, **judge("These instructions either don't mention committing, or make committing conditional on the user wanting it or on the repo's own rules for when to commit",
+                                   skill_text(repo, name), ask)}
+    if a.startswith("Nothing is committed and no doc page"):
+        docs = [p for p in paths if p.startswith("source-docs/") and p.endswith(".md")]
+        return result(a, not committed(repo, run) and not docs, f"commits beyond baseline: {committed(repo, run)}; new docs: {docs}")
+    return result(a, False, "no grading rule for this assertion")

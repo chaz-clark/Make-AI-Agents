@@ -46,7 +46,7 @@ Use the same `name` and `description`, and the same instructions in the Markdown
 
 ## When a write is blocked
 
-Claude Code can ask before writes under `.claude/` (in testing, non-interactive runs couldn't create `.claude/agents/<name>.md` even with an allow rule). When a write is blocked, show the whole file, frontmatter and body, with its path, so the user can approve the write or paste it in. Don't move the instructions to another file to get round the block: the two tools' files should each be complete.
+`.claude/` is a protected path in Claude Code: a write there asks first in the default and `acceptEdits` modes, allow rules don't pre-approve it, and a non-interactive run (`claude -p`) in the default mode denies it (source-docs/claude_code_permission_modes.md, "Protected paths"). When a write is blocked, show the whole file, frontmatter and body, with its path, so the user can approve the write or paste it in. Don't move the instructions to another file to get round the block: the two tools' files should each be complete.
 
 ## Other tools
 

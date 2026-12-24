@@ -19,7 +19,8 @@ Fails (exit 1) on:
   - an embedded skill (skills/upstream.json) that differs from its recorded version or
     lacks the upstream licence. These skip the test-result and portable-field rules:
     they are upstream's files, kept unchanged.
-Warns on AGENTS.md over 200 lines (Anthropic's target for always-loaded files).
+Warns on AGENTS.md over 200 lines (Anthropic's target for always-loaded files), and on backticked
+file paths in live Markdown that point at nothing (check_refs.py).
 
 Usage: uv run scripts/check.py [--repo-root PATH]
 """
@@ -35,6 +36,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_refs  # noqa: E402
 import generate_adapters  # noqa: E402
 
 PORTABLE_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
@@ -225,6 +227,7 @@ def run(root: Path) -> tuple[list[str], list[str]]:
     errs += e
     stale = generate_adapters.run(root, check=True)
     errs += [f"{t} is stale; run: uv run scripts/generate_adapters.py" for t in stale]
+    warns += check_refs.warnings(root)
     return errs, warns
 
 

@@ -742,7 +742,7 @@ with open("agent.md") as f:
 **Make-AI-Agents specific**:
 - `update_agents/PURGE_PLAN_2026-07-06.md` - Our migration plan
 - `update_agents/AUDIT_MASTER_REPOS_2026-07-06.md` - Downstream impact assessment
-- `knowledge/learned/5tier_fetch_automation.md` - Example of YAML frontmatter usage
+- `knowledge/learned/5tier-fetch-automation.md` - Example of YAML frontmatter usage
 
 ---
 

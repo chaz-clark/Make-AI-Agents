@@ -2,7 +2,7 @@
 name: doc_refresh_workflow
 version: "1.0"
 last_updated: 2026-05-13
-description: Orchestrator coordinating doc_refresh_agent + merge_agent + doc_analysis_agent for the refresh → promote → analyze cycle over source_docs/.
+description: Orchestrator coordinating doc_refresh_agent + merge_agent + doc_analysis_agent for the refresh → promote → analyze cycle over source-docs/.
 generated_by: make_orchestrator_agent v1.0 (dogfood pass 2026-05-13)
 agent_type:
   type: multi_agent
@@ -21,23 +21,23 @@ io_contract:
     - name: synthesized_response
       type: string
       format: Free-text synthesis combining refresh summary, merge summary, and proposal list (if analysis phase ran)
-  side_effects: Indirect via specialists - doc_refresh_agent writes source_docs/ + dropbox/, merge_agent promotes files, doc_analysis_agent reads + proposes
+  side_effects: Indirect via specialists - doc_refresh_agent writes source-docs/ + dropbox/, merge_agent promotes files, doc_analysis_agent reads + proposes
   non_interactive_mode: false
 topology:
   specialists:
     - name: doc_refresh_agent
-      spec_path: update_agents/doc_refresh_agent.md
-      purpose: Detect stale sources, fetch URLs, write to source_docs/ or dropbox/
+      spec_path: update-agents/doc_refresh_agent.md
+      purpose: Detect stale sources, fetch URLs, write to source-docs/ or dropbox/
       input_contract: {task: string}
       expected_output: Refresh summary with refreshed/dropbox-staged/failed short_names
     - name: merge_agent
-      spec_path: update_agents/merge_agent.md
+      spec_path: update-agents/merge_agent.md
       purpose: Promote ONE staged file from dropbox/ with front-matter preservation
       input_contract: {task: string}
       expected_output: A3 change report per merge, suspect-overwrite halts surfaced explicitly
     - name: doc_analysis_agent
-      spec_path: update_agents/doc_analysis_agent.md
-      purpose: Diff source_docs/ against templates, emit numbered proposals
+      spec_path: update-agents/doc_analysis_agent.md
+      purpose: Diff source-docs/ against templates, emit numbered proposals
       input_contract: {task: string}
       expected_output: Numbered proposal list with citations + run_summary
   routing_strategy: llm_routed
@@ -53,9 +53,9 @@ implementation:
     tools_count: 3
 cross_references:
   related_agents:
-    - update_agents/doc_refresh_agent.md
-    - update_agents/merge_agent.md
-    - update_agents/doc_analysis_agent.md
+    - update-agents/doc_refresh_agent.md
+    - update-agents/merge_agent.md
+    - update-agents/doc_analysis_agent.md
   knowledge_files:
     - path: knowledge/source-docs-index.md
       purpose: Lookup table of 34 cached platform docs (YAML frontmatter)
@@ -74,7 +74,9 @@ metadata:
 
 # Doc Refresh Workflow
 
-An orchestrator that coordinates `doc_refresh_agent`, `merge_agent`, and `doc_analysis_agent` to keep `source_docs/` fresh and turn that freshness into actionable proposals against the project's templates.
+> **JSON companions folded in (2026-07-08).** The `*.json` files this spec names became its YAML frontmatter; sections not in the frontmatter (the source list, fetch config, rubric, diff rules) no longer exist. The source list is `knowledge/source-docs-index.md`, and `source-docs/dropbox/` is a staging folder made when needed. A `refresh-source-docs` skill (#49) will replace this spec.
+
+An orchestrator that coordinates `doc_refresh_agent`, `merge_agent`, and `doc_analysis_agent` to keep `source-docs/` fresh and turn that freshness into actionable proposals against the project's templates.
 
 ---
 
@@ -82,7 +84,7 @@ An orchestrator that coordinates `doc_refresh_agent`, `merge_agent`, and `doc_an
 
 **What it does**: Runs the end-to-end doc-maintenance loop:
 1. Check staleness + fetch the stale sources → `doc_refresh_agent`
-2. Promote any manually-staged files from `source_docs/dropbox/` into `source_docs/` → `merge_agent`
+2. Promote any manually-staged files from `source-docs/dropbox/` into `source-docs/` → `merge_agent`
 3. Diff refreshed sources against templates and propose additive improvements → `doc_analysis_agent`
 
 **Why it exists**: The three specialists are already wired individually, but they're routinely chained by hand: refresh → review what's in dropbox → promote → analyze. The hand-chaining loses context between steps (which sources were just refreshed? which dropbox files were promoted? which proposals correspond to which platforms?) and forces the user to remember the canonical order. This orchestrator carries the chain context across delegations and surfaces a single synthesis.
@@ -95,14 +97,14 @@ An orchestrator that coordinates `doc_refresh_agent`, `merge_agent`, and `doc_an
 
 This orchestrator coordinates 3 specialists:
 
-- **`doc_refresh_agent`** (`update_agents/doc_refresh_agent.json`, `interaction_pattern: multi_step_batch`)
-  Purpose: Detect stale sources by `last_fetched` vs. `staleness_threshold_days`, fetch the URLs, write to `source_docs/dropbox/` (or directly to `source_docs/` when fetch is clean). Invoked via `delegate_to_doc_refresh_agent`.
+- **`doc_refresh_agent`** (`update-agents/doc_refresh_agent.json`, `interaction_pattern: multi_step_batch`)
+  Purpose: Detect stale sources by `last_fetched` vs. `staleness_threshold_days`, fetch the URLs, write to `source-docs/dropbox/` (or directly to `source-docs/` when fetch is clean). Invoked via `delegate_to_doc_refresh_agent`.
 
-- **`merge_agent`** (`update_agents/merge_agent.json`, `interaction_pattern: single_write_workflow`)
-  Purpose: Promote one staged file at a time from `source_docs/dropbox/` to `source_docs/<short_name>.md` with front-matter preservation, `_refresh_log.json` update, and dropbox cleanup. Invoked via `delegate_to_merge_agent`. The orchestrator calls this once per dropbox file that `doc_refresh_agent` staged.
+- **`merge_agent`** (`update-agents/merge_agent.json`, `interaction_pattern: single_write_workflow`)
+  Purpose: Promote one staged file at a time from `source-docs/dropbox/` to `source-docs/<short_name>.md` with front-matter preservation, `_refresh_log.json` update, and dropbox cleanup. Invoked via `delegate_to_merge_agent`. The orchestrator calls this once per dropbox file that `doc_refresh_agent` staged.
 
-- **`doc_analysis_agent`** (`update_agents/doc_analysis_agent.json`, `interaction_pattern: multi_step_batch`)
-  Purpose: Read the current `source_docs/`, diff against templates (`make-agent.md`/`.json`, `make_orchestrator_agent.*`, `make_agent_knowledge.*`, etc.), score candidates via the necessity test + 5-criterion rubric, and emit a numbered proposal list. Invoked via `delegate_to_doc_analysis_agent`.
+- **`doc_analysis_agent`** (`update-agents/doc_analysis_agent.json`, `interaction_pattern: multi_step_batch`)
+  Purpose: Read the current `source-docs/`, diff against templates (`make-agent.md`/`.json`, `make_orchestrator_agent.*`, `make_agent_knowledge.*`, etc.), score candidates via the necessity test + 5-criterion rubric, and emit a numbered proposal list. Invoked via `delegate_to_doc_analysis_agent`.
 
 Each specialist is referenced by `spec_path` in `doc_refresh_workflow.json → topology.specialists[]`. Specialists are stateless w.r.t. each other; cross-specialist state lives only in this orchestrator's context.
 
@@ -112,9 +114,9 @@ Each specialist is referenced by `spec_path` in `doc_refresh_workflow.json → t
 
 When to delegate to which specialist is encoded in each tool's `description`, not in this prompt prose. Read `doc_refresh_workflow.json → implementation.llm_agent.tools[]` for the per-tool routing guidance. Summary of the design:
 
-- `delegate_to_doc_refresh_agent` — used when the user's request implicates checking staleness or fetching docs (refresh, update, fetch, "what's stale"). Returns: list of refreshed cache_files + list of files staged in `source_docs/dropbox/` + the run summary.
-- `delegate_to_merge_agent` — used once PER dropbox file after refresh, to promote it into `source_docs/`. Each call is a separate delegation (single_write_workflow per file). Carries `short_name` in the task argument.
-- `delegate_to_doc_analysis_agent` — used when the user's request implicates diffing sources against templates or generating proposals (analyze, propose, "what should I update"). Reads the refreshed `source_docs/` state and emits proposals.
+- `delegate_to_doc_refresh_agent` — used when the user's request implicates checking staleness or fetching docs (refresh, update, fetch, "what's stale"). Returns: list of refreshed cache_files + list of files staged in `source-docs/dropbox/` + the run summary.
+- `delegate_to_merge_agent` — used once PER dropbox file after refresh, to promote it into `source-docs/`. Each call is a separate delegation (single_write_workflow per file). Carries `short_name` in the task argument.
+- `delegate_to_doc_analysis_agent` — used when the user's request implicates diffing sources against templates or generating proposals (analyze, propose, "what should I update"). Reads the refreshed `source-docs/` state and emits proposals.
 
 When multiple specialists could plausibly handle a step, the model picks based on tool descriptions. Tool descriptions name the OTHER specialists they compete with and explain when to prefer each.
 
@@ -133,7 +135,7 @@ If `doc_refresh_agent` returns dropbox files, the orchestrator calls `delegate_t
 
 ## Termination
 
-The orchestrator stops delegating when: **All stale sources refreshed AND merged into source_docs/, OR doc_analysis_agent has returned a synthesized proposal list, OR the user explicitly requested only one phase and that phase completed.**
+The orchestrator stops delegating when: **All stale sources refreshed AND merged into source-docs/, OR doc_analysis_agent has returned a synthesized proposal list, OR the user explicitly requested only one phase and that phase completed.**
 
 A backstop `max_turns: 30` catches the case where the criteria are never satisfied (e.g., a specialist keeps returning ambiguous results that prompt another delegation). 30 leaves headroom for: 1 refresh call + up to ~10 merge_agent calls (one per dropbox file) + 1 analysis call + buffer turns for clarification.
 
@@ -167,9 +169,9 @@ For full principle definitions, examples, and override rationale, see `knowledge
 **Scenario**: User says "Refresh all stale docs and tell me what's new worth incorporating into the templates."
 
 **Flow**:
-1. `delegate_to_doc_refresh_agent` with `task="Run a full staleness check + fetch over all 34 sources"`. Returns: 4 refreshed cleanly, 3 staged in `source_docs/dropbox/`, 27 still fresh.
+1. `delegate_to_doc_refresh_agent` with `task="Run a full staleness check + fetch over all 34 sources"`. Returns: 4 refreshed cleanly, 3 staged in `source-docs/dropbox/`, 27 still fresh.
 2. `delegate_to_merge_agent` × 3 — one per dropbox file. Two succeed; one halts on suspect-overwrite. Orchestrator records the halt but continues.
-3. `delegate_to_doc_analysis_agent` with `task="Diff refreshed source_docs/ (incl. 4 just-refreshed + 2 just-promoted) against the standard template set and emit proposals"`. Returns: 7 proposals.
+3. `delegate_to_doc_analysis_agent` with `task="Diff refreshed source-docs/ (incl. 4 just-refreshed + 2 just-promoted) against the standard template set and emit proposals"`. Returns: 7 proposals.
 4. Orchestrator synthesizes: refresh summary + merge summary (with halted file flagged) + proposal list. Terminates.
 
 ### Example 2: Refresh-only request
@@ -187,16 +189,16 @@ For full principle definitions, examples, and override rationale, see `knowledge
 
 ### Spec files
 - `doc_refresh_workflow.json` — topology, delegate tools, termination, system prompt
-- `update_agents/doc_refresh_agent.{md,json}` — specialist 1
-- `update_agents/merge_agent.{md,json}` — specialist 2 (generated alongside this orchestrator in the dogfood pass)
-- `update_agents/doc_analysis_agent.{md,json}` — specialist 3
+- `update-agents/doc_refresh_agent.{md,json}` — specialist 1
+- `update-agents/merge_agent.{md,json}` — specialist 2 (generated alongside this orchestrator in the dogfood pass)
+- `update-agents/doc_analysis_agent.{md,json}` — specialist 3
 
 ### Knowledge files
 - `knowledge/source_docs_index.{md,json}` — lookup table of the 34 cached docs (referenced via `cross_references.knowledge_files[]`)
 - `knowledge/behavioral_discipline.{md,json}` — discipline source
 
 ### Source docs (platform grounding)
-- `source_docs/anthropic_subagents.md`, `source_docs/openai_handoffs.md`, `source_docs/google_adk_multi_agents.md`, etc. — orchestrator pattern grounding
+- `source-docs/anthropic_subagents.md`, `source-docs/openai_handoffs.md`, `source-docs/google_adk_multi_agents.md`, etc. — orchestrator pattern grounding
 
 ---
 
@@ -204,7 +206,7 @@ For full principle definitions, examples, and override rationale, see `knowledge
 
 | Aspect | Value |
 |--------|-------|
-| **Purpose** | Orchestrate refresh → merge → analyze cycle for source_docs/ |
+| **Purpose** | Orchestrate refresh → merge → analyze cycle for source-docs/ |
 | **Input** | `string` — conversational user request |
 | **Output** | Synthesized response: refresh summary + merge summary + proposal list (as applicable) |
 | **Agent Type** (implementation) | `multi_agent` |
