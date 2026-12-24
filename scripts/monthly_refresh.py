@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run refresh-source-docs unattended each month on this Mac (#54). Standard library only.
 
-  install    make a dedicated clone (default: <this repo>-refresh, next to it) and a launchd job
+  install    (run it yourself in Terminal: macOS won't load a background job that an app such as
+             Claude Code wrote) make a dedicated clone (default: <this repo>-refresh, next to it) and a launchd job
              that runs it on the 1st of each month at 09:00; a run missed while asleep happens on wake
   run        one unattended refresh in the dedicated clone: reset it to origin/main, have Claude run
              the skill, open a PR without merging. Logs go to <clone>-logs/; a failure posts a
@@ -60,7 +61,7 @@ def json_str(s: str) -> str:
 
 
 def env_path() -> str:
-    dirs = {str(Path(shutil.which(t)).parent) for t in ("claude", "uv", "gh", "git") if shutil.which(t)}
+    dirs = {str(Path(shutil.which(t)).parent) for t in ("claude", "uv", "gh", "git", "python3") if shutil.which(t)}
     return ":".join(sorted(dirs) + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
 
 
@@ -85,7 +86,8 @@ def install(a) -> int:
     logs.mkdir(exist_ok=True)
     plist = {
         "Label": LABEL,
-        "ProgramArguments": [sys.executable, str(clone / "scripts/monthly_refresh.py"), "run", "--clone", str(clone)],
+        # python3 found on the job's PATH at run time, so a Homebrew upgrade can't break a versioned path
+        "ProgramArguments": ["/usr/bin/env", "python3", str(clone / "scripts/monthly_refresh.py"), "run", "--clone", str(clone)],
         "StartCalendarInterval": {"Day": 1, "Hour": 9, "Minute": 0},
         "EnvironmentVariables": {"PATH": env_path(), "HOME": str(Path.home())},
         "StandardOutPath": str(logs / "launchd.log"),
