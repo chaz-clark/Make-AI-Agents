@@ -90,6 +90,8 @@ Follow [references/testing.md](references/testing.md): at least three prompts, t
 
 Read the runs themselves as well as the scores, and the doubtful results on both sides before hand-grading any. Fix what they show; if that changes the skill, review the change and rerun: a changed skill needs fresh results. If the skill doesn't beat the baseline on quality, cost or consistency, tell the user and recommend dropping it.
 
+The runs take a while. In a session you'll come back to, you can start them in the background and pick them up when they finish. In a run that ends with your reply (`claude -p`, a scheduled or CI job), nothing comes back afterwards: run them in the foreground and wait for them, or, if they can't finish, treat the skill as a draft (below). Don't end a reply promising results you won't be there to record.
+
 If you can't run the tests here, for example because you can't start separate agent runs, the skill is a **draft**. Say so, and give the user the exact step that remains. Never record results from runs that didn't happen.
 
 Done when: `benchmark.json` holds real results for the skill's current version and the repo's check passes.
