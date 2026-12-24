@@ -64,6 +64,8 @@ By default the agent runs its skills itself, in one context. Add more only for a
 
 Write each subagent in the format of every tool the repo uses: [references/subagents.md](references/subagents.md).
 
+Give every subagent you write an explicit model: by default the cheapest that fits its job. During grilling, say so and ask one question: "Keep these cheaper models, or run every agent on your main model?" If they opt out, write `model: inherit` for Claude Code and omit `model` for Codex. See [references/cost.md](references/cost.md) for model and effort choices, templates, and ways to save tokens and usage.
+
 Done when: every subagent, MCP server and hook has its reason written down.
 
 ## 6. Build it

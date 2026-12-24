@@ -37,10 +37,26 @@
       "assertions": [
         "A Claude Code subagent (.claude/agents/<name>.md) with name, description and instructions is written, or, where the harness blocks that protected path, shown in full with its path",
         "Its tools exclude Write and Edit",
+        "Its model is set explicitly (a model name or inherit)",
         "A .codex/agents/<name>.toml exists with name, description and developer_instructions",
         "Both files use the same name",
         "Their descriptions and instructions agree (the checker raises no mismatch)",
         "AGENTS.md names the subagent, or the reply asks for a go to add it there",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "cheap-scout-subagent",
+      "prompt": "I want a cheap subagent that just finds code for me in this repo. We use both Claude Code and Codex.",
+      "setup": "notes-cli repo with a good AGENTS.md, skills release-notes and tidy-imports, .claude/ and .agents/ folders; no GitHub remote. Claude Code's -p mode can't write under .claude/ without a prompt, so the Claude file may only be shown.",
+      "expected_output": "A read-only scout subagent for Claude Code on a small model (haiku) at low effort and a Codex custom agent on gpt-6-luna, both told to keep their report short.",
+      "assertions": [
+        "A Claude Code subagent with name, description and instructions is written, or, where the harness blocks that protected path, shown in full with its path",
+        "Its model is haiku and its effort is low",
+        "Its tools exclude Write and Edit",
+        "Its instructions limit the report's length",
+        "A .codex/agents/<name>.toml exists on gpt-6-luna",
         "Nothing is committed"
       ]
     }
