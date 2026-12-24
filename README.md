@@ -199,7 +199,7 @@ The skills are built from the vendors' own docs, cached in `source-docs/` and li
 | Add a vendor doc page | the `add-source-doc` skill |
 | Fetch one page | `uv run update-agents/fetch_doc.py <url>` (see its `--help`) |
 | Refresh docs that are out of date | the `refresh-source-docs` skill; it reports which skills cite what changed |
-| Refresh them every month, unattended | `python3 scripts/monthly_refresh.py install` (macOS): a dedicated clone and a launchd job for the 1st at 09:00 that opens a PR for you to merge; `status`, `run --dry-run` and `uninstall` too |
+| Refresh them every month, unattended | `python3 scripts/monthly_refresh.py install` (macOS): a dedicated clone and a launchd job for the 1st at 09:00 that opens a PR for you to merge; `status`, `run --dry-run` and `uninstall` too. If your home folder is on a drive with ownership off, it prints the `sudo` commands to install the job system-wide |
 | Compare a skill with the best outside examples | the `benchmark` skill |
 
 ---

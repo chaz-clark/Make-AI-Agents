@@ -28,6 +28,13 @@ from pathlib import Path
 LABEL = "com.make-ai-agents.refresh-source-docs"
 MARKER = ".git/monthly-refresh-clone"  # written by install; run resets only a clone that has it
 PLIST = Path.home() / "Library/LaunchAgents" / f"{LABEL}.plist"
+# launchd won't load a job file from a volume mounted with ownership off (e.g. a home folder on an
+# external drive): there the job file goes in /Library/LaunchAgents, which needs sudo.
+SYSTEM_PLIST = Path("/Library/LaunchAgents") / f"{LABEL}.plist"
+
+
+def installed() -> Path | None:
+    return next((p for p in (SYSTEM_PLIST, PLIST) if p.exists()), None)
 REMOTE = "https://github.com/chaz-clark/Make-AI-Agents.git"
 TOOLS = ",".join([
     "Read", "Glob", "Grep", "Skill", "Edit", "Write",
@@ -97,7 +104,17 @@ def install(a) -> int:
     PLIST.write_bytes(plistlib.dumps(plist))
     p = subprocess.run(["launchctl", "bootstrap", f"gui/{os.getuid()}", str(PLIST)], capture_output=True, text=True)
     if p.returncode:
-        sys.exit(f"error: launchctl bootstrap failed: {p.stderr.strip()}")
+        if "Input/output error" not in p.stderr:
+            sys.exit(f"error: launchctl bootstrap failed: {p.stderr.strip()}")
+        PLIST.unlink(missing_ok=True)
+        staged = logs / f"{LABEL}.plist"
+        staged.write_bytes(plistlib.dumps(plist))
+        print(f"launchd won't load a job file from {PLIST.parent} (its volume probably has ownership turned off;\n"
+              f"check with: diskutil info / and your home volume, line 'Owners'). Install it system-wide instead:\n\n"
+              f"  sudo cp {staged} {SYSTEM_PLIST}\n  sudo chown root:wheel {SYSTEM_PLIST}\n"
+              f"  launchctl bootstrap gui/{os.getuid()} {SYSTEM_PLIST}\n\n"
+              f"It still runs as you. Undo with: {Path(__file__).name} uninstall, then sudo rm {SYSTEM_PLIST}")
+        return 1
     print(f"installed: {PLIST}\n  runs {clone} on the 1st of each month at 09:00; logs in {logs}")
     return 0
 
@@ -145,15 +162,18 @@ def run(a) -> int:
 def uninstall(a) -> int:
     subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], capture_output=True)
     PLIST.unlink(missing_ok=True)
-    print(f"removed the launchd job; the clone and its logs are left in place")
+    print("unloaded the launchd job; the clone and its logs are left in place")
+    if SYSTEM_PLIST.exists():
+        print(f"the job file is system-wide; remove it with: sudo rm {SYSTEM_PLIST}")
     return 0
 
 
 def status(a) -> int:
     loaded = subprocess.run(["launchctl", "print", f"gui/{os.getuid()}/{LABEL}"], capture_output=True).returncode == 0
-    print(f"job: {'loaded' if loaded else 'not loaded'} ({PLIST}{'' if PLIST.exists() else ', missing'})")
-    if PLIST.exists():
-        clone = Path(plistlib.loads(PLIST.read_bytes())["ProgramArguments"][-1])
+    where = installed()
+    print(f"job: {'loaded' if loaded else 'not loaded'} ({where or 'no job file'})")
+    if where:
+        clone = Path(plistlib.loads(where.read_bytes())["ProgramArguments"][-1])
         runs = sorted(Path(str(clone) + "-logs").glob("????-??-??.log"))
         print(f"clone: {clone}\nlatest log: {runs[-1] if runs else 'none yet'}")
     return 0

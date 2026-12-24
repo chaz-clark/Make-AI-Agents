@@ -1,5 +1,7 @@
 """Tests for scripts/monthly_refresh.py's run step, with git, claude and notifications faked."""
+import contextlib
 import importlib.util
+import io
 import subprocess
 import tempfile
 import unittest
@@ -87,6 +89,29 @@ class Run(unittest.TestCase):
     def test_dry_run_starts_no_agent(self):
         self.assertEqual(self.go("--dry-run"), 0)
         self.assertFalse(any(c[0] == "claude" for c in self.calls))
+
+
+class Install(unittest.TestCase):
+    def test_a_volume_launchd_refuses_gets_the_system_wide_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = Path(tmp).resolve() / "repo-refresh"
+            (clone / ".git").mkdir(parents=True)
+            (clone / mr.MARKER).write_text("x")
+            agents = Path(tmp) / "LaunchAgents"
+
+            def fake(cmd, **kw):
+                if cmd[:2] == ["launchctl", "bootstrap"]:
+                    return subprocess.CompletedProcess(cmd, 5, "", "Bootstrap failed: 5: Input/output error")
+                out = mr.REMOTE + "\n" if cmd[:3] == ["git", "remote", "get-url"] else ""
+                return subprocess.CompletedProcess(cmd, 0, out, "")
+            out = io.StringIO()
+            with mock.patch.object(mr.subprocess, "run", side_effect=fake), mock.patch.object(mr, "PLIST", agents / "job.plist"), \
+                    mock.patch.object(mr.shutil, "which", return_value="/usr/bin/true"), contextlib.redirect_stdout(out):
+                code = mr.main(["install", "--clone", str(clone)])
+            self.assertEqual(code, 1)
+            self.assertFalse((agents / "job.plist").exists())
+            self.assertIn(f"sudo cp {clone}-logs/{mr.LABEL}.plist {mr.SYSTEM_PLIST}", out.getvalue())
+            self.assertTrue((Path(str(clone) + "-logs") / f"{mr.LABEL}.plist").exists())
 
 
 if __name__ == "__main__":
