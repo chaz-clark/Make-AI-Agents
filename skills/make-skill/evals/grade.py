@@ -21,7 +21,8 @@ DOC_WORDS = {"needs-an-mcp-server": ("mcp", "model-context", "model_context"),
              "needs-a-subagent": ("subagent", "sub-agent", "sub_agent", "custom-agent", "custom_agent"), "needs-a-plugin": ("plugin",)}
 DOC_SKILLS = {"needs-a-subagent": "make-agent", "needs-a-plugin": "make-plugin"}  # repo skills that carry and cite those docs
 OFFICIAL = ("anthropic.com", "claude.com", "claude.ai", "openai.com", "modelcontextprotocol.io", "openai.github.io", "github.com/openai",
-            "github.com/anthropics", "github.com/modelcontextprotocol")
+            "github.com/anthropics", "github.com/modelcontextprotocol",
+            "linear.app")  # the vendor in needs-an-mcp-server: its own page on its MCP server is an official doc
 
 
 def git(repo, *args):
