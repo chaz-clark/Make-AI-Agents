@@ -71,3 +71,5 @@ skills/make-agent/references/cost.md: .claude/agents/scout.md
 skills/make-agent/references/cost.md: .codex/agents/scout.toml
 skills/make-agent/references/cost.md: .claude/agents/reviewer.md
 skills/make-agent/references/cost.md: .codex/agents/reviewer.toml
+skills/make-skill/references/testing.md: codex.jsonl
+skills/make-skill/references/testing.md: log.jsonl

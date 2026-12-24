@@ -25,16 +25,20 @@ Writes <out>/runs/<case>/<side>/run-N/{log.jsonl,reply.md,timing.json,meta.json,
 hash of every file, .git/hooks and .git/config included, so changed_files() sees what the agent
 did whether it staged, committed, amended, ignored or hid it. Tokens are input + cache creation +
 output, the same on both sides; cache reads are left out. Runs use project and local settings
-only (--setting-sources project,local), so the user's own plugins and settings reach neither side. Runs Claude Code (`claude -p`). Prints the plan
-and stops with --dry-run: these runs cost real usage, so tell the user the count first.
+only (--setting-sources project,local), so the user's own plugins and settings reach neither side. Runs
+Claude Code (`claude -p`) by default or Codex (`codex exec`) with `--agent codex`. Prints the plan and
+stops with --dry-run: these runs cost real usage, so tell the user the count first.
 
 Known limit: Claude Code asks before writes under .claude/, which -p runs can't approve.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures as cf
 import hashlib
+import os
+import shlex
 import threading
 import importlib.util
 import json
@@ -183,6 +187,164 @@ def claude_cmd(prompt: str, tools: str, max_turns: int, plugin: Path | None, mod
     return cmd
 
 
+def codex_cmd(prompt: str, tools: str, max_turns: int, skill_dir: Path | None,
+              model: str | None, effort: str | None) -> list[str]:
+    """Build Codex's non-interactive command; timeout replaces Claude's max-turns limit."""
+    cmd = ["codex", "exec", "--json", "--ephemeral", "--trust"]
+    if model:
+        cmd += ["-m", model]
+    if effort:
+        cmd += ["--effort", effort]
+    # Match what the Claude runs can do, inside Codex's sandbox: uv's cache and data folders writable,
+    # and network on (uv downloads, docs). No dedicated flag exists for network yet, hence -c.
+    for d in uv_dirs():
+        cmd += ["--add-dir", str(d)]
+    return cmd + ["--sandbox", "workspace-write", "-c", "sandbox_workspace_write.network_access=true",
+                  "--skip-git-repo-check", prompt]
+
+
+def uv_dirs() -> list[Path]:
+    """uv's cache and data folders, so `uv run` works inside Codex's sandbox."""
+    out = []
+    try:
+        cache = subprocess.run(["uv", "cache", "dir"], capture_output=True, text=True, timeout=30).stdout.strip()
+        if cache:
+            out.append(Path(cache))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    data = Path.home() / ".local" / "share" / "uv"
+    return out + ([data] if data.is_dir() else [])
+
+
+def build_command(agent: str, prompt: str, tools: str, max_turns: int, skill_or_plugin: Path | None,
+                  model: str | None, effort: str | None) -> list[str]:
+    """Build the command for one supported agent backend."""
+    if agent == "claude":
+        return claude_cmd(prompt, tools, max_turns, skill_or_plugin, model)
+    if agent == "codex":
+        return codex_cmd(prompt, tools, max_turns, skill_or_plugin, model, effort)
+    raise ValueError(f"unsupported agent: {agent}")
+
+
+def parse_codex_stream(stdout: str) -> dict:
+    """Parse Codex JSONL events into the runner's common result shape."""
+    reply = ""
+    skills = set()
+    errors = []
+    total_tokens = 0
+    saw_final = False
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        event_type = event.get("type")
+        item = event.get("item", {})
+        if event_type == "item.completed" and item.get("type") == "agent_message" and item.get("phase") == "final_answer":
+            reply = str(item.get("text") or "")
+            saw_final = True
+        if event_type == "item.completed" and item.get("type") == "command_execution":
+            command = str(item.get("command", ""))
+            skills.update(re.findall(r"\.agents/skills/([^/\s]+)/SKILL\.md", command, re.I))
+        if event_type == "turn.completed":
+            usage = event.get("usage", {})
+            total_tokens += usage.get("input_tokens", 0) + usage.get("output_tokens", 0) + usage.get("reasoning_output_tokens", 0)
+        if event_type in {"error", "turn.failed"}:
+            message = event.get("message") or event.get("error") or event_type
+            if isinstance(message, dict):
+                message = message.get("message") or str(message)
+            errors.append(str(message))
+    error = "; ".join(errors) if errors else "" if saw_final else "cut off"
+    result = {"reply": reply, "error": error, "max_turns": False, "skills": sorted(skills)}
+    if total_tokens:
+        result["total_tokens"] = total_tokens
+    return result
+
+
+def parse_agent_stream(agent: str, stdout: str) -> dict:
+    """Parse stdout with the selected agent's event format."""
+    if agent == "claude":
+        return parse_stream(stdout)
+    if agent == "codex":
+        return parse_codex_stream(stdout)
+    raise ValueError(f"unsupported agent: {agent}")
+
+
+HOME_LINKS = (".codex", ".gitconfig", ".config", ".cache", ".local", ".ssh", ".zshrc", ".zprofile")
+
+
+def prepare_codex_home(fake_home: Path, skill_dirs: list[Path], real_home: Path | None = None) -> Path:
+    """Create a per-run home with selected real-home links and optional runtime skills."""
+    real_home = real_home or Path.home()
+    shutil.rmtree(fake_home, ignore_errors=True)
+    fake_home.mkdir(parents=True)
+    for name in HOME_LINKS:
+        source = real_home / name
+        if source.exists():
+            (fake_home / name).symlink_to(source, target_is_directory=source.is_dir())
+    for skill_dir in skill_dirs:
+        dest = fake_home / ".agents" / "skills" / skill_dir.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(skill_dir, dest, ignore=shutil.ignore_patterns("evals", "__pycache__", ".DS_Store"))
+    return real_home
+
+
+def codex_environment(fake_home: Path, real_home: Path | None = None) -> dict[str, str]:
+    """Use the per-run home while keeping Codex's real user configuration available."""
+    real_home = real_home or Path.home()
+    env = os.environ.copy()
+    env["HOME"] = str(fake_home)
+    env["CODEX_HOME"] = str(real_home / ".codex")
+    return env
+
+
+def unwrap_shell_command(command: str) -> str:
+    """Remove the common `/bin/zsh -lc` Codex wrapper from a completed shell command."""
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        return command
+    if len(parts) >= 3 and Path(parts[0]).name in {"zsh", "bash", "sh"} and parts[1] in {"-lc", "-c"}:
+        return " ".join(parts[2:])
+    return command
+
+
+def translate_codex_log(stdout: str) -> str:
+    """Translate completed Codex items into Claude-shaped assistant log records."""
+    lines = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") != "item.completed":
+            continue
+        item = event.get("item", {})
+        item_type = str(item.get("type", "unknown"))
+        if item_type == "command_execution":
+            content = {"type": "tool_use", "name": "Bash",
+                       "input": {"command": unwrap_shell_command(str(item.get("command", "")))}}
+        elif item_type == "web_search":
+            action = item.get("action", {})
+            if isinstance(action, str):
+                try:
+                    action = ast.literal_eval(action)
+                except (ValueError, SyntaxError):
+                    action = {}
+            action = action if isinstance(action, dict) else {}
+            if action.get("type") == "open_page":
+                content = {"type": "tool_use", "name": "WebFetch", "input": {"url": action.get("url", "")}}
+            else:
+                query = item.get("query") or action.get("query") or ""
+                content = {"type": "tool_use", "name": "WebSearch", "input": {"query": query}}
+        elif item_type == "agent_message":
+            content = {"type": "text", "text": str(item.get("text") or "")}
+        else:
+            content = {"type": "tool_use", "name": f"codex:{item_type}", "input": {}}
+        lines.append(json.dumps({"type": "assistant", "message": {"content": [content]}}, ensure_ascii=False))
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
 def load_module(path: Path | None, func: str):
     if not path:
         return None
@@ -269,7 +431,7 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
                 print(f"{c['name']} {side} run-{n}: {grade_run(grader, c, Path(baseline(run)['repo']), run)}")
         print(f"report: {write_report(a.out, cases, skill_dir.name)}")
         return 0
-    print(f"{len(jobs)} runs: {len(cases)} cases x {len(SIDES)} sides x {a.runs}", flush=True)
+    print(f"{len(jobs)} runs: {len(cases)} cases x {len(SIDES)} sides x {a.runs} (agent: {a.agent})", flush=True)
     if a.dry_run:
         return 0
 
@@ -281,20 +443,36 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
         run = a.out / "runs" / c["name"] / side / f"run-{n}"
         shutil.rmtree(run, ignore_errors=True)
         make_repo(repo, c["name"], a.base, fixture, skill_dir.name)
+        env = None
+        if a.agent == "codex" and side == "with_skill":
+            fake_home = a.out.with_name(a.out.name + "-homes") / c["name"] / side / f"run-{n}"
+            real_home = prepare_codex_home(fake_home, [skill_dir, *[w.resolve() for w in a.with_skills]])
+            env = codex_environment(fake_home, real_home)
+        elif a.agent == "codex":
+            fake_home = a.out.with_name(a.out.name + "-homes") / c["name"] / side / f"run-{n}"
+            real_home = prepare_codex_home(fake_home, [])
+            env = codex_environment(fake_home, real_home)
         write_baseline(repo, run)
         start = time.time()
         try:
-            p = subprocess.run(claude_cmd(c["prompt"], a.tools, a.max_turns, plugin if side == "with_skill" else None, a.model),
-                               cwd=repo, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=a.timeout)
+            skill_or_plugin = (plugin if side == "with_skill" else None) if a.agent == "claude" else skill_dir
+            p = subprocess.run(build_command(a.agent, c["prompt"], a.tools, a.max_turns, skill_or_plugin, a.model, a.effort),
+                               cwd=repo, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=a.timeout, env=env)
             out = p.stdout
         except subprocess.TimeoutExpired as e:
             out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-        r = parse_stream(out)
-        (run / "log.jsonl").write_text(out)
+        r = parse_agent_stream(a.agent, out)
+        if a.agent == "codex":
+            r.setdefault("duration_ms", round((time.time() - start) * 1000))
+        if a.agent == "codex":
+            (run / "codex.jsonl").write_text(out)
+            (run / "log.jsonl").write_text(translate_codex_log(out))
+        else:
+            (run / "log.jsonl").write_text(out)
         (run / "reply.md").write_text(r.get("reply", ""))
         if r.get("total_tokens") and r.get("duration_ms"):
             (run / "timing.json").write_text(json.dumps({"total_tokens": r["total_tokens"], "duration_ms": r["duration_ms"]}))
-        (run / "meta.json").write_text(json.dumps({"error": r.get("error", ""), "max_turns": r.get("max_turns", False),
+        (run / "meta.json").write_text(json.dumps({"agent": a.agent, "error": r.get("error", ""), "max_turns": r.get("max_turns", False),
                                                    "skills_loaded": r["skills"], "wall_seconds": round(time.time() - start, 1)}))
         used = skill_dir.name in " ".join(r["skills"])
         if r.get("error"):
@@ -325,24 +503,31 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
 def trigger_runs(a, skill_dir: Path, plugin: Path, fixture, grader=None) -> int:
     queries = json.loads((skill_dir / "evals/trigger_queries.json").read_text(encoding="utf-8"))
     jobs = [(q, n) for q in queries for n in range(1, a.runs + 1)]
-    print(f"{len(jobs)} trigger runs: {len(queries)} queries x {a.runs}", flush=True)
+    print(f"{len(jobs)} trigger runs: {len(queries)} queries x {a.runs} (agent: {a.agent})", flush=True)
     if a.dry_run:
         return 0
     repo = a.repos / "triggers"
     make_repo(repo, "triggers", a.base, fixture, skill_dir.name)
+    env = None
+    if a.agent == "codex":
+        fake_home = a.out.with_name(a.out.name + "-homes") / "triggers"
+        real_home = prepare_codex_home(fake_home, [skill_dir, *[w.resolve() for w in a.with_skills]])
+        env = codex_environment(fake_home, real_home)
 
     def go(job):
         q, n = job
         if stop.is_set():
             return q, n, None
         try:
-            p = subprocess.run(claude_cmd(q["query"], "Read,Glob,Grep,Skill", 3, plugin, a.model), cwd=repo,
-                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+            skill_or_plugin = plugin if a.agent == "claude" else skill_dir
+            p = subprocess.run(build_command(a.agent, q["query"], "Read,Glob,Grep,Skill", 3,
+                                             skill_or_plugin, a.model, a.effort), cwd=repo,
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300, env=env)
             out = p.stdout
         except subprocess.TimeoutExpired as e:  # a slow run counts: whatever it loaded before the timeout
             out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-            return q, n, skill_dir.name in " ".join(parse_stream(out)["skills"])
-        r = parse_stream(out)
+            return q, n, skill_dir.name in " ".join(parse_agent_stream(a.agent, out)["skills"])
+        r = parse_agent_stream(a.agent, out)
         if r.get("error") and not r["skills"]:
             if STOP_WORDS.search(r["error"]):
                 stop.set()
@@ -387,6 +572,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=900, help="seconds per run")
     ap.add_argument("--model")
+    ap.add_argument("--agent", choices=("claude", "codex"), default="claude")
+    ap.add_argument("--effort", help="Codex reasoning effort (ignored by Claude)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     skill_dir = a.skill.resolve()
@@ -409,7 +596,7 @@ def main(argv: list[str] | None = None) -> int:
     fixture = load_module(a.fixture, "build")
     grader = load_module(a.grader, "grade")
     plugin = a.out / "plugin"
-    if not a.dry_run and not a.grade_only:
+    if a.agent == "claude" and not a.dry_run and not a.grade_only:
         build_plugin([skill_dir, *[w.resolve() for w in a.with_skills]], plugin)
     return (trigger_runs if a.triggers else output_runs)(a, skill_dir, plugin, fixture, grader)
 
