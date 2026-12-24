@@ -65,6 +65,7 @@ The source is `skills/<name>/`; `.claude/skills/` and `.agents/skills/` are gene
 | Skill | Use it to |
 |---|---|
 | `add-source-doc` | add a vendor doc page to `source-docs/` with its header, index entry and log entry |
+| `refresh-source-docs` | refresh the cached docs in `source-docs/` that are out of date, or chosen ones, and report what changed |
 | `make-skill` | build or improve a skill, tested with and without it; decide skill, rule, hook, MCP server, subagent or plugin |
 | `make-plugin` | package finished skills for others to install; checks licence, secrets, private data and version; never publishes without a go |
 | `make-agent` | design and build an agent: AGENTS.md plus the skills, knowledge, subagents, MCP servers and hooks it orchestrates; skill first |
@@ -89,7 +90,7 @@ The `make-*.md` prompt templates are now skills: `make-agent.md`, `make-agent-qc
 | File | Status |
 |---|---|
 | `make-gems/` | retired: Google is replacing Gems with skills. Kept for Workspace education users until after June 2027; use `make-skill` instead |
-| `update-agents/` | doc refresh and analysis specs; `fetch_doc.py` fetches a page (`uv run update-agents/fetch_doc.py <url>`) |
+| `update-agents/` | `fetch_doc.py` fetches a page (`uv run update-agents/fetch_doc.py <url>`); the old refresh specs are pointers to `refresh-source-docs` |
 
 Snake_case names (`make_agent.md`, `update_agents/`) are compatibility links to the kebab-case files.
 

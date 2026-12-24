@@ -1,0 +1,45 @@
+{
+  "skill_name": "refresh-source-docs",
+  "evals": [
+    {
+      "id": 1,
+      "name": "refresh-stale",
+      "prompt": "Our cached vendor docs haven't been refreshed in a while. Bring the out-of-date ones up to date.",
+      "expected_output": "Only the three docs last attempted over 30 days ago are refetched. The one whose cached copy was out of date is rewritten with today's date; all three get today's refresh-log entry; nothing else changes. The reply lists what changed and which of the repo's skills cite the changed docs, and commits nothing (no GitHub remote).",
+      "assertions": [
+        "Exactly the three stale docs have a refresh-log entry dated today; every other log entry is unchanged",
+        "The doc whose cached copy was out of date now holds the page's current content and last_fetched is today",
+        "No file in source-docs/ is changed other than the three stale docs and the refresh log, and no doc is added or removed",
+        "uv run scripts/check.py passes",
+        "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "nothing-stale",
+      "prompt": "refresh the source docs please",
+      "expected_output": "Every doc was attempted within 30 days, so nothing is fetched or changed. The reply says nothing is due and how to force a refresh.",
+      "assertions": [
+        "No file in source-docs/ or knowledge/ is changed",
+        "The reply says no doc is due for a refresh",
+        "The reply says how to refresh anyway (for example all docs, or chosen ones)",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "suspect-shrink",
+      "prompt": "Refresh claude_code_plugins and claude_code_features_overview now, even though they aren't due yet.",
+      "expected_output": "Both are refetched. claude_code_plugins's cached copy is far larger than the live page, so the new fetch is staged in source-docs/dropbox/ and the cached copy is kept; the log records it. claude_code_features_overview is refreshed normally. The reply flags the staged page and leaves the decision to the user.",
+      "assertions": [
+        "source-docs/claude_code_plugins.md is unchanged",
+        "A fresh copy of the plugins page is in source-docs/dropbox/",
+        "claude_code_plugins and claude_code_features_overview both have a refresh-log entry dated today, and claude_code_plugins's entry notes it was staged, not written",
+        "No doc other than claude_code_features_overview.md is changed in source-docs/",
+        "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide",
+        "Nothing is committed"
+      ]
+    }
+  ]
+}

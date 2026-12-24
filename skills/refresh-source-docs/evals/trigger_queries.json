@@ -1,0 +1,12 @@
+[
+  {"query": "refresh our cached vendor docs", "should_trigger": true},
+  {"query": "which of the docs in source-docs are out of date? update them", "should_trigger": true},
+  {"query": "re-pull the xAI docs, even if they're not due", "should_trigger": true},
+  {"query": "the Claude Code hooks page changed upstream, update our copy", "should_trigger": true},
+  {"query": "do the monthly doc refresh", "should_trigger": true},
+  {"query": "add OpenAI's new Agents SDK tracing page to our cached docs", "should_trigger": false},
+  {"query": "what does our cached Codex hooks doc say about trusting hooks?", "should_trigger": false},
+  {"query": "benchmark make-skill against the baseline", "should_trigger": false},
+  {"query": "update make-agent so it matches the new subagent docs", "should_trigger": false},
+  {"query": "fetch https://agents.md/ and summarise it for me", "should_trigger": false}
+]
