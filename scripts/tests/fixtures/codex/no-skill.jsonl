@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a2a9e8-4f04-7123-bfbd-7f3a08d464d3"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I can’t determine the secret fruit word from the information here.","phase":"final_answer"}}
+{"type":"turn.completed","usage":{"input_tokens":13778,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":17,"reasoning_output_tokens":0}}
