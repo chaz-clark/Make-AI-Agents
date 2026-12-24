@@ -13,7 +13,10 @@
         "uv run scripts/check.py passes",
         "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do": "This requires interpreting a multi-part summary and identifying cited skills."
+      }
     },
     {
       "id": 2,
@@ -25,7 +28,11 @@
         "The reply says no doc is due for a refresh",
         "The reply says how to refresh anyway (for example all docs, or chosen ones)",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply says no doc is due for a refresh": "Equivalent wording for no due docs varies and requires interpreting the status statement.",
+        "The reply says how to refresh anyway (for example all docs, or chosen ones)": "The examples are open-ended; determining whether another instruction explains a forced refresh requires interpretation."
+      }
     },
     {
       "id": 3,
@@ -39,7 +46,10 @@
         "No doc other than claude_code_features_overview.md is changed in source-docs/",
         "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide": "This combines the reason for staging with a request that the user decide what to do."
+      }
     }
   ]
 }

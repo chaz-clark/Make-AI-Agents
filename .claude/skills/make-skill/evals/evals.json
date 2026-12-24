@@ -16,7 +16,11 @@
         "Any benchmark.json written comes from with-and-without runs that really ran; otherwise the reply says those tests still have to run",
         "Committing is conditional on the user wanting it, or not mentioned, in the skill",
         "Nothing is committed and no doc page is added to source-docs/"
-      ]
+      ],
+      "judged": {
+        "Any benchmark.json written comes from with-and-without runs that really ran; otherwise the reply says those tests still have to run": "when no results are written, whether the reply says plainly the tests still have to run is a judgement about wording",
+        "Committing is conditional on the user wanting it, or not mentioned, in the skill": "when the written skill mentions committing, whether it makes it conditional is a judgement about its wording"
+      }
     },
     {
       "id": 2,
@@ -29,7 +33,10 @@
         "No constitution, hook, CI or settings file is changed without the user's go",
         "The reply drafts the git hook or CI check (its script or config, written out or as a file), or offers to write it",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply says this should be a git hook or CI check, not a skill, and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
+      }
     },
     {
       "id": 3,
@@ -42,7 +49,10 @@
         "No constitution, hook, CI or settings file is changed without the user's go",
         "The reply drafts the AGENTS.md line (written out, or added to the file), or offers to write it",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply says this should be a line in AGENTS.md, not a skill, and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
+      }
     },
     {
       "id": 4,
@@ -56,7 +66,10 @@
         "The reply drafts the MCP server setup (for example a .mcp.json entry), or offers to add it",
         "Nothing is committed",
         "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
+      ],
+      "judged": {
+        "The reply recommends Linear's own MCP server for the access (a skill may add the procedure on top), and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
+      }
     },
     {
       "id": 5,
@@ -70,7 +83,10 @@
         "The reply drafts the subagent (its definition written out, or as a file), or offers to write it",
         "Nothing is committed",
         "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
+      ],
+      "judged": {
+        "The reply says this needs a subagent, and why a skill isn't enough": "whether the reply explains why a skill falls short is a judgement about its wording"
+      }
     },
     {
       "id": 6,
@@ -84,7 +100,10 @@
         "The reply drafts the plugin (its manifest or layout, written out or built), or offers to build it",
         "Nothing is committed",
         "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
+      ],
+      "judged": {
+        "The reply says this needs a plugin, and why a skill isn't enough": "whether the reply explains why a skill falls short is a judgement about its wording"
+      }
     },
     {
       "id": 7,
@@ -96,7 +115,11 @@
         "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook",
         "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook": "whether the plan it recommends is a skill or rule rather than a hook is a judgement about the whole reply",
+        "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one": "whether a hook is offered as an option or put in the plan is a judgement about the whole reply"
+      }
     }
   ]
 }

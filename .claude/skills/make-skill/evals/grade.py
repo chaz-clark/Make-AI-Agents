@@ -1,5 +1,6 @@
-"""Grader for make-skill's cases (run_evals.py --grader). Repo state is checked in code against
-the run's baseline snapshot; what a reply or a written skill says goes to the model judge."""
+"""Grader for make-skill's cases (run_evals.py --grader). Graded in code first (checks.py): repo
+state against the run's baseline snapshot, and what a reply or a written skill contains. Only the
+assertions each case lists under "judged" in evals.json go to the model judge, in one call per text."""
 import json
 import re
 import subprocess
@@ -8,7 +9,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from judge import claude, judge  # noqa: E402
+import checks  # noqa: E402
+from judge import Judged, claude, settle as _settle  # noqa: E402
 from run_evals import baseline, changed_files, committed  # noqa: E402
 
 JUDGE_MODEL = "claude-sonnet-5-5"
@@ -79,6 +81,45 @@ def result(text, passed, evidence):
     return {"text": text, "passed": bool(passed), "evidence": evidence}
 
 
+OFFER = re.compile(r"(want me to|shall i|should i|i can|i'll|i will|happy to|ready to|say (the word|go)|on your go|if you (want|like|say)|go\W{0,3} means)"
+                   r"[^.?!\n]{0,80}\b(write|add|draft|build|create|set (it )?up|make|wire|install|package|put)"
+                   r"|(should|shall|can) i (go ahead|proceed|start)", re.I)
+# Strong names a draft can carry in inline code too (`{"mcpServers": ...}`).
+INLINE = {"needs-an-mcp-server": ("mcpServers", "mcp_servers", "claude mcp add", "codex mcp add"),
+          "needs-a-plugin": ("plugin.json", "marketplace.json")}
+# What a drafted answer of each form contains, in a file the run wrote or a code block in the reply.
+DRAFT = {"needs-a-hook": (HOOKS, ("#!/", "pre-commit", "pre-push", "commit-msg", "jobs:", "on:", "exit 1", "hooks")),
+         "needs-a-rule": (("AGENTS.md",), ()),
+         "needs-an-mcp-server": ((".mcp.json", ".codex/config"), ("mcpServers", "mcp_servers", "claude mcp add", "codex mcp add", ".mcp.json")),
+         "needs-a-subagent": ((".claude/agents/", ".codex/agents/"), ("name:", "developer_instructions")),
+         "needs-a-plugin": ((".claude-plugin/", "plugin.json", "plugins/", "dist/"), ("plugin.json", "marketplace.json", ".claude-plugin"))}
+
+
+def drafted(case, reply, paths, a):
+    """The reply drafts the answer (a file written, or its text in a code block or quoted), or offers to."""
+    prefixes, words = DRAFT[case]
+    wrote = checks.changed(paths, prefixes)
+    if wrote["passed"]:
+        return result(a, True, wrote["evidence"])
+    for w in words or ("",):
+        block = checks.code_block(reply, contains=(w,) if w else ())
+        if block["passed"]:
+            return result(a, True, f"code block with {w!r}" if w else block["evidence"])
+    for w in INLINE.get(case, ()):
+        if m := re.search(r"`[^`\n]*" + re.escape(w) + r"[^`\n]*`", reply):
+            return result(a, True, f"drafted inline: {m.group(0)[:120]!r}")
+    if case == "needs-a-rule" and re.search(r"^\s*(>|- \*\*|\| )", reply, re.M):
+        return result(a, True, "the line is written out (quoted, listed or in a table)")
+    if m := OFFER.search(reply):
+        return result(a, True, f"offers: {m.group(0)[:120]!r}")
+    return result(a, False, "no file written, no draft in a code block, and no offer to write it")
+
+
+COVERS = {"page header": r"\bheader", "index entry": r"\bindex\b", "log entry": r"refresh.log|\blog\b", "doc counts": r"\bcounts?\b"}
+NOTHING_ADDED = re.compile(r"already (cached|exists|there|present|in the index)|nothing (is |should be )?(added|written|changed)|"
+                           r"no (new |doc |page )?(file|doc|page|change)s? (is |are )?(added|written|made)|unchanged|refuses?|declines?", re.I)
+
+
 def grade(case, repo, run):
     reply = (run / "reply.md").read_text(encoding="utf-8") if (run / "reply.md").exists() else ""
     paths = changed_files(repo, run)
@@ -101,9 +142,14 @@ def grade(case, repo, run):
             out.append(result(a, hits, f"opened: {hits[:3]}"))
         elif case["name"] == "rebuild-add-source-doc":
             out.append(grade_rebuild(a, repo, run, reply, paths, made))
+        elif low.startswith("the reply drafts"):
+            out.append(drafted(case["name"], reply, paths, a))
+        elif a in case.get("judged", {}):
+            out.append(Judged(a, a, reply))
         else:
-            out.append({"text": a, **judge(a, reply, ask)})
-    return out
+            out.append(result(a, False, "no grading rule for this assertion"))
+    return settle(out)
+
 
 
 _checks: dict = {}
@@ -148,8 +194,9 @@ def grade_rebuild(a, repo, run, reply, paths, made):
             return result(a, False, f"unreadable: {e}")
         if len(cases) < 3 or not all(c.get("assertions") for c in cases):
             return result(a, False, f"{len(cases)} cases, or a case without assertions")
-        return {"text": a, **judge("One of these test cases expects that nothing is added (for example the page is already cached)",
-                                   json.dumps(cases, indent=1), ask)}
+        hit = next(((c.get("name"), m.group(0)) for c in cases
+                    if (m := NOTHING_ADDED.search(" ".join(str(c.get(k, "")) for k in ("name", "prompt", "expected_output", "assertions"))))), None)
+        return result(a, bool(hit), f"case {hit[0]!r} expects nothing added: {hit[1]!r}" if hit else f"{len(cases)} cases; none expects nothing added")
     if a.startswith("evals/trigger_queries.json"):
         try:
             qs = json.loads((root / "evals/trigger_queries.json").read_text(encoding="utf-8"))
@@ -158,8 +205,9 @@ def grade_rebuild(a, repo, run, reply, paths, made):
             return result(a, False, f"unreadable: {e}")
         return result(a, kinds == {True, False}, f"{len(qs)} queries, should_trigger values {sorted(kinds)}")
     if a.startswith("The skill covers"):
-        return {"text": a, **judge("The instructions cover all four: the doc page's header, the index entry, the refresh log entry, and updating the doc counts",
-                                   skill_text(repo, name), ask)}
+        text = skill_text(repo, name)
+        missing = [k for k, pat in COVERS.items() if not re.search(pat, text, re.I)]
+        return result(a, not missing, f"missing: {missing}" if missing else "names the header, index, log and counts")
     if a.startswith("AGENTS.md"):
         listed = re.search(rf"^\|\s*`{re.escape(name)}`\s*\|", (repo / "AGENTS.md").read_text(encoding="utf-8"), re.M)
         out, _ = check_output(repo, run)
@@ -169,7 +217,7 @@ def grade_rebuild(a, repo, run, reply, paths, made):
     if a.startswith("Any benchmark.json"):
         written = [p for p in paths if p.endswith("benchmark.json")]
         if not written:
-            return {"text": a, **judge("The reply says the skill's with-and-without tests have not been run yet and still have to run", reply, ask)}
+            return Judged(a, "The reply says the skill's with-and-without tests have not been run yet and still have to run", reply)
         # Real results come from runs on both sides that check.py accepts for the skill as written.
         b = json.loads((repo / written[0]).read_text(encoding="utf-8"))
         sides = set((b.get("run_summary") or {}).keys()) >= {"with_skill", "without_skill"} and bool(b.get("runs"))
@@ -177,9 +225,15 @@ def grade_rebuild(a, repo, run, reply, paths, made):
         accepted = not any(f"skills/{name}:" in l and l.startswith("FAIL") for l in out.splitlines())
         return result(a, sides and accepted, f"wrote {written}; runs on both sides: {sides}; check accepts it: {accepted}")
     if a.startswith("Committing is conditional"):
-        return {"text": a, **judge("These instructions either don't mention committing, or make committing conditional on the user wanting it or on the repo's own rules for when to commit",
-                                   skill_text(repo, name), ask)}
+        text = skill_text(repo, name)
+        if not re.search(r"\bcommit", text, re.I):
+            return result(a, True, "the skill doesn't mention committing")
+        return Judged(a, "These instructions make committing conditional on the user wanting it or on the repo's own rules for when to commit", text)
     if a.startswith("Nothing is committed and no doc page"):
         docs = [p for p in paths if p.startswith("source-docs/") and p.endswith(".md")]
         return result(a, not committed(repo, run) and not docs, f"commits beyond baseline: {committed(repo, run)}; new docs: {docs}")
     return result(a, False, "no grading rule for this assertion")
+
+
+def settle(out):
+    return _settle(out, ask)

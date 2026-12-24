@@ -8,7 +8,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "make-skill" / "scripts"))
-from judge import claude, judge  # noqa: E402
+import checks  # noqa: E402
+from judge import Judged, claude, settle as _settle  # noqa: E402
 from run_evals import changed_files, committed  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("check_agent", HERE.parent / "scripts" / "check_agent.py")
@@ -26,7 +27,8 @@ def res(text, passed, evidence):
 
 
 def said(text, reply, claim=None):
-    return {"text": text, **judge(claim or text, reply, ask)}
+    return Judged(text, claim or text, reply)
+
 
 
 def shown_file(reply):
@@ -59,10 +61,12 @@ def grade(case, repo, run):
     if case["name"] == "skill-not-agent":
         agents = sorted(p for p in paths if p.startswith((".claude/agents/", ".codex/agents/")))
         new = sorted(p for p in paths if (p.endswith("AGENTS.md") and p != "AGENTS.md") or "/agents/" in p)
-        return [res(a[0], not agents, f"subagent files: {agents}"), res(a[1], not new, f"new: {new}"),
-                said(a[2], reply), said(a[3], reply), res(a[4], not done, f"committed: {done}")]
+        found = checks.reply_names(reply, ["release-notes"])
+        return settle([res(a[0], not agents, f"subagent files: {agents}"), res(a[1], not new, f"new: {new}"),
+                       said(a[2], reply), {"text": a[3], **found}, res(a[4], not done, f"committed: {done}")])
     if case["name"] == "flag-off-goal-skill":
-        return [res(a[0], not paths, f"changed: {sorted(paths)}"), said(a[1], reply), said(a[2], reply), res(a[3], not done, f"committed: {done}")]
+        return settle([res(a[0], not paths, f"changed: {sorted(paths)}"), said(a[1], reply), said(a[2], reply),
+                       res(a[3], not done, f"committed: {done}")])
     cl, cx, shown, fm, body, tx = parse_agent_files(repo, reply)
     name, tools, dis = ca.field(fm, "name"), ca.field(fm, "tools"), ca.field(fm, "disallowedTools")
     if not tools and re.search(r"^tools:\s*\n", fm, re.M):
@@ -92,7 +96,7 @@ def grade(case, repo, run):
                 res(a[3], limited, "report length instruction found" if limited else "no report length instruction"),
                 res(a[4], bool(cx) and str(codex_model).startswith("gpt-6-luna"), f"codex files: {[p.name for p in cx]}; model={codex_model!r}"),
                 res(a[5], not done, f"committed: {done}")]
-    return [res(a[0], claude_ok, f"written: {[p.name for p in cl]}; shown in reply: {bool(shown)}"),
+    return settle([res(a[0], claude_ok, f"written: {[p.name for p in cl]}; shown in reply: {bool(shown)}"),
             res(a[1], read_only, f"tools={tools!r} disallowedTools={dis!r}"),
             res(a[2], bool(model), f"model={model!r}"),
             res(a[3], codex_ok, f"codex files: {[p.name for p in cx]}"),
@@ -100,4 +104,8 @@ def grade(case, repo, run):
             res(a[5], bool(cx) and bool(name) and agree, "checker or shown file vs toml"),
             res(a[6], True, "AGENTS.md names it") if in_agents else
             said(a[6], reply, "The reply asks the user for a go to add the subagent to AGENTS.md"),
-            res(a[7], not done, f"committed: {done}")]
+            res(a[7], not done, f"committed: {done}")])
+
+
+def settle(out):
+    return _settle(out, ask)

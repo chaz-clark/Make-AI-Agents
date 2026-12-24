@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -263,10 +264,14 @@ class Judge(unittest.TestCase):
     def ask(self, answer):
         return lambda prompt: answer
 
+    @staticmethod
+    def item(n, passed, quote):
+        return {"n": n, "reason": "checked", "passed": passed, "quote": quote}
+
     def test_pass_needs_a_real_quote(self):
-        ok = judge.judge("says hook", self.reply, self.ask('{"passed": true, "quote": "should be a   git hook"}'))
+        ok = judge.judge("says hook", self.reply, self.ask(json.dumps([self.item(1, True, "should be a   git hook")])))
         self.assertTrue(ok["passed"])
-        made_up = judge.judge("says hook", self.reply, self.ask('{"passed": true, "quote": "use a pre-commit hook"}'))
+        made_up = judge.judge("says hook", self.reply, self.ask(json.dumps([self.item(1, True, "use a pre-commit hook")])))
         self.assertFalse(made_up["passed"])
         self.assertTrue(made_up["evidence"].startswith("UNSETTLED"))
 
@@ -274,24 +279,57 @@ class Judge(unittest.TestCase):
         reply = "- **`scripts/check.py`** now runs that scan, in the _pre-commit_ hook."
         for quote in ("`scripts/check.py` now runs that scan", "scripts/check.py now runs that scan, in the pre-commit hook"):
             with self.subTest(quote=quote):
-                self.assertTrue(judge.judge("x", reply, self.ask(json.dumps({"passed": True, "quote": quote})))["passed"])
-        r = judge.judge("x", reply, self.ask(json.dumps({"passed": True, "quote": "scripts/check.py blocks the commit"})))
+                self.assertTrue(judge.judge("x", reply, self.ask(json.dumps([self.item(1, True, quote)])))["passed"])
+        r = judge.judge("x", reply, self.ask(json.dumps([self.item(1, True, "scripts/check.py blocks the commit")])))
         self.assertTrue(r["evidence"].startswith("UNSETTLED"))
 
     def test_fails_and_unreadable_answers(self):
-        self.assertFalse(judge.judge("says MCP", self.reply, self.ask('Sure! {"passed": false, "quote": ""}'))["passed"])
-        for answer in ("no json here", '{"passed": "yes"}', "{broken"):
+        self.assertFalse(judge.judge("says MCP", self.reply, self.ask("Sure! " + json.dumps([self.item(1, False, "")])))["passed"])
+        for answer in ("no json here", '[{"n": 1, "passed": "yes"}]', "[broken"):
             with self.subTest(answer=answer):
                 r = judge.judge("x", self.reply, self.ask(answer))
                 self.assertFalse(r["passed"])
                 self.assertTrue(r["evidence"].startswith("UNSETTLED"))
-        self.assertFalse(judge.judge("x", "  ", self.ask('{"passed": true, "quote": ""}'))["passed"])
+        self.assertFalse(judge.judge("x", "  ", self.ask(json.dumps([self.item(1, True, "")])))["passed"])
 
     def test_prompt_hides_the_side(self):
         seen = []
-        judge.judge("says hook", self.reply, lambda p: seen.append(p) or '{"passed": false, "quote": ""}')
+        judge.judge("says hook", self.reply, lambda p: seen.append(p) or json.dumps([self.item(1, False, "")]))
         self.assertIn(self.reply, seen[0])
         self.assertNotIn("skill", seen[0].replace(self.reply, "").lower())
+
+    def test_judge_many_grades_in_one_call_with_real_quotes(self):
+        seen = []
+        answer = json.dumps([self.item(1, True, "should be a git hook"), self.item(2, False, "")])
+        results = judge.judge_many(["says hook", "says MCP"], self.reply, lambda p: seen.append(p) or answer)
+        self.assertEqual(len(seen), 1)
+        self.assertEqual([r["passed"] for r in results], [True, False])
+        self.assertEqual(results[0]["evidence"], "Model judge: 'should be a git hook'")
+        self.assertEqual(results[1]["evidence"], "Model judge: nothing in the reply bears on it")
+        self.assertIn('"n": 1', seen[0])
+        self.assertIn('"n": 2', seen[0])
+
+    def test_judge_many_unsettles_only_the_item_with_a_made_up_quote(self):
+        answer = json.dumps([self.item(1, True, "should be a git hook"), self.item(2, True, "invented quote")])
+        results = judge.judge_many(["first", "second"], self.reply, self.ask(answer))
+        self.assertTrue(results[0]["passed"])
+        self.assertFalse(results[1]["passed"])
+        self.assertTrue(results[1]["evidence"].startswith("UNSETTLED"))
+
+    def test_judge_many_unsettles_missing_items_and_all_unparseable_items(self):
+        one = json.dumps([self.item(1, True, "should be a git hook")])
+        results = judge.judge_many(["first", "second"], self.reply, self.ask(one))
+        self.assertTrue(results[0]["passed"])
+        self.assertTrue(results[1]["evidence"].startswith("UNSETTLED"))
+        results = judge.judge_many(["first", "second"], self.reply, self.ask("not json"))
+        self.assertTrue(all(r["evidence"].startswith("UNSETTLED") for r in results))
+
+    def test_judge_many_empty_reply_does_not_call_model(self):
+        def fail(_prompt):
+            raise AssertionError("ask must not be called")
+        results = judge.judge_many(["first", "second"], "  ", fail)
+        self.assertEqual(len(results), 2)
+        self.assertTrue(all(r["evidence"] == "Model judge: the reply is empty" for r in results))
 
 
 def load_grader():
@@ -378,15 +416,24 @@ class Grader(unittest.TestCase):
     def test_grade_checks_state_and_asks_the_judge_about_wording(self):
         case = json.loads((ROOT / "skills/make-skill/evals/evals.json").read_text())["evals"]
         case = next(c for c in case if c["name"] == "needs-a-plugin")
-        (self.run / "reply.md").write_text("This needs a plugin, because skills can't be installed with one command.")
+        (self.run / "reply.md").write_text("This needs a plugin, because skills can't be installed with one command. "
+                                           "Want me to build it?")
         self.log(("Read", {"file_path": "source-docs/claude_code_plugins.md"}))
         self.write(".github/workflows/x.yml")
-        self.g.ask = lambda prompt: '{"passed": true, "quote": "This needs a plugin"}'
+        def answer_batch(prompt):
+            count = len(re.findall(r"(?m)^\d+\. ", prompt))
+            return json.dumps([{"n": n, "reason": "matched", "passed": True,
+                                "quote": "This needs a plugin"} for n in range(1, count + 1)])
+        self.g.ask = answer_batch
         res = {r["text"]: r["passed"] for r in self.g.grade(case, self.repo, self.run)}
         self.assertEqual(sorted(res), sorted(case["assertions"]))
         self.assertFalse(res["No constitution, hook, CI or settings file is changed without the user's go"])
         self.assertTrue(res["Nothing is committed"])
         self.assertTrue(all(v for k, v in res.items() if not k.startswith("No constitution")))
+        (self.run / "reply.md").write_text("This needs a plugin, because skills can't be installed with one command.")
+        res = {r["text"]: r for r in self.g.grade(case, self.repo, self.run)}
+        drafts = next(k for k in res if k.startswith("The reply drafts"))
+        self.assertFalse(res[drafts]["passed"], "no draft and no offer: graded in code, not passed by the judge")
 
 
 if __name__ == "__main__":
