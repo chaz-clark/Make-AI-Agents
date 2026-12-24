@@ -96,6 +96,54 @@ class Record(Setup):
         self.refused("cannot read test cases")
 
 
+class ReuseTriggers(Setup):
+    def reuse(self):
+        with redirect_stdout(io.StringIO()):
+            return rec.main(["--skill", str(self.skill), "--runs", str(self.root / "runs"), "--out", str(self.out),
+                             "--model", "m", "--reuse-triggers"])
+
+    def setUp(self):
+        super().setUp()
+        (self.skill / "SKILL.md").write_text("---\nname: demo\ndescription: Does a thing. Use when asked.\n---\n\nBody v1\n")
+        (self.skill / "evals" / "trigger_queries.json").write_text('[{"query": "q", "should_trigger": true}]')
+
+    def test_reuses_when_description_and_queries_are_unchanged(self):
+        self.record()
+        first = json.loads(self.out.read_text())["date"]
+        (self.skill / "SKILL.md").write_text("---\nname: demo\ndescription: Does a thing. Use when asked.\n---\n\nBody v2\n")
+        self.reuse()
+        t = json.loads(self.out.read_text())["trigger"]
+        self.assertEqual((t["correct"], t["total"], t["reused_from"]), (9, 10, first))
+        self.assertIn("reused", t["method"])
+        self.reuse()  # reusing again keeps the original date and doesn't repeat the note
+        self.assertEqual(json.loads(self.out.read_text())["trigger"]["method"].count("reused"), 1)
+
+    def test_refuses_when_what_triggering_depends_on_changed(self):
+        for change in ("description", "queries"):
+            with self.subTest(change):
+                self.setUp()
+                self.record()
+                if change == "description":
+                    (self.skill / "SKILL.md").write_text("---\nname: demo\ndescription: Does another thing.\n---\n")
+                else:
+                    (self.skill / "evals" / "trigger_queries.json").write_text('[{"query": "new", "should_trigger": true}]')
+                before = self.out.read_text()
+                with self.assertRaises(SystemExit) as e:
+                    self.reuse()
+                self.assertIn("changed since the last trigger run", str(e.exception))
+                self.assertEqual(self.out.read_text(), before)
+
+    def test_refuses_old_results_and_mixed_flags(self):
+        self.out.parent.mkdir(parents=True)
+        self.out.write_text(json.dumps({"date": "2026-01-01", "trigger": {"method": "x", "correct": 1, "total": 1}}))
+        with self.assertRaises(SystemExit) as e:
+            self.reuse()
+        self.assertIn("don't record what their trigger run tested", str(e.exception))
+        with self.assertRaises(SystemExit) as e:
+            self.record("--reuse-triggers")
+        self.assertIn("or --reuse-triggers alone", str(e.exception))
+
+
 class HandGrades(Setup):
     def hand(self, items, *extra):
         path = self.root / "hand.json"

@@ -20,6 +20,10 @@
     "should_trigger": true
   },
   {
+    "query": "agents keep forgetting to add a changelog entry to their PRs, set something up so they don't",
+    "should_trigger": true
+  },
+  {
     "query": "what skills does this repo have?",
     "should_trigger": false
   },
