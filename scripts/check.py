@@ -19,10 +19,15 @@ Fails (exit 1) on:
   - an embedded skill (skills/upstream.json) that differs from its recorded version or
     lacks the upstream licence. These skip the test-result and portable-field rules:
     they are upstream's files, kept unchanged.
+Tests pending: a skill changed since its results were recorded, with skill-evals/<name>/pending.md
+naming its ticket (#N), only warns, and is listed on every run until a test round records fresh
+results and deletes the file. A skill with no results at all still fails. --release (run before
+tagging a release) fails on any pending skill, so a tagged version is fully tested.
+
 Warns on AGENTS.md over 200 lines (Anthropic's target for always-loaded files), and on backticked
 file paths in live Markdown that point at nothing (check_refs.py).
 
-Usage: uv run scripts/check.py [--repo-root PATH]
+Usage: uv run scripts/check.py [--repo-root PATH] [--release]
 """
 from __future__ import annotations
 
@@ -173,8 +178,9 @@ def check_evals(skill_dir: Path, root: Path) -> list[str]:
     except json.JSONDecodeError:
         return [f"{RESULTS_DIR}/{name}/benchmark.json is not valid JSON"]
     errs = []
-    if b.get("skill_sha256") != skill_hash(skill_dir):
-        errs.append(f"skills/{name}: recorded results are for an older version of the skill; rerun its evals")
+    if b.get("skill_sha256") != skill_hash(skill_dir) and not pending_ticket(root, name):
+        errs.append(f"skills/{name}: recorded results are for an older version of the skill; rerun its evals"
+                    f" (or, to test later, add {RESULTS_DIR}/{name}/pending.md naming the ticket)")
     summary = b.get("run_summary", {})
     for config in ("with_skill", "without_skill"):
         if config not in summary:
@@ -182,6 +188,42 @@ def check_evals(skill_dir: Path, root: Path) -> list[str]:
     if "trigger" not in b:
         errs.append(f"{RESULTS_DIR}/{name}/benchmark.json: no trigger results")
     return errs
+
+
+PENDING = "pending.md"
+
+
+def pending_ticket(root: Path, name: str) -> str | None:
+    """The ticket a skill's pending.md names ('#12'), or None if it has no pending.md or names none."""
+    f = root / RESULTS_DIR / name / PENDING
+    if not f.is_file():
+        return None
+    m = re.search(r"#\d+", f.read_text(encoding="utf-8"))
+    return m.group(0) if m else None
+
+
+def check_pending(root: Path, skill_dirs: list[Path], release: bool) -> tuple[list[str], list[str]]:
+    errs, warns = [], []
+    for d in skill_dirs:
+        f = root / RESULTS_DIR / d.name / PENDING
+        if not f.is_file():
+            continue
+        rel = f"{RESULTS_DIR}/{d.name}/{PENDING}"
+        ticket = pending_ticket(root, d.name)
+        bench = root / RESULTS_DIR / d.name / "benchmark.json"
+        try:
+            current = json.loads(bench.read_text(encoding="utf-8")).get("skill_sha256") == skill_hash(d)
+        except (OSError, json.JSONDecodeError):
+            current = False
+        if not ticket:
+            errs.append(f"{rel}: name the ticket the tests are pending under (#N)")
+        elif current:
+            warns.append(f"{rel}: the recorded results are current; delete it")
+        elif release:
+            errs.append(f"skills/{d.name}: tests pending ({ticket}); a release needs every skill tested")
+        else:
+            warns.append(f"skills/{d.name}: tests pending ({ticket}); its recorded results are for an older version")
+    return errs, warns
 
 
 def indexed_skills(agents_text: str) -> set[str] | None:
@@ -216,7 +258,7 @@ def check_agents_md(root: Path, skills: list[str]) -> tuple[list[str], list[str]
     return errs, warns
 
 
-def run(root: Path) -> tuple[list[str], list[str]]:
+def run(root: Path, release: bool = False) -> tuple[list[str], list[str]]:
     skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir()) if (root / "skills").is_dir() else []
     errs: list[str] = []
     record = upstream_record(root)
@@ -227,15 +269,18 @@ def run(root: Path) -> tuple[list[str], list[str]]:
     errs += e
     stale = generate_adapters.run(root, check=True)
     errs += [f"{t} is stale; run: uv run scripts/generate_adapters.py" for t in stale]
-    warns += check_refs.warnings(root)
+    e, w = check_pending(root, skill_dirs, release)
+    errs += e
+    warns = w + warns + check_refs.warnings(root)
     return errs, warns
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
+    ap.add_argument("--release", action="store_true", help="before tagging a release: fail on any skill with tests pending")
     args = ap.parse_args(argv)
-    errs, warns = run(args.repo_root)
+    errs, warns = run(args.repo_root, release=args.release)
     for w in warns:
         print(f"WARN  {w}")
     for e in errs:

@@ -107,6 +107,38 @@ class CheckTest(unittest.TestCase):
         self.repo.sync()
         self.assertFailsWith("older version of the skill")
 
+    def pend(self, text="Step 7 changed; tests later under #65.\n"):
+        f = self.repo.root / check.RESULTS_DIR / "demo-skill" / check.PENDING
+        f.write_text(text)
+        return f
+
+    def test_pending_tests_warn_instead_of_failing_until_a_release(self):
+        (self.repo.skill / "SKILL.md").write_text(SKILL + "More.\n")
+        self.repo.sync()
+        self.pend()
+        errs, warns = check.run(self.repo.root)
+        self.assertEqual(errs, [])
+        self.assertTrue(any("tests pending (#65)" in w for w in warns), warns)
+        errs, _ = check.run(self.repo.root, release=True)
+        self.assertTrue(any("a release needs every skill tested" in e for e in errs), errs)
+
+    def test_pending_file_must_name_a_ticket_and_go_once_tested(self):
+        (self.repo.skill / "SKILL.md").write_text(SKILL + "More.\n")
+        self.repo.sync()
+        self.pend("tests later\n")
+        self.assertFailsWith("name the ticket")
+        self.assertFailsWith("older version of the skill")
+        self.pend()
+        self.repo.record_results()
+        errs, warns = check.run(self.repo.root)
+        self.assertEqual(errs, [])
+        self.assertTrue(any("results are current; delete it" in w for w in warns), warns)
+
+    def test_pending_does_not_excuse_a_skill_never_tested(self):
+        self.pend()
+        (self.repo.root / check.RESULTS_DIR / "demo-skill" / "benchmark.json").unlink()
+        self.assertFailsWith("no recorded results")
+
     def test_missing_results_fail(self):
         (self.repo.root / check.RESULTS_DIR / "demo-skill" / "benchmark.json").unlink()
         self.assertFailsWith("no recorded results")
