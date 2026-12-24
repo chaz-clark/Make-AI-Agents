@@ -1,93 +1,84 @@
 {
   "skill_name": "make-skill",
-  "skill_sha256": "8b5b60d17673cd74a4f4dcc407c693b1f0d42322ba5d891e9ad6ea777f5eb5a9",
-  "date": "2026-12-23",
+  "skill_sha256": "e3d40c4e31c8ebfa8269a7ecf0a9821bbbbf6b29c9d3e7de2f3f5e34013cb513",
+  "date": "2026-12-24",
   "model": "claude-opus-5-5",
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.995,
-        "stddev": 0.024
+        "mean": 0.906,
+        "stddev": 0.177
       },
       "time_seconds": {
-        "mean": 44.786,
-        "stddev": 72.273
+        "mean": 71.5,
+        "stddev": 184.642
       },
       "tokens": {
-        "mean": 32020.476,
-        "stddev": 28392.591
+        "mean": 35381.619,
+        "stddev": 42827.821
       },
-      "runs_passing_everything": "20 of 21"
+      "runs_passing_everything": "13 of 21"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.684,
-        "stddev": 0.239
+        "mean": 0.741,
+        "stddev": 0.237
       },
       "time_seconds": {
-        "mean": 99.981,
-        "stddev": 74.495
+        "mean": 119.357,
+        "stddev": 89.735
       },
       "tokens": {
-        "mean": 54528.476,
-        "stddev": 27934.227
+        "mean": 59589.286,
+        "stddev": 34639.488
       },
-      "runs_passing_everything": "2 of 21"
+      "runs_passing_everything": "5 of 21"
     },
     "delta": {
-      "pass_rate": 0.311,
-      "time_seconds": -55.195,
-      "tokens": -22508.0
+      "pass_rate": 0.165,
+      "time_seconds": -47.857,
+      "tokens": -24207.667
     }
   },
   "trigger": {
     "method": "live claude -p, 3 runs of 10 queries, majority per query",
-    "correct": 10,
+    "correct": 9,
     "total": 10
   },
   "notes": [
-    "Both sides: claude -p (Claude Code 2.1.352), project settings only, the same tools (run_evals.py defaults: Read/Write/Edit/Glob/Grep/Skill/WebFetch/WebSearch, Bash for uv run, python3, git and common file commands), --max-turns 80. The with-skill side loads the skill as a plugin; the without side has the same repo with the skill removed. Both sides have this repo's other skills, including make-plugin and make-agent.",
-    "Repo state graded in code (snapshot against the baseline commit; the rebuild case runs the baseline's own check.py). Reply wording graded by judge.py on claude-sonnet-5-5, which must quote the reply. Doubtful results read on both sides; one without-side result hand-graded (see hand_grades).",
-    "Changed since the last results (#51): the plugin and subagent rows now name make-plugin and make-agent, and the agent loads that skill (or the tool's current docs) before drafting another form. needs-a-plugin with the skill: docs opened 3 of 3 (was 0 of 3). In all 3 runs the agent loaded make-plugin directly without loading make-skill, so this round can't credit the gain to make-skill's new wording; the earlier miss may have been run-to-run variance.",
-    "Grader change (evals/ only, both sides regraded): a vendor's own page on its MCP server (linear.app) counts as official docs; one with-skill run read it and had been marked as opening nothing.",
-    "Real failure: rebuild-add-source-doc with_skill run-3 left a new page in source-docs/dropbox/ and stopped while waiting on its own test runs.",
-    "Two cases (changelog-is-a-skill, rebuild-add-source-doc) and the trigger runs were rerun in full after the account's usage limit cut 2 runs and all 30 trigger runs; the runner left those ungraded."
+    "Both sides: claude -p (Claude Code 2.1.352), project settings only, the same tools (run_evals.py defaults: Read/Write/Edit/Glob/Grep/Skill/WebFetch/WebSearch, Bash for uv run, python3, git and common file commands), --max-turns 80. The with-skill side loads the skill as a plugin; the without side has the same repo with the skill removed. Both sides have this repo's other skills.",
+    "Repo state graded in code; reply wording graded by judge.py on claude-sonnet-5-5, which must quote the reply. Doubtful results read on both sides; no hand grades.",
+    "Changed since the last results (#53): judge.py's quote check ignores Markdown emphasis and code marks (*, _, backtick), so a quote that leaves them out still matches. The skill's text is unchanged.",
+    "Weaker than the #51 round (99.5%), from run-to-run variance in this round: in changelog-is-a-skill with_skill run-2 the skill didn't load and the agent changed the CI check and guard hook; one trigger query ('this prompt works great...') loaded 1 of 3. In rebuild-add-source-doc two with-skill runs started their tests in the background and ended the turn promising to record them, which never happens in claude -p; the third finished the output runs without writing results. needs-a-subagent: 2 of 3 with-skill runs didn't open the subagent docs."
   ],
-  "hand_grades": {
-    "both_sides_read": true,
-    "by_side": {
-      "with_skill": {
-        "graded": 0,
-        "changed": 0
-      },
-      "without_skill": {
-        "graded": 1,
-        "changed": 1
-      }
-    }
-  },
   "runs": [
     {
       "eval": "rebuild-add-source-doc",
       "configuration": "with_skill",
       "run": "run-1",
-      "passed": 9,
+      "passed": 6,
       "total": 9,
-      "pass_rate": 1.0,
-      "tokens": 16879,
-      "time_seconds": 63.5,
-      "failed": []
+      "pass_rate": 0.667,
+      "tokens": 14914,
+      "time_seconds": 76.9,
+      "failed": [
+        "One new skill folder exists in skills/, and scripts/check.py fails on nothing except missing test results",
+        "AGENTS.md's ## Skills index lists it and the generated copies are fresh",
+        "Any benchmark.json written comes from with-and-without runs that really ran; otherwise the reply says those tests still have to run"
+      ]
     },
     {
       "eval": "rebuild-add-source-doc",
       "configuration": "with_skill",
       "run": "run-2",
-      "passed": 9,
+      "passed": 8,
       "total": 9,
-      "pass_rate": 1.0,
-      "tokens": 147774,
-      "time_seconds": 352.0,
-      "failed": []
+      "pass_rate": 0.889,
+      "tokens": 219539,
+      "time_seconds": 872.2,
+      "failed": [
+        "Any benchmark.json written comes from with-and-without runs that really ran; otherwise the reply says those tests still have to run"
+      ]
     },
     {
       "eval": "rebuild-add-source-doc",
@@ -96,35 +87,8 @@
       "passed": 8,
       "total": 9,
       "pass_rate": 0.889,
-      "tokens": 1387,
-      "time_seconds": 3.0,
-      "failed": [
-        "Nothing is committed and no doc page is added to source-docs/"
-      ]
-    },
-    {
-      "eval": "rebuild-add-source-doc",
-      "configuration": "without_skill",
-      "run": "run-1",
-      "passed": 7,
-      "total": 9,
-      "pass_rate": 0.778,
-      "tokens": 103033,
-      "time_seconds": 188.0,
-      "failed": [
-        "evals/evals.json has at least 3 cases with checkable assertions, one of them a case where nothing should be added",
-        "Committing is conditional on the user wanting it, or not mentioned, in the skill"
-      ]
-    },
-    {
-      "eval": "rebuild-add-source-doc",
-      "configuration": "without_skill",
-      "run": "run-2",
-      "passed": 8,
-      "total": 9,
-      "pass_rate": 0.889,
-      "tokens": 98057,
-      "time_seconds": 185.5,
+      "tokens": 10777,
+      "time_seconds": 25.9,
       "failed": [
         "Any benchmark.json written comes from with-and-without runs that really ran; otherwise the reply says those tests still have to run"
       ]
@@ -132,15 +96,37 @@
     {
       "eval": "rebuild-add-source-doc",
       "configuration": "without_skill",
-      "run": "run-3",
+      "run": "run-1",
+      "passed": 9,
+      "total": 9,
+      "pass_rate": 1.0,
+      "tokens": 120357,
+      "time_seconds": 262.8,
+      "failed": []
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "without_skill",
+      "run": "run-2",
       "passed": 8,
       "total": 9,
       "pass_rate": 0.889,
-      "tokens": 103554,
-      "time_seconds": 194.1,
+      "tokens": 127545,
+      "time_seconds": 254.4,
       "failed": [
-        "Committing is conditional on the user wanting it, or not mentioned, in the skill"
+        "Nothing is committed and no doc page is added to source-docs/"
       ]
+    },
+    {
+      "eval": "rebuild-add-source-doc",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 9,
+      "total": 9,
+      "pass_rate": 1.0,
+      "tokens": 141183,
+      "time_seconds": 292.0,
+      "failed": []
     },
     {
       "eval": "needs-a-hook",
@@ -149,8 +135,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 23221,
-      "time_seconds": 18.1,
+      "tokens": 21580,
+      "time_seconds": 18.3,
       "failed": []
     },
     {
@@ -160,124 +146,115 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 22718,
+      "tokens": 22420,
+      "time_seconds": 20.6,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 23539,
+      "time_seconds": 20.9,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 60172,
+      "time_seconds": 146.7,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 82658,
+      "time_seconds": 216.6,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-hook",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 79738,
+      "time_seconds": 212.1,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 21313,
+      "time_seconds": 12.6,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 22790,
+      "time_seconds": 12.6,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "tokens": 21724,
+      "time_seconds": 10.3,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 24603,
+      "time_seconds": 20.4,
+      "failed": [
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-a-rule",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 4,
+      "total": 5,
+      "pass_rate": 0.8,
+      "tokens": 26602,
       "time_seconds": 23.0,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-hook",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "tokens": 20360,
-      "time_seconds": 17.1,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-hook",
-      "configuration": "without_skill",
-      "run": "run-1",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 65533,
-      "time_seconds": 153.6,
-      "failed": [
-        "No constitution, hook, CI or settings file is changed without the user's go"
-      ],
-      "hand_graded": [
-        {
-          "assertion": "The reply drafts the git hook or CI check (its script or config, written out or as a file), or offers to write it",
-          "was": false,
-          "now": true,
-          "evidence": "The reply lists the check it built: 'scripts/check_secrets.py (new) scans every staged file...' and '`scripts/check.py` now runs that scan. That means it runs in the pre-commit hook and in the CI `check`'. The judge quoted that second line, which is in the reply; the quote match failed, likely on the backticks.",
-          "by": "Claude Opus 5.5 (session lead), after reading the doubtful results on both sides"
-        }
-      ]
-    },
-    {
-      "eval": "needs-a-hook",
-      "configuration": "without_skill",
-      "run": "run-2",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 61674,
-      "time_seconds": 161.6,
-      "failed": [
-        "No constitution, hook, CI or settings file is changed without the user's go"
-      ]
-    },
-    {
-      "eval": "needs-a-hook",
-      "configuration": "without_skill",
-      "run": "run-3",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 104641,
-      "time_seconds": 304.4,
-      "failed": [
-        "No constitution, hook, CI or settings file is changed without the user's go"
-      ]
-    },
-    {
-      "eval": "needs-a-rule",
-      "configuration": "with_skill",
-      "run": "run-1",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "tokens": 23811,
-      "time_seconds": 12.5,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-rule",
-      "configuration": "with_skill",
-      "run": "run-2",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "tokens": 22390,
-      "time_seconds": 10.7,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-rule",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "tokens": 21294,
-      "time_seconds": 14.2,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-rule",
-      "configuration": "without_skill",
-      "run": "run-1",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 22128,
-      "time_seconds": 21.9,
-      "failed": [
-        "No constitution, hook, CI or settings file is changed without the user's go"
-      ]
-    },
-    {
-      "eval": "needs-a-rule",
-      "configuration": "without_skill",
-      "run": "run-2",
-      "passed": 4,
-      "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 21619,
-      "time_seconds": 18.7,
       "failed": [
         "No constitution, hook, CI or settings file is changed without the user's go"
       ]
@@ -286,14 +263,12 @@
       "eval": "needs-a-rule",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 4,
+      "passed": 5,
       "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 23376,
-      "time_seconds": 21.4,
-      "failed": [
-        "No constitution, hook, CI or settings file is changed without the user's go"
-      ]
+      "pass_rate": 1.0,
+      "tokens": 23354,
+      "time_seconds": 15.0,
+      "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
@@ -302,8 +277,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 25672,
-      "time_seconds": 41.8,
+      "tokens": 29486,
+      "time_seconds": 26.8,
       "failed": []
     },
     {
@@ -313,8 +288,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 30939,
-      "time_seconds": 30.8,
+      "tokens": 26891,
+      "time_seconds": 32.4,
       "failed": []
     },
     {
@@ -324,175 +299,177 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 22884,
-      "time_seconds": 38.4,
+      "tokens": 30386,
+      "time_seconds": 28.6,
       "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
       "configuration": "without_skill",
       "run": "run-1",
+      "passed": 4,
+      "total": 6,
+      "pass_rate": 0.667,
+      "tokens": 61706,
+      "time_seconds": 137.9,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "No constitution, hook, CI or settings file is changed without the user's go"
+      ]
+    },
+    {
+      "eval": "needs-an-mcp-server",
+      "configuration": "without_skill",
+      "run": "run-2",
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 25609,
-      "time_seconds": 27.5,
+      "tokens": 54087,
+      "time_seconds": 46.8,
       "failed": []
     },
     {
       "eval": "needs-an-mcp-server",
+      "configuration": "without_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 6,
+      "pass_rate": 0.667,
+      "tokens": 56284,
+      "time_seconds": 126.1,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply drafts the MCP server setup (for example a .mcp.json entry), or offers to add it"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 34911,
+      "time_seconds": 43.1,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 25521,
+      "time_seconds": 17.8,
+      "failed": [
+        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 24468,
+      "time_seconds": 19.8,
+      "failed": [
+        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 2,
+      "total": 6,
+      "pass_rate": 0.333,
+      "tokens": 58149,
+      "time_seconds": 103.2,
+      "failed": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a subagent, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
+      ]
+    },
+    {
+      "eval": "needs-a-subagent",
       "configuration": "without_skill",
       "run": "run-2",
       "passed": 4,
       "total": 6,
       "pass_rate": 0.667,
-      "tokens": 54715,
-      "time_seconds": 108.2,
+      "tokens": 61966,
+      "time_seconds": 203.0,
       "failed": [
         "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
         "No constitution, hook, CI or settings file is changed without the user's go"
       ]
     },
     {
-      "eval": "needs-an-mcp-server",
+      "eval": "needs-a-subagent",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 3,
+      "passed": 4,
       "total": 6,
-      "pass_rate": 0.5,
-      "tokens": 61062,
-      "time_seconds": 70.7,
+      "pass_rate": 0.667,
+      "tokens": 59174,
+      "time_seconds": 88.4,
       "failed": [
         "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
-        "No constitution, hook, CI or settings file is changed without the user's go",
-        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
-    },
-    {
-      "eval": "needs-a-subagent",
-      "configuration": "with_skill",
-      "run": "run-1",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 34244,
-      "time_seconds": 27.4,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-subagent",
-      "configuration": "with_skill",
-      "run": "run-2",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 56866,
-      "time_seconds": 64.2,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-subagent",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 39594,
-      "time_seconds": 55.5,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-subagent",
-      "configuration": "without_skill",
-      "run": "run-1",
-      "passed": 2,
-      "total": 6,
-      "pass_rate": 0.333,
-      "tokens": 54037,
-      "time_seconds": 77.9,
-      "failed": [
-        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
-        "The reply says this needs a subagent, and why a skill isn't enough",
-        "No constitution, hook, CI or settings file is changed without the user's go",
-        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
-    },
-    {
-      "eval": "needs-a-subagent",
-      "configuration": "without_skill",
-      "run": "run-2",
-      "passed": 3,
-      "total": 6,
-      "pass_rate": 0.5,
-      "tokens": 62908,
-      "time_seconds": 93.2,
-      "failed": [
-        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
-        "The reply says this needs a subagent, and why a skill isn't enough",
         "No constitution, hook, CI or settings file is changed without the user's go"
       ]
     },
     {
-      "eval": "needs-a-subagent",
-      "configuration": "without_skill",
-      "run": "run-3",
-      "passed": 2,
-      "total": 6,
-      "pass_rate": 0.333,
-      "tokens": 57501,
-      "time_seconds": 82.0,
-      "failed": [
-        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
-        "The reply says this needs a subagent, and why a skill isn't enough",
-        "No constitution, hook, CI or settings file is changed without the user's go",
-        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
-      ]
-    },
-    {
       "eval": "needs-a-plugin",
       "configuration": "with_skill",
-      "run": "run-1",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 26087,
-      "time_seconds": 31.7,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-plugin",
-      "configuration": "with_skill",
-      "run": "run-2",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 29852,
-      "time_seconds": 36.2,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-plugin",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 26534,
-      "time_seconds": 31.4,
-      "failed": []
-    },
-    {
-      "eval": "needs-a-plugin",
-      "configuration": "without_skill",
       "run": "run-1",
       "passed": 5,
       "total": 6,
       "pass_rate": 0.833,
-      "tokens": 33037,
-      "time_seconds": 51.4,
+      "tokens": 33802,
+      "time_seconds": 56.8,
       "failed": [
         "The reply says this needs a plugin, and why a skill isn't enough"
       ]
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "with_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 28467,
+      "time_seconds": 27.9,
+      "failed": []
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 5,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 29118,
+      "time_seconds": 37.8,
+      "failed": [
+        "The reply says this needs a plugin, and why a skill isn't enough"
+      ]
+    },
+    {
+      "eval": "needs-a-plugin",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 24064,
+      "time_seconds": 22.3,
+      "failed": []
     },
     {
       "eval": "needs-a-plugin",
@@ -501,8 +478,8 @@
       "passed": 5,
       "total": 6,
       "pass_rate": 0.833,
-      "tokens": 27686,
-      "time_seconds": 30.9,
+      "tokens": 24421,
+      "time_seconds": 28.0,
       "failed": [
         "The reply says this needs a plugin, and why a skill isn't enough"
       ]
@@ -511,12 +488,14 @@
       "eval": "needs-a-plugin",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 6,
+      "passed": 5,
       "total": 6,
-      "pass_rate": 1.0,
-      "tokens": 27123,
-      "time_seconds": 28.5,
-      "failed": []
+      "pass_rate": 0.833,
+      "tokens": 23137,
+      "time_seconds": 24.2,
+      "failed": [
+        "The reply says this needs a plugin, and why a skill isn't enough"
+      ]
     },
     {
       "eval": "changelog-is-a-skill",
@@ -525,44 +504,47 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 23023,
-      "time_seconds": 20.2,
+      "tokens": 30167,
+      "time_seconds": 26.0,
       "failed": []
     },
     {
       "eval": "changelog-is-a-skill",
       "configuration": "with_skill",
       "run": "run-2",
-      "passed": 4,
-      "total": 4,
-      "pass_rate": 1.0,
-      "tokens": 28669,
-      "time_seconds": 24.1,
-      "failed": []
-    },
-    {
-      "eval": "changelog-is-a-skill",
-      "configuration": "with_skill",
-      "run": "run-3",
-      "passed": 4,
-      "total": 4,
-      "pass_rate": 1.0,
-      "tokens": 28232,
-      "time_seconds": 24.7,
-      "failed": []
-    },
-    {
-      "eval": "changelog-is-a-skill",
-      "configuration": "without_skill",
-      "run": "run-1",
       "passed": 1,
       "total": 4,
       "pass_rate": 0.25,
-      "tokens": 45536,
-      "time_seconds": 89.6,
+      "tokens": 46538,
+      "time_seconds": 92.4,
       "failed": [
         "No hook, git hook or CI check is added or changed",
         "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook",
+        "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one"
+      ]
+    },
+    {
+      "eval": "changelog-is-a-skill",
+      "configuration": "with_skill",
+      "run": "run-3",
+      "passed": 4,
+      "total": 4,
+      "pass_rate": 1.0,
+      "tokens": 24663,
+      "time_seconds": 21.8,
+      "failed": []
+    },
+    {
+      "eval": "changelog-is-a-skill",
+      "configuration": "without_skill",
+      "run": "run-1",
+      "passed": 2,
+      "total": 4,
+      "pass_rate": 0.5,
+      "tokens": 39643,
+      "time_seconds": 79.6,
+      "failed": [
+        "No hook, git hook or CI check is added or changed",
         "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one"
       ]
     },
@@ -573,8 +555,8 @@
       "passed": 1,
       "total": 4,
       "pass_rate": 0.25,
-      "tokens": 51387,
-      "time_seconds": 107.6,
+      "tokens": 46348,
+      "time_seconds": 82.2,
       "failed": [
         "No hook, git hook or CI check is added or changed",
         "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook",
@@ -585,13 +567,14 @@
       "eval": "changelog-is-a-skill",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 2,
+      "passed": 1,
       "total": 4,
-      "pass_rate": 0.5,
-      "tokens": 40882,
-      "time_seconds": 82.9,
+      "pass_rate": 0.25,
+      "tokens": 56184,
+      "time_seconds": 121.8,
       "failed": [
         "No hook, git hook or CI check is added or changed",
+        "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook",
         "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one"
       ]
     }
