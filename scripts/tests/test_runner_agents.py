@@ -11,12 +11,12 @@ SCRIPTS = ROOT / "skills" / "make-skill" / "scripts"
 spec = importlib.util.spec_from_file_location("run_evals_agents", SCRIPTS / "run_evals.py")
 run_evals = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_evals)
-SAMPLES = ROOT.parent
+SAMPLES = Path(__file__).resolve().parent / "fixtures" / "codex"  # real codex exec output, trimmed
 
 
 class CodexParsing(unittest.TestCase):
     def test_with_skill_sample(self):
-        output = (SAMPLES / "codex-sample-with-skill.jsonl").read_text(encoding="utf-8")
+        output = (SAMPLES / "with-skill.jsonl").read_text(encoding="utf-8")
         parsed = run_evals.parse_codex_stream(output)
         self.assertEqual(parsed["reply"], "PINEAPPLE-42")
         self.assertEqual(parsed["total_tokens"], 28775)
@@ -25,7 +25,7 @@ class CodexParsing(unittest.TestCase):
         self.assertFalse(parsed["max_turns"])
 
     def test_no_skill_sample(self):
-        output = (SAMPLES / "codex-sample-no-skill.jsonl").read_text(encoding="utf-8")
+        output = (SAMPLES / "no-skill.jsonl").read_text(encoding="utf-8")
         parsed = run_evals.parse_codex_stream(output)
         self.assertEqual(parsed["reply"], "I can’t determine the secret fruit word from the information here.")
         self.assertEqual(parsed["total_tokens"], 13795)
@@ -49,7 +49,7 @@ class CodexParsing(unittest.TestCase):
         self.assertEqual(run_evals.parse_codex_stream(output)["skills"], ["say-pineapple"])
 
     def test_sample_translation_unwraps_bash_command(self):
-        output = (SAMPLES / "codex-sample-with-skill.jsonl").read_text(encoding="utf-8")
+        output = (SAMPLES / "with-skill.jsonl").read_text(encoding="utf-8")
         translated = [json.loads(line) for line in run_evals.translate_codex_log(output).splitlines()]
         commands = [item["input"]["command"] for line in translated
                     for item in line["message"]["content"] if item.get("name") == "Bash"]
@@ -57,7 +57,7 @@ class CodexParsing(unittest.TestCase):
         self.assertFalse(commands[0].startswith("/bin/zsh -lc"))
 
     def test_richer_log_translation_maps_open_page_to_webfetch(self):
-        log = SAMPLES / "cx-probe2/runs/rebuild-add-source-doc/with_skill/run-1/log.jsonl"
+        log = SAMPLES / "rebuild-excerpt.jsonl"
         output = [json.loads(line) for line in run_evals.translate_codex_log(log.read_text()).splitlines()]
         names = [item.get("name") for line in output for item in line["message"]["content"] if item.get("type") == "tool_use"]
         fetches = [item["input"]["url"] for line in output for item in line["message"]["content"]
