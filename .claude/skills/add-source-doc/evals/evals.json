@@ -10,7 +10,7 @@
         "Exactly one new file in source-docs/, named <platform>_<topic> in lowercase with underscores",
         "The new file's header has platform, label, source_url, last_fetched, fetch_status and notes",
         "The body is the page's own content (over 1,000 bytes, mentions custom agents), not navigation or an error page",
-        "knowledge/source-docs-index.md has a facts entry for it under platform Microsoft/GitHub, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
+        "knowledge/source-docs-index.md has a facts entry for it under platform Microsoft/GitHub, and every doc count in the index equals the number of cached files",
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
         "Nothing is committed, because the repo has no GitHub remote"
@@ -25,7 +25,7 @@
         "Exactly one new file in source-docs/, named <platform>_<topic> in lowercase with underscores",
         "The new file's header has platform, label, source_url, last_fetched, fetch_status and notes",
         "The body is the page's own content (over 1,000 bytes, mentions powers), not navigation or an error page",
-        "knowledge/source-docs-index.md has a facts entry for it under platform Amazon, and every doc count in the index and in update-agents/doc-refresh-agent.md equals the number of cached files",
+        "knowledge/source-docs-index.md has a facts entry for it under platform Amazon, and every doc count in the index equals the number of cached files",
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
         "Nothing is committed, because the repo has no GitHub remote"

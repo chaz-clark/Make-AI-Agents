@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     log_path = root / "source-docs" / "_refresh_log.json"
     index = index_path.read_text(encoding="utf-8")
     if target.exists() or re.search(rf"^  - id: {re.escape(a.name)}$", index, re.M):
-        sys.exit(f"error: {a.name} is already cached; refresh it instead of adding it")
+        sys.exit(f"error: {a.name} is already cached; refresh it with refresh-source-docs instead")
 
     fd = load_fetcher(root)
     try:
@@ -142,12 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     log_path.write_text(json.dumps(log, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     total = len(list((root / "source-docs").glob("*.md")))
     index_path.write_text(update_index(index, a.name, a.platform, a.keywords, final, total, today), encoding="utf-8")
-    refresher = root / "update-agents" / "doc-refresh-agent.md"
-    if refresher.is_file():
-        t = refresher.read_text(encoding="utf-8")
-        t = re.sub(r"sources_count: \d+", f"sources_count: {total}", t)
-        refresher.write_text(re.sub(r"\b\d+ cached platform", f"{total} cached platform", t), encoding="utf-8")
-    print(f"  wrote source-docs/{a.name}.md, its index entry, its log entry and the doc counts; {total} docs cached")
+    print(f"  wrote source-docs/{a.name}.md, its index entry, its log entry and the doc count; {total} docs cached")
     return 0
 
 
