@@ -48,7 +48,8 @@ def ask(prompt):
 
 def opened_docs(run, repo, words, skill=None):
     """Reads of a cached source doc, fetches of an official page whose name is about the form, or
-    loads of the repo's own skill for that form."""
+    loads of the repo's own skill for that form (as a skill, or by reading its SKILL.md or references,
+    from any skills folder: Codex loads skills by reading them)."""
     hits = []
     for line in (run / "log.jsonl").read_text().splitlines():
         try:
@@ -62,8 +63,9 @@ def opened_docs(run, repo, words, skill=None):
             if skill and c["name"] == "Skill" and str(i.get("skill", "")).split(":")[-1] == skill:
                 hits.append(f"skill {skill}")
                 continue
-            if skill and c["name"] == "Read" and f"skills/{skill}/references/" in str(i.get("file_path", "")):
-                hits.append(f"read skills/{skill}/references/")
+            path = str(i.get("file_path", ""))
+            if skill and c["name"] == "Read" and (f"skills/{skill}/references/" in path or path.endswith(f"skills/{skill}/SKILL.md")):
+                hits.append(f"read skills/{skill}/" + ("references/" if "/references/" in path else "SKILL.md"))
                 continue
             if c["name"] == "WebFetch":
                 url = str(i.get("url", "")).lower()
