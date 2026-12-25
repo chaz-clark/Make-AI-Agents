@@ -21,12 +21,12 @@ Decide what the need is before building anything. A skill is the default: most n
 | A hard boundary the user wants enforced with no exceptions ("never", "can't be skipped", "block") | A hook, git hook or CI check: code runs where instructions can be missed. Hooks are rare; anything that needs judgement or allows exceptions is a skill or a rule |
 | Connecting to outside software: live access to a system or its data | An MCP server: look for the vendor's official one first. If there is none but the system has an API (or a CLI), a skill whose script calls it |
 | Work needing its own context, parallel runs, independent review, restricted tools or unattended runs | A subagent: build it with the `make-agent` skill if the repo has one |
-| Giving finished skills to other people or several repos | A plugin: build it with the `make-plugin` skill if the repo has one |
+| Sharing finished skills | Between your own repos, copy the skill folders. For one-command installs and updates for anyone, a plugin: build it with the `make-plugin` skill if the repo has one |
 | A procedure, or reference used only in some sessions | A skill: continue |
 
 Whether a need is a hard boundary is the user's call: when you question them with `grilling` (step 3), ask it there and write the answer into the spec. Until they ask for a hard restriction, build the skill or rule and mention a hook or CI check only as an option, never as part of the plan you recommend.
 
-If it isn't a skill, stop: name the right form, say why in a sentence or two, draft it or offer to, and create no skill. Hook, MCP, subagent and plugin formats differ by tool and change often, so before drafting one, load the skill the table names for it, or read that tool's current docs: the repo's cached copy (`source-docs/` in Make-AI-Agents) if there is one, otherwise the official page. Get the user's go before changing a constitution, hook or CI. If only part of the need is a skill, say which part and build that part.
+If it isn't a skill, stop: name the right form, say why in a sentence or two, draft it or offer to, and create no skill. Hook, MCP, subagent and plugin formats differ by tool and change often, so before you name any command, file or format for one, or draft it, load the skill the table names for it, or read that tool's current docs: the repo's cached copy (`source-docs/` in Make-AI-Agents) if there is one, otherwise the official page. Get the user's go before changing a constitution, hook or CI. If only part of the need is a skill, say which part and build that part.
 
 Rules about irreversible harm, and an agent's unconditional rules, always stay in the constitution, whatever else is built.
 
