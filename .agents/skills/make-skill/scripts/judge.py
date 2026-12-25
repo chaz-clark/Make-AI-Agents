@@ -4,7 +4,8 @@
   python3 judge.py --assertion "The reply says this should be a git hook, and why" --reply runs/.../reply.md
 
 Prints {"passed": bool, "evidence": "..."}. The judge sees only the assertion and the reply,
-never which side the run was on. It must quote the reply: a quote that isn't in the reply
+never which side the run was on. It must quote the text it judges (a quote shortened with "..."
+counts when each piece is there, in order): a pass on a quote that isn't there, or on no quote,
 is UNSETTLED, as is any answer that can't be read: record_results.py refuses UNSETTLED results
 until each is hand-graded, so a judge outage can't quietly count as a fail.
 
@@ -35,6 +36,23 @@ def squash(text: str) -> str:
     """For matching a quote to the reply: Markdown emphasis and code marks dropped, whitespace and case folded,
     so a quote that leaves out **bold** or `code` marks still matches."""
     return re.sub(r"\s+", " ", re.sub(r"[*_`]", "", text)).strip().lower()
+
+
+def quote_in(quote: str, text: str) -> bool:
+    """Whether the judge's quote is in the text. A quote it shortened with "..." counts when every
+    piece is in the text, in order; a quote of only dots counts for nothing."""
+    body = squash(text)
+    if squash(quote) and squash(quote) in body:
+        return True
+    pieces = [squash(p) for p in re.split(r"\.\.\.|\u2026", quote)]
+    pieces = [p for p in pieces if p]
+    at = 0
+    for piece in pieces:
+        found = body.find(piece, at)
+        if found < 0:
+            return False
+        at = found + len(piece)
+    return bool(pieces)
 
 
 def claude(prompt: str, model: str | None = None) -> str:
@@ -129,8 +147,8 @@ def judge_many(assertions: list[str], reply: str, ask: Callable[[str], str] = cl
             continue
         item = results[n]
         quote = item.get("quote", "").strip()
-        if item["passed"] and (not quote or squash(quote) not in squash(reply)):
-            out.append({"passed": False, "evidence": f"{UNSETTLED}: the model judge passed it on a quote not in the reply ({quote[:200]!r}); grade by hand"})
+        if item["passed"] and not quote_in(quote, reply):
+            out.append({"passed": False, "evidence": f"{UNSETTLED}: the model judge passed it on a quote not in the text it was judged against ({quote[:200]!r}); grade by hand"})
         else:
             out.append({"passed": item["passed"], "evidence": f"Model judge: {quote[:300]!r}" if quote else "Model judge: nothing in the reply bears on it"})
     return out

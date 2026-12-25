@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -277,6 +278,31 @@ def check_agents_md(root: Path, skills: list[str]) -> tuple[list[str], list[str]
     return errs, warns
 
 
+def check_judged(root: Path, skill_dirs: list[Path]) -> tuple[list[str], list[str]]:
+    """Judge-graded assertions a case doesn't declare under "judged", found before any test runs by
+    make-skill's runner (each grader on a run where the agent did nothing, with a stand-in judge). Tests
+    build their repo from the skill's fixture or from a copy of this repo, and nothing records which, so a
+    grader that can't run on the first is tried on the second."""
+    runner = root / "skills" / "make-skill" / "scripts" / "run_evals.py"
+    if not runner.is_file() or os.environ.get("MAKE_SKILL_JUDGED_CHECK"):  # already inside one
+        return [], []
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_evals", runner)
+    run_evals = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("run_evals", run_evals)
+    spec.loader.exec_module(run_evals)
+    errs, warns = [], []
+    for d in skill_dirs:
+        if not (d / "evals" / "grade.py").is_file():
+            continue
+        e, w = run_evals.judged_coverage(d)
+        if w:
+            e, w = run_evals.judged_coverage(d, base=root)
+        errs += [f"skills/{d.name}: {m}" for m in e]
+        warns += [f"skills/{d.name}: {m}" for m in w]
+    return errs, warns
+
+
 def run(root: Path, release: bool = False) -> tuple[list[str], list[str]]:
     skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir()) if (root / "skills").is_dir() else []
     errs: list[str] = []
@@ -291,7 +317,8 @@ def run(root: Path, release: bool = False) -> tuple[list[str], list[str]]:
     e, w = check_pending(root, skill_dirs, release)
     errs += e
     warns = w + warns + check_refs.warnings(root)
-    return errs, warns
+    e, w = check_judged(root, skill_dirs)
+    return errs + e, warns + w
 
 
 def main(argv: list[str] | None = None) -> int:

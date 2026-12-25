@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -356,6 +357,7 @@ def load_module(path: Path | None, func: str):
     return mod
 
 
+JUDGED_CHECK = "MAKE_SKILL_JUDGED_CHECK"  # set while judged_coverage runs
 JUDGED_BY = re.compile(r"^(Model judge|UNSETTLED: the model judge)")
 
 
@@ -366,6 +368,62 @@ def undeclared_judging(result: dict, case: dict) -> dict:
         return {**result, "passed": False, "evidence": "UNSETTLED: graded by the model judge, but evals.json doesn't list this "
                 "assertion under \"judged\" with a reason; check it in code, or add the reason and regrade"}
     return result
+
+
+def judged_coverage(skill_dir: Path, grader_path: Path | None = None,
+                    base: Path | None = None) -> tuple[list[str], list[str]]:
+    """Before any test runs: the judge-graded assertions a case doesn't list under "judged". Each case's
+    grader runs on an empty run (an empty repo, reply and log) with a stand-in for the model judge, so no
+    agent or model is called. The repo is built as a test run's would be (base copy, then evals/fixture.py). It finds
+    the judged assertions a grader reaches on a run where the agent did nothing.
+    Returns (errors, warnings); a grader that can't grade an empty run is a warning."""
+    grader_path = grader_path or skill_dir / "evals" / "grade.py"
+    evals = skill_dir / "evals" / "evals.json"
+    if not grader_path.is_file() or not evals.is_file():
+        return [], []
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import judge  # the module every grader's judge calls go through
+
+    def no_model(*_a, **_k):
+        raise RuntimeError("the grader called the model directly, not through judge_many")
+
+    real, nested = (judge.judge_many, judge.claude), os.environ.get(JUDGED_CHECK)
+    os.environ[JUDGED_CHECK] = "1"  # a grader that runs the repo's own check must not start this one again
+    judge.judge_many = lambda assertions, text, ask=None: [{"passed": True, "evidence": "Model judge: stand-in"}
+                                                           for _ in assertions]
+    judge.claude = no_model
+    errs, warns = [], []
+    try:
+        grader = load_module(grader_path, "grade")
+        fx = skill_dir / "evals" / "fixture.py"
+        fixture = load_module(fx, "build") if fx.is_file() else None
+        with tempfile.TemporaryDirectory() as tmp:
+            for case in json.loads(evals.read_text(encoding="utf-8"))["evals"]:
+                repo, run = Path(tmp) / case["name"] / "repo", Path(tmp) / case["name"] / "run"
+                try:
+                    make_repo(repo, case["name"], base, fixture, skill_dir.name)
+                except Exception:  # noqa: BLE001 - grade an empty repo instead
+                    make_repo(repo, case["name"], None, None, skill_dir.name)
+                write_baseline(repo, run)
+                for f in ("reply.md", "log.jsonl"):
+                    (run / f).write_text("")
+                try:
+                    results = list(grader.grade(case, repo, run))
+                except Exception as e:  # noqa: BLE001 - any grader failure is reported, not raised
+                    warns.append(f"case {case['name']!r}: the grader couldn't grade an empty run ({e!r:.120}), "
+                                 "so its judged assertions weren't checked")
+                    continue
+                for r in results:
+                    if undeclared_judging(r, case) is not r:
+                        errs.append(f"case {case['name']!r}: {r['text'][:80]!r} is graded by the model judge but not "
+                                    'listed under "judged" with a reason; check it in code, or list it')
+    finally:
+        judge.judge_many, judge.claude = real
+        if nested is None:
+            os.environ.pop(JUDGED_CHECK, None)
+    return errs, warns
 
 
 def write_report(out: Path, cases: list[dict], skill: str) -> Path:
@@ -557,7 +615,9 @@ def trigger_runs(a, skill_dir: Path, plugin: Path, fixture, grader=None) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skill", type=Path, required=True, help="the skill's canonical folder")
-    ap.add_argument("--out", type=Path, required=True, help="a scratch folder for the results")
+    ap.add_argument("--out", type=Path, help="a scratch folder for the results")
+    ap.add_argument("--check-judged", action="store_true",
+                    help="only check that every judge-graded assertion is declared under \"judged\"; runs nothing")
     ap.add_argument("--repos", type=Path, help="where the test repos go (default: <out>-repos)")
     ap.add_argument("--base", type=Path, help="a git repo to copy for every run")
     ap.add_argument("--fixture", type=Path, help="a Python file with build(case, repo)")
@@ -580,6 +640,17 @@ def main(argv: list[str] | None = None) -> int:
     skill_dir = a.skill.resolve()
     if not (skill_dir / "SKILL.md").is_file():
         sys.exit(f"error: {a.skill} has no SKILL.md")
+    if a.check_judged:
+        errs, warns = judged_coverage(skill_dir, a.grader.resolve() if a.grader else None,
+                                     a.base.resolve() if a.base else None)
+        for m in warns:
+            print(f"WARN  {m}")
+        for m in errs:
+            print(f"FAIL  {m}")
+        print("judged: " + ("FAILED" if errs else "ok"))
+        return 1 if errs else 0
+    if not a.out:
+        sys.exit("error: --out is required")
     if a.grade_only and (a.triggers or not a.grader):
         sys.exit("error: --grade-only needs --grader, and applies to output runs")
     if not a.base and not a.fixture and not a.grade_only:
