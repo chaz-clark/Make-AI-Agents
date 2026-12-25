@@ -516,7 +516,7 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
         start, limit, timed_out = time.time(), c.get("timeout", a.timeout), False
         try:
             skill_or_plugin = (plugin if side == "with_skill" else None) if a.agent == "claude" else skill_dir
-            p = subprocess.run(build_command(a.agent, c["prompt"], a.tools, a.max_turns, skill_or_plugin, a.model, a.effort),
+            p = subprocess.run(build_command(a.agent, c["prompt"], a.tools, c.get("max_turns", a.max_turns), skill_or_plugin, a.model, a.effort),
                                cwd=repo, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=limit, env=env)
             out = p.stdout
         except subprocess.TimeoutExpired as e:  # graded on what it did, but flagged: the agent was cut off

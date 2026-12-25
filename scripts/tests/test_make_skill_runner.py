@@ -233,10 +233,10 @@ class EndToEnd(Base):
         first = next(self.out.glob("runs/c1/*/run-*"))
         self.assertFalse((first / "grading.json").exists() or (first / "timing.json").exists())
 
-    def test_a_timed_out_run_is_graded_flagged_and_reported_and_a_case_can_set_its_own_limit(self):
+    def test_a_timed_out_run_is_graded_flagged_and_reported_and_a_case_can_set_its_own_limits(self):
         ev = self.skill / "evals" / "evals.json"
         ev.write_text(json.dumps({"evals": [{"id": 1, "name": "c1", "prompt": "do it", "assertions": ["made", "said"],
-                                             "timeout": 1234}]}))
+                                             "timeout": 1234, "max_turns": 7}]}))
         run_evals.git(self.base, "add", "-A")
         g = self.tmp / "g.py"
         g.write_text("def grade(case, repo, run):\n    return [{'text': t, 'passed': True, 'evidence': ''} for t in case['assertions']]\n")
@@ -246,6 +246,7 @@ class EndToEnd(Base):
             if cmd[0] != "claude":
                 return REAL_RUN(cmd, *args, **kw)
             limits.append(kw["timeout"])
+            self.assertEqual(cmd[cmd.index("--max-turns") + 1], "7")
             raise subprocess.TimeoutExpired(cmd, kw["timeout"], output=stream("still waiting on my runs").encode())
         with mock.patch.object(run_evals.subprocess, "run", side_effect=run):
             code, out = self.main("--base", str(self.base), "--grader", str(g), "--runs", "1", "--jobs", "1")
