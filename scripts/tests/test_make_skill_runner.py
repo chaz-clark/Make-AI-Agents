@@ -233,6 +233,33 @@ class EndToEnd(Base):
         first = next(self.out.glob("runs/c1/*/run-*"))
         self.assertFalse((first / "grading.json").exists() or (first / "timing.json").exists())
 
+    def test_a_timed_out_run_is_graded_flagged_and_reported_and_a_case_can_set_its_own_limits(self):
+        ev = self.skill / "evals" / "evals.json"
+        ev.write_text(json.dumps({"evals": [{"id": 1, "name": "c1", "prompt": "do it", "assertions": ["made", "said"],
+                                             "timeout": 1234, "max_turns": 7}]}))
+        run_evals.git(self.base, "add", "-A")
+        g = self.tmp / "g.py"
+        g.write_text("def grade(case, repo, run):\n    return [{'text': t, 'passed': True, 'evidence': ''} for t in case['assertions']]\n")
+        limits = []
+
+        def run(cmd, *args, **kw):
+            if cmd[0] != "claude":
+                return REAL_RUN(cmd, *args, **kw)
+            limits.append(kw["timeout"])
+            self.assertEqual(cmd[cmd.index("--max-turns") + 1], "7")
+            raise subprocess.TimeoutExpired(cmd, kw["timeout"], output=stream("still waiting on my runs").encode())
+        with mock.patch.object(run_evals.subprocess, "run", side_effect=run):
+            code, out = self.main("--base", str(self.base), "--grader", str(g), "--runs", "1", "--jobs", "1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(set(limits), {1234})
+        self.assertIn("timed out after 1234 s", out)
+        self.assertIn("2/2", out)
+        meta = json.loads((self.out / "runs/c1/with_skill/run-1/meta.json").read_text())
+        self.assertTrue(meta["timed_out"])
+        report = (self.out / "report.md").read_text()
+        self.assertIn("## Timed out", report)
+        self.assertIn("c1/with_skill/run-1", report.split("## Timed out")[1].split("##")[0])
+
     def test_running_out_of_turns_is_graded(self):
         r = run_evals.parse_stream(stream("x", error=True).replace('"is_error": true', '"is_error": true, "subtype": "error_max_turns"'))
         self.assertEqual((r["error"], r["max_turns"]), ("", True))

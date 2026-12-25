@@ -90,7 +90,7 @@ Follow [references/testing.md](references/testing.md): at least three prompts, t
 
 Read the runs themselves as well as the scores, and the doubtful results on both sides before hand-grading any. Fix what they show; if that changes the skill, review the change and rerun: a changed skill needs fresh results. If the skill doesn't beat the baseline on quality, cost or consistency, tell the user and recommend dropping it.
 
-The runs take a while; wait for them. Before you reply, every test run you started has finished and its results are read, because nothing may come back to you after the reply (in `claude -p`, a scheduled or a CI run, nothing does). If one can't finish here, stop it and treat the skill as a draft (below).
+The runs take a while; wait for them. Before you reply, every test run you started has finished and its results are read, because nothing may come back to you after the reply (in `claude -p`, a scheduled or a CI run, nothing does). A background task, a scheduled wake-up or a reply saying you'll record the results later is not waiting. If a shell command here has a time limit shorter than the runs, start them in the background and then wait in the foreground: repeat a short command that waits and checks their output (for example `sleep 240; tail -3 <its log>`) until the runner prints its last line (`done:` for test runs, `triggers:` for trigger runs). If one can't finish here, stop it and treat the skill as a draft (below).
 
 If you can't run the tests here, for example because you can't start separate agent runs, the skill is a **draft**. Say so, and give the user the exact step that remains. Never record results from runs that didn't happen.
 

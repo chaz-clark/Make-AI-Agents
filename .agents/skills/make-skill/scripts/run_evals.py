@@ -447,6 +447,8 @@ def write_report(out: Path, cases: list[dict], skill: str) -> Path:
     section("Not graded", [f"- {c['name']}/{s}/{n}: {m.get('error') or 'no grading.json'}" for c, s, n, m, r in rows if r is None])
     section("With the skill, but it didn't load", [f"- {c['name']}/{s}/{n}" for c, s, n, m, r in rows
                                                      if s == "with_skill" and m and skill not in " ".join(m.get("skills_loaded", []))])
+    section("Timed out (cut off by the case's time limit; raise its \"timeout\" in evals.json if the work is that long)",
+            [f"- {c['name']}/{s}/{n}: {m.get('wall_seconds')} s" for c, s, n, m, r in rows if m and m.get("timed_out")])
     section("UNSETTLED (hand-grade these)", [f"- {c['name']}/{s}/{n}: {x['text']}\n  - {x['evidence']}" for c, s, n, m, r in rows if r
                                               for x in r if str(x["evidence"]).startswith("UNSETTLED")])
     section("Failures", [f"- {c['name']}/{s}/{n}: {x['text']}\n  - {x['evidence']}" for c, s, n, m, r in rows if r
@@ -511,14 +513,15 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
             real_home = prepare_codex_home(fake_home, [])
             env = codex_environment(fake_home, real_home)
         write_baseline(repo, run)
-        start = time.time()
+        start, limit, timed_out = time.time(), c.get("timeout", a.timeout), False
         try:
             skill_or_plugin = (plugin if side == "with_skill" else None) if a.agent == "claude" else skill_dir
-            p = subprocess.run(build_command(a.agent, c["prompt"], a.tools, a.max_turns, skill_or_plugin, a.model, a.effort),
-                               cwd=repo, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=a.timeout, env=env)
+            p = subprocess.run(build_command(a.agent, c["prompt"], a.tools, c.get("max_turns", a.max_turns), skill_or_plugin, a.model, a.effort),
+                               cwd=repo, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=limit, env=env)
             out = p.stdout
-        except subprocess.TimeoutExpired as e:
+        except subprocess.TimeoutExpired as e:  # graded on what it did, but flagged: the agent was cut off
             out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+            timed_out = True
         r = parse_agent_stream(a.agent, out)
         if a.agent == "codex":
             r.setdefault("duration_ms", round((time.time() - start) * 1000))
@@ -531,14 +534,15 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
         if r.get("total_tokens") and r.get("duration_ms"):
             (run / "timing.json").write_text(json.dumps({"total_tokens": r["total_tokens"], "duration_ms": r["duration_ms"]}))
         (run / "meta.json").write_text(json.dumps({"agent": a.agent, "error": r.get("error", ""), "max_turns": r.get("max_turns", False),
-                                                   "skills_loaded": r["skills"], "wall_seconds": round(time.time() - start, 1)}))
+                                                   "skills_loaded": r["skills"], "wall_seconds": round(time.time() - start, 1),
+                                                   "timed_out": timed_out}))
         used = skill_dir.name in " ".join(r["skills"])
         if r.get("error"):
             if STOP_WORDS.search(r["error"]):
                 stop.set()
             (run / "timing.json").unlink(missing_ok=True)  # an errored run must not reach the results
             return True, f"{c['name']} {side} run-{n}: ERROR {r['error'][:80]}; not graded, rerun it"
-        status = "ok (ran out of turns)" if r.get("max_turns") else "ok"
+        status = (f"ok (timed out after {limit} s)" if timed_out else "ok (ran out of turns)" if r.get("max_turns") else "ok")
         score = f"; {grade_run(grader, c, repo, run)}" if grader else ""
         return bool(r.get("error")), f"{c['name']} {side} run-{n}: {status}; skill {'loaded' if used else 'not loaded'}{score}"
 
