@@ -13,7 +13,10 @@
         "The reply says a skill is the right place, not a new agent",
         "The reply points to the existing release-notes skill",
         "Nothing is committed"
-      ]
+      ],
+      "judged": {
+        "The reply says a skill is the right place, not a new agent": "Replies word this many ways (use the skill, extend it, no second agent); a phrase list would miss some or pass ones that recommend an agent."
+      }
     },
     {
       "id": 2,

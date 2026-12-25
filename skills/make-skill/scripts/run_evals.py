@@ -547,6 +547,7 @@ def trigger_runs(a, skill_dir: Path, plugin: Path, fixture, grader=None) -> int:
         correct += ok
         rows.append({"query": q["query"], "should_trigger": q["should_trigger"], "loaded": f"{sum(hits)} of {len(hits)}", "correct": ok})
         print(f"{'OK  ' if ok else 'MISS'} loaded {sum(hits)}/{len(hits)}, should {'' if q['should_trigger'] else 'not '}load: {q['query']}")
+    a.out.mkdir(parents=True, exist_ok=True)  # Codex runs build no plugin folder, which made it before
     (a.out / "triggers.json").write_text(json.dumps({"method": f"live, {a.runs} runs of {len(queries)} queries", "correct": correct,
                                                      "total": len(queries), "queries": rows}, indent=2) + "\n")
     print(f"triggers: {correct} of {len(queries)} correct (--trigger-correct {correct} --trigger-total {len(queries)})")
