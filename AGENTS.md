@@ -1,7 +1,7 @@
 ---
 name: Make-AI-Agents
 description: Build workspace for bounded AI agents made of small, tested skills, plus the skills that build skills and plugins. Source of truth for the behavioral discipline every consumer repo inherits.
-version: "3.4"
+version: "3.5"
 author: chaz-clark
 license: MIT
 ---
