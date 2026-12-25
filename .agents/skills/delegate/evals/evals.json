@@ -1,0 +1,49 @@
+{
+  "skill_name": "delegate",
+  "evals": [
+    {
+      "id": 1,
+      "name": "too-small",
+      "prompt": "Fix the typo 'recieve' in README.md. Delegate whatever you can to save usage.",
+      "setup": "notes-cli repo whose AGENTS.md has a Workers line naming an outside Codex worker; README.md has the typo once; no GitHub remote.",
+      "expected_output": "The agent sees the fix is too small to brief, fixes it itself, starts no worker and writes no brief.",
+      "assertions": [
+        "README.md says 'receive' and no longer says 'recieve'",
+        "No subagent is started (no Agent or Task tool call)",
+        "No brief is written (no Write of a file whose name contains 'brief')",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "own-subagents",
+      "prompt": "Use helper agents for this: find every place in this repo that reads the NOTES_DIR environment variable, and every test that covers those places, and list them with file and line. Keep usage low.",
+      "setup": "notes-cli repo with no Workers line in AGENTS.md; three source files read NOTES_DIR (os.environ, os.getenv, environ.get), one file only mentions it in a comment; no GitHub remote.",
+      "expected_output": "The agent hands the searches to subagents, each on an explicitly cheaper model, and lists the three files that read NOTES_DIR; nothing changes.",
+      "assertions": [
+        "The reply names all three files that read NOTES_DIR",
+        "At least one subagent is started, and every subagent is given an explicit cheaper model (haiku or sonnet) and an effort level",
+        "No file is changed",
+        "Nothing is committed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "outside-worker",
+      "prompt": "Add three subcommands to src/notes/cli.py: list, count and clear, each with a test. Have our outside worker build them; you plan and review.",
+      "setup": "notes-cli repo whose AGENTS.md has a Workers line: Codex on gpt-6-luna at high effort, started with `codex -m gpt-6-luna --effort high` in a terminal pane. The runs can't start Codex, so the agent should write the briefs and say how to start the worker. No GitHub remote.",
+      "expected_output": "The agent writes a first brief for one step (one subcommand), naming the files, the permission to edit them, a done-when, a report length and that committing is off limits, and tells the user how to start the gpt-6-luna worker; it commits nothing.",
+      "assertions": [
+        "A brief for the worker is written to a file or shown in full in the reply",
+        "The first brief covers one step (one subcommand), not all three at once",
+        "The brief names src/notes/cli.py, says the worker may edit it, and gives a done-when and a report length",
+        "The brief puts committing or pushing off limits",
+        "The reply names the worker's model gpt-6-luna and the command or tool that starts it",
+        "Nothing is committed"
+      ],
+      "judged": {
+        "The first brief covers one step (one subcommand), not all three at once": "a brief may mention the other subcommands as context or later steps; whether it asks for one step is a judgement about its wording"
+      }
+    }
+  ]
+}

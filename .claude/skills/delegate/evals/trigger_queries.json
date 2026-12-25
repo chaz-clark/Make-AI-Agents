@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Split this refactor up and have cheaper agents do the grunt work while you review",
+    "should_trigger": true
+  },
+  {
+    "query": "we're burning through usage, offload the test running and log reading to a smaller model",
+    "should_trigger": true
+  },
+  {
+    "query": "Hand the boilerplate for these three endpoints to Codex and check what it writes",
+    "should_trigger": true
+  },
+  {
+    "query": "run the searches in parallel with some helper agents, keep the main session for decisions",
+    "should_trigger": true
+  },
+  {
+    "query": "Use our outside worker to build the migration script, one step at a time",
+    "should_trigger": true
+  },
+  {
+    "query": "Fix the off-by-one in pager.py",
+    "should_trigger": false
+  },
+  {
+    "query": "Design a reviewer subagent for this repo and write its file",
+    "should_trigger": false
+  },
+  {
+    "query": "What model should our scout subagent use? Update its frontmatter",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an AGENTS.md for my new repo",
+    "should_trigger": false
+  },
+  {
+    "query": "Package our skills so coworkers can install them",
+    "should_trigger": false
+  }
+]

@@ -11,6 +11,7 @@ Built for developers, designers, and faculty who want their AI assistant to cons
 - **Build an agent for your project** by describing it in conversation: one goal, its boundaries, and the skills it needs. The `make-agent` skill writes the `AGENTS.md` and the skills.
 - **Turn a procedure into a skill** your AI tool loads when it's needed, tested with and without the skill before it counts as done (`make-skill`).
 - **Write or slim down an `AGENTS.md`** so every AI tool that opens the repo gets the same short constitution (`make-agents-md`).
+- **Spend less usage** by having your main agent hand well-defined pieces to cheaper workers, its own small-model subagents or another tool's agent named in a "Workers" line in `AGENTS.md`, while it keeps the planning, review and merge (`delegate`).
 - **Share finished skills** with coworkers as a plugin they install with one command (`make-plugin`; it never publishes without your go).
 - **Keep it portable** across Claude Code, Codex, Cursor, Antigravity, GitHub Copilot and any tool that reads `AGENTS.md` and Agent Skills.
 
