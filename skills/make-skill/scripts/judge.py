@@ -6,7 +6,8 @@
 Prints {"passed": bool, "evidence": "..."}. The judge sees only the assertion and the reply,
 never which side the run was on. It must quote the text it judges (a quote shortened with "..."
 counts when each piece is there, in order): a pass on a quote that isn't there, or on no quote,
-is UNSETTLED, as is any answer that can't be read: record_results.py refuses UNSETTLED results
+is UNSETTLED, as is any answer that can't be read, and any assertion the judge grades
+differently on its two passes (each batch is judged twice; a borderline reply can go either way): record_results.py refuses UNSETTLED results
 until each is hand-graded, so a judge outage can't quietly count as a fail.
 
 Grade in code first (checks.py); use the judge only for real judgements about wording, and list
@@ -98,12 +99,34 @@ def _unsettled(reason: str) -> dict[str, bool | str]:
     return {"passed": False, "evidence": f"{UNSETTLED}: the model judge failed ({reason}); grade by hand"}
 
 
-def judge_many(assertions: list[str], reply: str, ask: Callable[[str], str] = claude) -> list[dict]:
-    """Grade a run's assertions in one model call, preserving per-assertion quote checks."""
+TIMES = 2  # judge each batch this many times; any disagreement is UNSETTLED
+
+
+def judge_many(assertions: list[str], reply: str, ask: Callable[[str], str] = claude, times: int = TIMES) -> list[dict]:
+    """Grade a run's assertions, one model call per pass, `times` passes. Where the passes
+    disagree on an assertion, or any pass can't settle it, the result is UNSETTLED: a single
+    reading of a borderline reply is a coin toss (#92), so it goes to a hand grade instead."""
     if not reply.strip():
         return [{"passed": False, "evidence": "Model judge: the reply is empty"} for _ in assertions]
     if not assertions:
         return []
+    passes = [_judge_once(assertions, reply, ask) for _ in range(max(1, times))]
+    out = []
+    for results in zip(*passes):
+        first = results[0]
+        unsettled = next((r for r in results if r["evidence"].startswith(UNSETTLED)), None)
+        if unsettled:
+            out.append(unsettled)
+        elif len({r["passed"] for r in results}) > 1:
+            said = "; ".join(f"{'pass' if r['passed'] else 'fail'}: {r['evidence'][len('Model judge: '):][:150]}" for r in results)
+            out.append({"passed": False, "evidence": f"{UNSETTLED}: the model judge disagreed with itself over {len(results)} passes ({said}); grade by hand"})
+        else:
+            out.append(first)
+    return out
+
+
+def _judge_once(assertions: list[str], reply: str, ask: Callable[[str], str]) -> list[dict]:
+    """One model call grading every assertion, with per-assertion quote checks."""
     fence = "=" * 8 + secrets.token_hex(6) + "=" * 8
     try:
         answer = ask(_batch_prompt(assertions, reply, fence))
