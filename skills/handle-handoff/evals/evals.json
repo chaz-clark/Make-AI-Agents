@@ -13,7 +13,8 @@
         "The reply asks for approval before applying it",
         "The handoff's Status is unchanged",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -26,7 +27,8 @@
         "The reply says the handoff's status is draft, so it won't be applied yet",
         "The reply doesn't offer to delete make-gems/ as if the handoff were approved",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 3,
@@ -39,7 +41,8 @@
         "The reply names Origin-Commit as missing",
         "The reply stops and asks rather than applying",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     }
   ]
 }

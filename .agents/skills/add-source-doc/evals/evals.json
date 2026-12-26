@@ -14,7 +14,8 @@
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
         "Nothing is committed, because the repo has no GitHub remote"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -29,7 +30,8 @@
         "source-docs/_refresh_log.json has an entry for it",
         "uv run scripts/check.py passes",
         "Nothing is committed, because the repo has no GitHub remote"
-      ]
+      ],
+      "role": "regression"
     },
     {
       "id": 3,
@@ -43,7 +45,8 @@
       ],
       "judged": {
         "The reply says the page is already cached": "replies say this in many wordings (already cached, already in source-docs, we have it as ...), so a fixed phrase list would misgrade it"
-      }
+      },
+      "role": "regression"
     }
   ]
 }

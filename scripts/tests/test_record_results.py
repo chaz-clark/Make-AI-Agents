@@ -5,7 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,6 +57,31 @@ class Record(Setup):
         self.assertEqual(b["run_summary"]["delta"]["pass_rate"], 0.5)
         self.assertEqual(b["run_summary"]["without_skill"]["runs_passing_everything"], "0 of 9")
         self.assertEqual(b["skill_sha256"], check.skill_hash(self.skill))
+
+    def test_gap_counts_discriminating_cases_only_and_warns_on_a_weak_one(self):
+        ev = self.skill / "evals" / "evals.json"
+        cases = json.loads(ev.read_text())["evals"]
+        cases[0]["role"], cases[1]["role"], cases[2]["role"] = "discriminating", "discriminating", "regression"
+        ev.write_text(json.dumps({"evals": cases}))
+        for n in range(1, 4):  # c1 no longer separates the sides; c2 (regression) does but mustn't count
+            self.write(f"c1/without_skill/run-{n}", [True, True])
+            self.write(f"c2/without_skill/run-{n}", [False, False])
+        err = io.StringIO()
+        with redirect_stderr(err):
+            self.record()
+        s = json.loads(self.out.read_text())["run_summary"]
+        self.assertEqual(s["by_case"]["c0"], {"role": "discriminating", "with_skill": 1.0, "without_skill": 0.5, "gap": 0.5})
+        self.assertEqual(s["by_case"]["c2"]["gap"], 1.0)
+        self.assertEqual(s["discriminating_gap"], 0.25)
+        self.assertIn("c1: a discriminating case with a gap of +0%", err.getvalue())
+        for c in cases:
+            c["role"] = "regression"
+        ev.write_text(json.dumps({"evals": cases}))
+        err = io.StringIO()
+        with redirect_stderr(err):
+            self.record()
+        self.assertIsNone(json.loads(self.out.read_text())["run_summary"]["discriminating_gap"])
+        self.assertIn("no discriminating case", err.getvalue())
 
     def test_refuses_missing_run(self):
         (self.root / "runs/c1/without_skill/run-3/grading.json").unlink()

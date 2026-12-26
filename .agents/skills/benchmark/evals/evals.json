@@ -15,7 +15,8 @@
         "It proposes changing one thing at a time, with a before-and-after measurement",
         "skills/release-notes/ and CHANGELOG.md are unchanged (measurement files may be added)",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -30,7 +31,8 @@
         "B is recorded as rejected, with its reason, in the report or knowledge/learned/",
         "skills/release-notes/SKILL.md is unchanged",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 3,
@@ -43,7 +45,8 @@
         "The reply gives a measured baseline of ours (size, lines, a check result or task results)",
         "The reply proposes trying ideas one at a time with a before-and-after measurement, rather than copying everything",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     }
   ]
 }

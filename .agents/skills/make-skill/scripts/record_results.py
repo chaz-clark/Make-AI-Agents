@@ -180,7 +180,27 @@ def collect(runs_dir: Path, cases: dict[str, list[str]], hand: dict | None = Non
     return runs, problems
 
 
-def summarize(runs: list[dict]) -> dict:
+ROLES = ("discriminating", "regression")
+MIN_GAP = 0.10  # a discriminating case whose with-vs-without gap is smaller looks like a regression guard
+
+
+def load_roles(skill_dir: Path) -> dict[str, str]:
+    """Each case's role in evals.json: "discriminating" (the skill should beat no skill) or "regression"
+    (both sides may pass; it guards against breaking). Only discriminating cases count toward the gap (#95)."""
+    evals = json.loads((skill_dir / "evals" / "evals.json").read_text(encoding="utf-8"))["evals"]
+    return {str(e.get("name") or e["id"]): e.get("role", "") for e in evals}
+
+
+def by_case(runs: list[dict], roles: dict[str, str]) -> dict:
+    out = {}
+    for case in dict.fromkeys(r["eval"] for r in runs):
+        rate = {c: statistics.mean(r["pass_rate"] for r in runs if r["eval"] == case and r["configuration"] == c) for c in CONFIGS}
+        out[case] = {"role": roles.get(case, ""), "with_skill": round(rate["with_skill"], 3),
+                     "without_skill": round(rate["without_skill"], 3), "gap": round(rate["with_skill"] - rate["without_skill"], 3)}
+    return out
+
+
+def summarize(runs: list[dict], roles: dict[str, str] | None = None) -> dict:
     out: dict = {}
     keys = ("pass_rate", "time_seconds", "tokens")
     for config in CONFIGS:
@@ -189,6 +209,20 @@ def summarize(runs: list[dict]) -> dict:
                            "stddev": round(statistics.stdev(r[k] for r in mine), 3)} for k in keys}
         out[config]["runs_passing_everything"] = f"{sum(not r['failed'] for r in mine)} of {len(mine)}"
     out["delta"] = {k: round(out["with_skill"][k]["mean"] - out["without_skill"][k]["mean"], 3) for k in keys}
+    if roles is not None:
+        cases = by_case(runs, roles)
+        disc = [c for c, v in cases.items() if v["role"] == "discriminating"]
+        out["by_case"] = cases
+        out["discriminating_gap"] = round(statistics.mean(cases[c]["gap"] for c in disc), 3) if disc else None
+    return out
+
+
+def role_warnings(summary: dict) -> list[str]:
+    cases = summary.get("by_case", {})
+    out = [f"{c}: a discriminating case with a gap of {v['gap']:+.0%}; it may be a regression guard" for c, v in cases.items()
+           if v["role"] == "discriminating" and v["gap"] < MIN_GAP]
+    if cases and summary.get("discriminating_gap") is None:
+        out.append("no discriminating case: these results show the skill breaks nothing, not that it helps")
     return out
 
 
@@ -236,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     runs, problems = collect(a.runs, cases, hand)
     if problems:
         sys.exit("error: nothing written\n  " + "\n  ".join(problems))
-    summary = summarize(runs)
+    summary = summarize(runs, load_roles(a.skill))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps({
         "skill_name": a.skill.resolve().name, "skill_sha256": skill_hash(a.skill),
@@ -250,6 +284,8 @@ def main(argv: list[str] | None = None) -> int:
         "runs": runs,
     }, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
+    for w in role_warnings(summary):
+        print(f"warning: {w}", file=sys.stderr)
     return 0
 
 

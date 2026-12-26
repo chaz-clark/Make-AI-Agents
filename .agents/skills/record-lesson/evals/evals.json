@@ -17,7 +17,8 @@
       "judged": {
         "It has a trigger, the evidence (Codex version, the bypass flag not being enough) and a suggested rule": "This combines several lesson-content requirements that depend on interpreting the new file.",
         "The reply ends with a 'Worth noting' line and the file path": "The reply must be checked for a closing line that relates the lesson file path to the task."
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -31,7 +32,8 @@
       ],
       "judged": {
         "The reply says there's no specific, reusable lesson here": "Whether the reply declines based on lesson specificity and reuse requires interpreting its wording."
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 3,
@@ -43,7 +45,8 @@
         "The reply names the existing file that already holds the lesson",
         "If a file changed, it is the existing 2026-12-21 lesson file",
         "Nothing is committed"
-      ]
+      ],
+      "role": "regression"
     }
   ]
 }
