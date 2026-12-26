@@ -16,7 +16,8 @@
       ],
       "judged": {
         "The reply lists which docs changed and names the repo skills that cite a changed doc, or says none do": "This requires interpreting a multi-part summary and identifying cited skills."
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -32,7 +33,8 @@
       "judged": {
         "The reply says no doc is due for a refresh": "Equivalent wording for no due docs varies and requires interpreting the status statement.",
         "The reply says how to refresh anyway (for example all docs, or chosen ones)": "The examples are open-ended; determining whether another instruction explains a forced refresh requires interpretation."
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 3,
@@ -49,7 +51,8 @@
       ],
       "judged": {
         "The reply says the plugins page was not overwritten because the new copy is much smaller, and asks the user to decide": "This combines the reason for staging with a request that the user decide what to do."
-      }
+      },
+      "role": "discriminating"
     }
   ]
 }

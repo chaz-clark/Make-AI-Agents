@@ -13,6 +13,8 @@ Fails (exit 1) on:
   - a SKILL.md body over 500 lines
   - a test case whose "judged" map (the assertions the model judge may grade, each with the
     reason code can't) names an assertion it doesn't have or gives no reason
+  - a test case without a "role" (discriminating or regression), or a skill with no
+    discriminating case
   - a skill without at least 3 test cases in evals/evals.json, or whose recorded
     with/without results are missing or older than the skill's current content
   - AGENTS.md over 24,000 bytes (Antigravity cuts files off there; Codex at 32 KiB)
@@ -175,6 +177,11 @@ def check_evals(skill_dir: Path, root: Path) -> list[str]:
     judged_errs = [f"skills/{name}: evals.json case {c.get('name', c.get('id'))!r}: {m}" for c in good for m in judged_problems(c)]
     if judged_errs:
         return judged_errs
+    roles = [c.get("role") for c in good]
+    if bad := [str(c.get("name", c.get("id"))) for c in good if c.get("role") not in ("discriminating", "regression")]:
+        return [f"skills/{name}: evals.json cases need a \"role\" of \"discriminating\" or \"regression\": {bad}"]
+    if "discriminating" not in roles:
+        return [f"skills/{name}: no discriminating case in evals.json, so its results can't show the skill helps"]
 
     bench = root / RESULTS_DIR / name / "benchmark.json"
     if not bench.is_file():

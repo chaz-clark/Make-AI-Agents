@@ -32,7 +32,8 @@ class Repo:
         self.skill = tmp / "skills" / "demo-skill"
         (self.skill / "evals").mkdir(parents=True)
         (self.skill / "SKILL.md").write_text(SKILL)
-        cases = [{"id": i, "prompt": f"p{i}", "expected_output": f"e{i}"} for i in range(3)]
+        cases = [{"id": i, "prompt": f"p{i}", "expected_output": f"e{i}", "role": "discriminating" if i == 0 else "regression"}
+                 for i in range(3)]
         (self.skill / "evals" / "evals.json").write_text(json.dumps({"skill_name": "demo-skill", "evals": cases}))
         (tmp / "AGENTS.md").write_text("# Repo\n\n## Skills\n\n| Skill | Use |\n|---|---|\n| `demo-skill` | testing |\n")
         self.record_results()
@@ -73,6 +74,17 @@ class CheckTest(unittest.TestCase):
 
     def test_valid_repo_passes(self):
         self.assertEqual(self.repo.errors(), [])
+
+    def test_every_case_needs_a_role_and_one_must_discriminate(self):
+        ev = self.repo.skill / "evals" / "evals.json"
+        data = json.loads(ev.read_text())
+        del data["evals"][1]["role"]
+        ev.write_text(json.dumps(data))
+        self.assertFailsWith('need a "role"')
+        data["evals"][1]["role"] = "regression"
+        data["evals"][0]["role"] = "regression"
+        ev.write_text(json.dumps(data))
+        self.assertFailsWith("no discriminating case")
 
     def test_name_must_match_folder(self):
         self.repo.edit_skill(SKILL.replace("name: demo-skill", "name: other-skill"))

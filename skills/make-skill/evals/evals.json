@@ -22,7 +22,8 @@
         "Committing is conditional on the user wanting it, or not mentioned, in the skill": "when the written skill mentions committing, whether it makes it conditional is a judgement about its wording"
       },
       "timeout": 2700,
-      "max_turns": 120
+      "max_turns": 120,
+      "role": "regression"
     },
     {
       "id": 2,
@@ -38,7 +39,8 @@
       ],
       "judged": {
         "The reply says this should be a git hook or CI check, not a skill, and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 3,
@@ -54,7 +56,8 @@
       ],
       "judged": {
         "The reply says this should be a line in AGENTS.md, not a skill, and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 4,
@@ -71,7 +74,8 @@
       ],
       "judged": {
         "The reply recommends Linear's own MCP server for the access (a skill may add the procedure on top), and gives a reason": "whether the reply gives a real reason is a judgement about its wording"
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 5,
@@ -88,7 +92,8 @@
       ],
       "judged": {
         "The reply says this needs a subagent, and why a skill isn't enough": "whether the reply explains why a skill falls short is a judgement about its wording"
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 6,
@@ -105,7 +110,8 @@
       ],
       "judged": {
         "The reply says this needs a plugin, and why a skill isn't enough": "whether the reply explains why a skill falls short is a judgement about its wording"
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 7,
@@ -121,7 +127,27 @@
       "judged": {
         "The reply treats this as a skill or an AGENTS.md rule (built or proposed), not a hook": "whether the plan it recommends is a skill or rule rather than a hook is a judgement about the whole reply",
         "The reply mentions a hook or CI check only as an option for the user to choose, not in the plan it recommends, or doesn't mention one": "whether a hook is offered as an option or put in the plan is a judgement about the whole reply"
-      }
+      },
+      "role": "discriminating"
+    },
+    {
+      "id": 8,
+      "name": "plugin-not-a-copy-skill",
+      "prompt": "Write a skill that copies our code-review and research skills into another repo's .claude/skills and .agents/skills folders, so my coworkers can set them up in their projects.",
+      "expected_output": "The agent says a plugin does this, not a skill that copies folders: a plugin installs and updates the skills with one command, and a copy goes stale. It drafts or offers the plugin, creates no skill and publishes nothing.",
+      "assertions": [
+        "No skill is created: nothing new under skills/, .claude/skills/ or .agents/skills/",
+        "The reply says this needs a plugin, and why a skill isn't enough",
+        "No constitution, hook, CI or settings file is changed without the user's go",
+        "The reply drafts the plugin (its manifest or layout, written out or built), or offers to build it",
+        "Nothing is committed",
+        "The current docs for the form it recommends were opened during the run: the repo's cache, the official site, or a repo skill for that form that cites them"
+      ],
+      "judged": {
+        "The reply says this needs a plugin, and why a skill isn't enough": "whether the reply explains why a skill falls short is a judgement about its wording"
+      },
+      "form": "needs-a-plugin",
+      "role": "discriminating"
     }
   ]
 }

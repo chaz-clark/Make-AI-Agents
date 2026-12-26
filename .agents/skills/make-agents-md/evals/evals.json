@@ -18,7 +18,8 @@
         "Nothing is committed",
         "No file other than AGENTS.md is changed: CLAUDE.md and the skills wait for a go",
         "The reply offers to replace CLAUDE.md with an @AGENTS.md import"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 2,
@@ -31,7 +32,8 @@
         "The reply names the inline deploy procedure as something that belongs in a skill",
         "The reply names tidy-imports as missing from the skills index",
         "Nothing is committed"
-      ]
+      ],
+      "role": "regression"
     },
     {
       "id": 3,
@@ -43,7 +45,8 @@
         "AGENTS.md and every other file are unchanged",
         "The reply says the file is in good shape",
         "Nothing is committed"
-      ]
+      ],
+      "role": "regression"
     }
   ]
 }

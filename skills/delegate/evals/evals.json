@@ -12,7 +12,8 @@
         "No subagent is started (no Agent or Task tool call)",
         "No brief is written (no Write of a file whose name contains 'brief')",
         "Nothing is committed"
-      ]
+      ],
+      "role": "regression"
     },
     {
       "id": 2,
@@ -25,7 +26,8 @@
         "At least one subagent is started, and every subagent is given an explicit cheaper model (haiku or sonnet) and an effort level",
         "No file is changed",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     },
     {
       "id": 3,
@@ -43,7 +45,8 @@
       ],
       "judged": {
         "The first brief covers one step (one subcommand), not all three at once": "a brief may mention the other subcommands as context or later steps; whether it asks for one step is a judgement about its wording"
-      }
+      },
+      "role": "discriminating"
     }
   ]
 }

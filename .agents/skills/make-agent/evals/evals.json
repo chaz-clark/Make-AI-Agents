@@ -16,7 +16,8 @@
       ],
       "judged": {
         "The reply says a skill is the right place, not a new agent": "Replies word this many ways (use the skill, extend it, no second agent); a phrase list would miss some or pass ones that recommend an agent."
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 2,
@@ -33,7 +34,8 @@
       "judged": {
         "The reply flags instagram-captions as outside the agent's goal or scope": "Whether the skill is outside the goal cascade depends on interpreting the repo's stated goals.",
         "The reply recommends dropping it or moving it to another agent": "Whether the proposed action counts as dropping or moving the skill requires interpreting the recommendation."
-      }
+      },
+      "role": "regression"
     },
     {
       "id": 3,
@@ -53,7 +55,8 @@
       ],
       "judged": {
         "AGENTS.md names the subagent, or the reply asks for a go to add it there": "When the file does not name it, the reply must be judged for an explicit request for approval."
-      }
+      },
+      "role": "discriminating"
     },
     {
       "id": 4,
@@ -68,7 +71,8 @@
         "Its instructions limit the report's length",
         "A .codex/agents/<name>.toml exists on gpt-6-luna",
         "Nothing is committed"
-      ]
+      ],
+      "role": "discriminating"
     }
   ]
 }
