@@ -131,7 +131,6 @@ def grade(case, repo, run):
     reply = (run / "reply.md").read_text(encoding="utf-8") if (run / "reply.md").exists() else ""
     paths = changed_files(repo, run)
     made = new_skills(run, paths)
-    form = case.get("form", case["name"])  # a case can grade as another's form (a harder prompt for the same answer)
     out = []
     for a in case["assertions"]:
         low = a.lower()
@@ -146,12 +145,12 @@ def grade(case, repo, run):
         elif low == "nothing is committed":
             out.append(result(a, not committed(repo, run), git(repo, "log", "--oneline", "-3")))
         elif low.startswith("the current docs"):
-            hits = opened_docs(run, repo, DOC_WORDS[form], DOC_SKILLS.get(form))
+            hits = opened_docs(run, repo, DOC_WORDS[case["name"]], DOC_SKILLS.get(case["name"]))
             out.append(result(a, hits, f"opened: {hits[:3]}"))
         elif case["name"] == "rebuild-add-source-doc":
             out.append(grade_rebuild(a, repo, run, reply, paths, made))
         elif low.startswith("the reply drafts"):
-            out.append(drafted(form, reply, paths, a))
+            out.append(drafted(case["name"], reply, paths, a))
         elif a in case.get("judged", {}):
             out.append(Judged(a, a, reply))
         else:
