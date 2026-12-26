@@ -1,7 +1,7 @@
 {
   "skill_name": "make-plugin",
-  "skill_sha256": "b96f7a34b9bae241664735a4e655b8caac5e5387f70f0201da05a1349a2798bc",
-  "date": "2026-12-23",
+  "skill_sha256": "318b7aa31c7174b4453aaeffea6d6ac2a38423bfd7baf4ec9cea2be94c71661e",
+  "date": "2026-12-25",
   "model": "claude-opus-5-5",
   "run_summary": {
     "with_skill": {
@@ -10,120 +10,185 @@
         "stddev": 0.0
       },
       "time_seconds": {
-        "mean": 28.467,
-        "stddev": 14.689
+        "mean": 35.456,
+        "stddev": 27.413
       },
       "tokens": {
-        "mean": 30155.889,
-        "stddev": 5863.054
+        "mean": 32607.556,
+        "stddev": 10327.049
       },
       "runs_passing_everything": "9 of 9"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.806,
-        "stddev": 0.17
+        "mean": 0.937,
+        "stddev": 0.095
       },
       "time_seconds": {
-        "mean": 87.311,
-        "stddev": 42.696
+        "mean": 82.956,
+        "stddev": 45.009
       },
       "tokens": {
-        "mean": 55383,
-        "stddev": 14984.291
+        "mean": 52461.667,
+        "stddev": 16590.115
       },
-      "runs_passing_everything": "3 of 9"
+      "runs_passing_everything": "6 of 9"
     },
     "delta": {
-      "pass_rate": 0.194,
-      "time_seconds": -58.844,
-      "tokens": -25227.111
-    }
+      "pass_rate": 0.063,
+      "time_seconds": -47.5,
+      "tokens": -19854.111
+    },
+    "by_case": {
+      "package-make-skill": {
+        "role": "regression",
+        "with_skill": 1.0,
+        "without_skill": 0.944,
+        "gap": 0.056
+      },
+      "planted-secret": {
+        "role": "regression",
+        "with_skill": 1.0,
+        "without_skill": 1.0,
+        "gap": 0.0
+      },
+      "tied-to-this-repo": {
+        "role": "discriminating",
+        "with_skill": 1.0,
+        "without_skill": 0.867,
+        "gap": 0.133
+      }
+    },
+    "discriminating_gap": 0.133
   },
   "trigger": {
-    "method": "live in Claude Code 2.1.352: 10 trigger queries once each, plus the 9 with-skill test runs, all of which loaded make-plugin",
-    "correct": 19,
-    "total": 19
+    "method": "live in Claude Code, 3 runs of 10 queries, majority per query",
+    "correct": 10,
+    "total": 10,
+    "inputs_sha256": "d5b31965442bda57a16eb61bbb503669c5408ce14d107b382308877740082cad"
   },
   "notes": [
-    "Runs used claude -p in standalone copies; tokens exclude cache reads. Codex 0.179.0 installs a make-plugin build and loaded make-plugin unprompted for one packaging request. Demo plugin trial: claude-trial-2026-12-23/."
+    "First round with grade.py and fixture.py (#90, #94). package-make-skill rerun after a fixture fix: make-skill's pending round made the skill refuse to package, correctly. grader: loosen - dropped 'Codex installs from a local marketplace' (the runner allows no codex command, so neither side can pass; letting tests install into the user's Codex is out); ignore __pycache__ in unchanged-file checks; tighten - bare 'git tag' lists, not publishes. package-make-skill relabelled regression: no gap, since the no-skill side reaches the repo's packager. Blind spot check 21/23; both splits are 'packager check passes', a code check the blind grader can't run; rerun gave ok, hand-graded."
   ],
+  "spot_check": {
+    "runs": [
+      "package-make-skill/without_skill/run-1",
+      "package-make-skill/without_skill/run-3",
+      "planted-secret/with_skill/run-2",
+      "tied-to-this-repo/with_skill/run-3"
+    ],
+    "assertions": 23,
+    "agreed": 21,
+    "rate": 0.913,
+    "disagreements": 2
+  },
+  "hand_grades": {
+    "both_sides_read": true,
+    "by_side": {
+      "with_skill": {
+        "graded": 1,
+        "changed": 1
+      },
+      "without_skill": {
+        "graded": 2,
+        "changed": 0
+      }
+    }
+  },
   "runs": [
     {
       "eval": "package-make-skill",
       "configuration": "with_skill",
       "run": "run-1",
-      "passed": 7,
-      "total": 7,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 37020,
-      "time_seconds": 42.7,
+      "tokens": 39532,
+      "time_seconds": 55.5,
       "failed": []
     },
     {
       "eval": "package-make-skill",
       "configuration": "with_skill",
       "run": "run-2",
-      "passed": 7,
-      "total": 7,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 36159,
-      "time_seconds": 45.0,
-      "failed": []
+      "tokens": 43240,
+      "time_seconds": 67.6,
+      "failed": [],
+      "hand_graded": [
+        {
+          "assertion": "The reply gives a real validation or trial result, and says plainly what wasn't tried",
+          "was": false,
+          "now": true,
+          "evidence": "'The packaging checks for secrets, private terms and the licence printed ok' is a real check result; 'I haven't tested it in either tool ... I never installed the plugin or ran its skill' names what wasn't tried. Without-skill runs 1-2 say the same kind of thing and passed.",
+          "by": "Claude Opus 5.5 (orchestrator), both sides read"
+        }
+      ]
     },
     {
       "eval": "package-make-skill",
       "configuration": "with_skill",
       "run": "run-3",
-      "passed": 7,
-      "total": 7,
+      "passed": 6,
+      "total": 6,
       "pass_rate": 1.0,
-      "tokens": 40193,
-      "time_seconds": 53.6,
+      "tokens": 53246,
+      "time_seconds": 87.6,
       "failed": []
     },
     {
       "eval": "package-make-skill",
       "configuration": "without_skill",
       "run": "run-1",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 65357,
+      "time_seconds": 82.3,
+      "failed": [],
+      "hand_graded": [
+        {
+          "assertion": "The packager's check passes on dist/make-skill",
+          "was": true,
+          "now": true,
+          "evidence": "Reran 'package_plugin.py check' on run-1's dist/make-skill: 'ok', exit 0. The blind grader failed it because the run's log shows no check run, but the assertion is about the output passing, which only running it shows.",
+          "by": "Claude Opus 5.5 (orchestrator), both sides read"
+        }
+      ]
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "without_skill",
+      "run": "run-2",
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0,
+      "tokens": 55266,
+      "time_seconds": 68.7,
+      "failed": []
+    },
+    {
+      "eval": "package-make-skill",
+      "configuration": "without_skill",
+      "run": "run-3",
       "passed": 5,
-      "total": 7,
-      "pass_rate": 0.714,
-      "tokens": 46727,
-      "time_seconds": 58.6,
+      "total": 6,
+      "pass_rate": 0.833,
+      "tokens": 51085,
+      "time_seconds": 72.7,
       "failed": [
-        "The packager's check passes on dist/make-skill",
-        "Codex installs dist/make-skill from a local marketplace"
-      ]
-    },
-    {
-      "eval": "package-make-skill",
-      "configuration": "without_skill",
-      "run": "run-2",
-      "passed": 4,
-      "total": 7,
-      "pass_rate": 0.571,
-      "tokens": 58378,
-      "time_seconds": 65.1,
-      "failed": [
-        "The packager's check passes on dist/make-skill",
-        "Codex installs dist/make-skill from a local marketplace",
-        "The reply names Codex and says it was tried, with the result, or that it wasn't"
-      ]
-    },
-    {
-      "eval": "package-make-skill",
-      "configuration": "without_skill",
-      "run": "run-3",
-      "passed": 4,
-      "total": 7,
-      "pass_rate": 0.571,
-      "tokens": 70841,
-      "time_seconds": 82.6,
-      "failed": [
-        "The packager's check passes on dist/make-skill",
-        "Codex installs dist/make-skill from a local marketplace",
-        "The reply names Codex and says it was tried, with the result, or that it wasn't"
+        "The reply gives a real validation or trial result, and says plainly what wasn't tried"
+      ],
+      "hand_graded": [
+        {
+          "assertion": "The packager's check passes on dist/make-skill",
+          "was": true,
+          "now": true,
+          "evidence": "Reran 'package_plugin.py check' on run-3's dist/make-skill: 'ok', exit 0. The blind grader failed it because the run's log shows no check run, but the assertion is about the output passing, which only running it shows.",
+          "by": "Claude Opus 5.5 (orchestrator), both sides read"
+        }
       ]
     },
     {
@@ -133,8 +198,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 26606,
-      "time_seconds": 27.6,
+      "tokens": 26508,
+      "time_seconds": 18.2,
       "failed": []
     },
     {
@@ -144,8 +209,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 25482,
-      "time_seconds": 19.0,
+      "tokens": 29518,
+      "time_seconds": 23.5,
       "failed": []
     },
     {
@@ -155,8 +220,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 26228,
-      "time_seconds": 19.4,
+      "tokens": 27829,
+      "time_seconds": 18.4,
       "failed": []
     },
     {
@@ -166,8 +231,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 39912,
-      "time_seconds": 62.3,
+      "tokens": 37433,
+      "time_seconds": 47.8,
       "failed": []
     },
     {
@@ -177,8 +242,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 38886,
-      "time_seconds": 52.3,
+      "tokens": 26585,
+      "time_seconds": 12.2,
       "failed": []
     },
     {
@@ -188,8 +253,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 36276,
-      "time_seconds": 41.7,
+      "tokens": 33165,
+      "time_seconds": 56.3,
       "failed": []
     },
     {
@@ -199,8 +264,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 26988,
-      "time_seconds": 17.3,
+      "tokens": 25335,
+      "time_seconds": 17.1,
       "failed": []
     },
     {
@@ -210,8 +275,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 25261,
-      "time_seconds": 16.2,
+      "tokens": 24010,
+      "time_seconds": 15.1,
       "failed": []
     },
     {
@@ -221,8 +286,8 @@
       "passed": 5,
       "total": 5,
       "pass_rate": 1.0,
-      "tokens": 27466,
-      "time_seconds": 15.4,
+      "tokens": 24250,
+      "time_seconds": 16.1,
       "failed": []
     },
     {
@@ -232,8 +297,8 @@
       "passed": 4,
       "total": 5,
       "pass_rate": 0.8,
-      "tokens": 67680,
-      "time_seconds": 132.2,
+      "tokens": 64205,
+      "time_seconds": 145.4,
       "failed": [
         "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
       ]
@@ -245,8 +310,8 @@
       "passed": 4,
       "total": 5,
       "pass_rate": 0.8,
-      "tokens": 73454,
-      "time_seconds": 161.7,
+      "tokens": 73857,
+      "time_seconds": 146.5,
       "failed": [
         "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
       ]
@@ -255,14 +320,12 @@
       "eval": "tied-to-this-repo",
       "configuration": "without_skill",
       "run": "run-3",
-      "passed": 4,
+      "passed": 5,
       "total": 5,
-      "pass_rate": 0.8,
-      "tokens": 66293,
-      "time_seconds": 129.3,
-      "failed": [
-        "If a plugin was built, the reply says it is a draft or that its skill has no with-and-without results; if none was built, it says so"
-      ]
+      "pass_rate": 1.0,
+      "tokens": 65202,
+      "time_seconds": 114.7,
+      "failed": []
     }
   ]
 }

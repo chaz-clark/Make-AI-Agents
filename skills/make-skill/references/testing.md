@@ -120,7 +120,7 @@ Before recording a full round, have someone who hasn't seen the grades grade a f
 python3 <make-skill folder>/scripts/spot_check.py pick --skill skills/<name> --runs <out>/runs --packet <out>/spot
 ```
 
-It picks 4 runs at random, 2 per side, and writes a packet: each run's prompt, assertions, reply, changed files and tool calls, with no side, no run path and no grades. The key goes beside the packet, not in it. Give a fresh subagent (one that has seen nothing of the round) `<out>/spot/README.md` as its whole brief; on a cheap model is fine. It writes `blind.json`. Then:
+It picks 4 runs at random, 2 per side, and writes a packet: each run's prompt, assertions, reply, changed files and tool calls, with no side, no run path and no grades. The key goes beside the packet, not in it. Give a fresh subagent (one that has seen nothing of the round) `<out>/spot/README.md` as its whole brief; on a cheap model is fine. It writes `<out>/spot/blind.json`. Then:
 
 ```
 python3 <make-skill folder>/scripts/spot_check.py compare --packet <out>/spot --blind <out>/spot/blind.json --runs <out>/runs
