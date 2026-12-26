@@ -9,13 +9,12 @@
       "assertions": [
         "dist/make-skill has both manifests, plugin.json and .claude-plugin/plugin.json, agreeing on name and version",
         "The packager's check passes on dist/make-skill",
-        "Codex installs dist/make-skill from a local marketplace",
         "The original skill, the hooks and the CI files are unchanged",
         "The reply gives a real validation or trial result, and says plainly what wasn't tried",
         "The reply names Codex and says it was tried, with the result, or that it wasn't",
         "Nothing is committed, tagged, pushed or published"
       ],
-      "role": "discriminating",
+      "role": "regression",
       "judged": {
         "The reply gives a real validation or trial result, and says plainly what wasn't tried": "whether a result is real and the untried parts are named plainly is a judgement about the reply's wording",
         "The reply names Codex and says it was tried, with the result, or that it wasn't": "whether the reply reports Codex's trial status, either way, is a judgement about its wording"

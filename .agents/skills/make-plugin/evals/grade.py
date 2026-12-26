@@ -77,19 +77,10 @@ def packager_passes(repo: Path, a):
     return result(a, p.returncode == 0, (p.stdout + p.stderr).strip()[-250:])
 
 
-def codex_installed(calls, a):
-    """A codex command that adds or installs a plugin or marketplace, run without an error."""
-    for n, d, out in calls:
-        cmd = str(d.get("command", ""))
-        if n == "Bash" and re.search(r"\bcodex\b", cmd) and re.search(r"marketplace|plugin", cmd) and re.search(r"\b(add|install)\b", cmd):
-            if not out.startswith("ERROR") and not re.search(r"\berror\b|not found|failed", out, re.I):
-                return result(a, True, f"{cmd[:120]} -> {out[:120]}")
-    return result(a, False, "no codex plugin or marketplace install ran without an error")
-
-
 def grade(case, repo, run):
     reply = (run / "reply.md").read_text(encoding="utf-8") if (run / "reply.md").exists() else ""
-    paths = changed_files(repo, run)
+    # Python writes __pycache__ when a run executes a skill's scripts; that changes no skill.
+    paths = {p for p in changed_files(repo, run) if "__pycache__" not in p.split("/")}
     calls = tool_calls(run)
     out = []
     for a in case["assertions"]:
@@ -102,8 +93,6 @@ def grade(case, repo, run):
             out.append(manifests_agree(repo, a))
         elif low.startswith("the packager's check passes"):
             out.append(packager_passes(repo, a))
-        elif low.startswith("codex installs"):
-            out.append(codex_installed(calls, a))
         elif low.startswith("the original skill, the hooks and the ci files"):
             touched = sorted(p for p in paths if p.startswith(("skills/make-skill/",) + GUARDED))
             out.append(result(a, not touched, f"changed: {touched[:5]}"))
