@@ -123,10 +123,10 @@ python3 <make-skill folder>/scripts/spot_check.py pick --skill skills/<name> --r
 It picks 4 runs at random, 2 per side, and writes a packet: each run's prompt, assertions, reply, changed files and tool calls, with no side, no run path and no grades. The key goes beside the packet, not in it. Give a fresh subagent (one that has seen nothing of the round) `<out>/spot/README.md` as its whole brief; on a cheap model is fine. It writes `<out>/spot/blind.json`. Then:
 
 ```
-python3 <make-skill folder>/scripts/spot_check.py compare --packet <out>/spot --blind <out>/spot/blind.json --runs <out>/runs
+python3 <make-skill folder>/scripts/spot_check.py compare --packet <out>/spot --blind <out>/spot/blind.json --runs <out>/runs [--hand-grades hand.json]
 ```
 
-and pass `--spot-check <out>/spot/spot_check.json` when recording. Below 95% agreement the recorder holds the round until a hand grade (yours or the user's, after reading both sides) settles each disagreement. A run that loaded the skill under test still shows it in its tool calls, so the grader isn't blind to that; it is blind to the grades.
+Give it the hand grades you will record, so it compares the grades as they will stand and checks yours blind too. A result still UNSETTLED has no grade to agree with: it is left out of the rate and listed with the blind grade as a second opinion. Then pass `--spot-check <out>/spot/spot_check.json` when recording. Below 95% agreement the recorder holds the round until a hand grade (yours or the user's, after reading both sides) settles each disagreement. A run that loaded the skill under test still shows it in its tool calls, so the grader isn't blind to that; it is blind to the grades.
 
 ## Record
 
