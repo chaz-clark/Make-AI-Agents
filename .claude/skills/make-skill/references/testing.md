@@ -112,6 +112,22 @@ Codex can hide descriptions, so also ask whether the name alone would lead an ag
 
 Triggering depends only on the skill's name, its description and the trigger queries. When none of those changed since the last trigger run, skip it: `record_results.py --reuse-triggers` keeps the earlier trigger results, says they were reused and from when, and refuses if any of the three changed.
 
+## Spot-check the grades blind
+
+Before recording a full round, have someone who hasn't seen the grades grade a few runs:
+
+```
+python3 <make-skill folder>/scripts/spot_check.py pick --skill skills/<name> --runs <out>/runs --packet <out>/spot
+```
+
+It picks 4 runs at random, 2 per side, and writes a packet: each run's prompt, assertions, reply, changed files and tool calls, with no side, no run path and no grades. The key goes beside the packet, not in it. Give a fresh subagent (one that has seen nothing of the round) `<out>/spot/README.md` as its whole brief; on a cheap model is fine. It writes `blind.json`. Then:
+
+```
+python3 <make-skill folder>/scripts/spot_check.py compare --packet <out>/spot --blind <out>/spot/blind.json --runs <out>/runs
+```
+
+and pass `--spot-check <out>/spot/spot_check.json` when recording. Below 95% agreement the recorder holds the round until a hand grade (yours or the user's, after reading both sides) settles each disagreement. A run that loaded the skill under test still shows it in its tool calls, so the grader isn't blind to that; it is blind to the grades.
+
 ## Record
 
 ```
@@ -119,6 +135,7 @@ python3 <make-skill folder>/scripts/record_results.py --skill skills/<name> --ru
   --out skill-evals/<name>/benchmark.json --model <model> \
   --trigger-correct 28 --trigger-total 30 --trigger-method "live, 3 runs of 10 queries" \
   [or --reuse-triggers, when the name, description and trigger queries are unchanged] \
+  --spot-check <out>/spot/spot_check.json \
   [--hand-grades hand.json --both-sides-read] --note "anything a reader needs to judge the numbers"
 ```
 
