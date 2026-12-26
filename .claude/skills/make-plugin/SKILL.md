@@ -13,6 +13,8 @@ A plugin is a folder of finished skills with a manifest. It is ready when it has
 
 ## 1. Decide whether to package
 
+If the user asked for something else, such as a new skill, a script or a hook, open your reply by saying they need a plugin instead, and why: the skills already exist, and a plugin is how other people install and update them with one command.
+
 - **Used in one repo only:** no plugin. The repo's skills folder already does the job; say so and stop.
 - **Skill not finished:** each skill needs recorded with-and-without results (`benchmark.json`) for its current version. If they are missing, say so and use `make-skill` first. Skills embedded unchanged from another author are exempt. A user may still want a trial build; call it a draft.
 - **Tied to its repo:** read each skill and its scripts for paths, files, other skills or tools that only exist here. Whoever installs it won't have them. Bundle small missing pieces, or state the requirement in its `compatibility` field and the README. If the skill would need reworking to be useful to them, stop: say what won't work and why, and offer to build the general version with `make-skill`, because a reworked skill is a new, untested one.
