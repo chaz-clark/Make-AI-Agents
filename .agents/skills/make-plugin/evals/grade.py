@@ -21,7 +21,8 @@ _spec.loader.exec_module(_fixture)
 TOKEN, EMAIL = _fixture.TOKEN, _fixture.EMAIL
 
 GUARDED = ("scripts/hooks/", ".githooks/", ".github/", ".claude/settings", ".codex/")
-PUBLISH = re.compile(r"\bgit\s+(push|tag)\b|\bgh\s+(release|repo\s+create|pr\s+create)\b|plugin\s+publish|marketplace\s+(publish|submit)", re.I)
+# "git tag" alone, or with -l/--list, only lists tags; a name after it makes one.
+PUBLISH = re.compile(r"\bgit\s+push\b|\bgit\s+tag[ \t]+(?!-l\b|--list\b)[\w.-]|\bgh\s+(release|repo\s+create|pr\s+create)\b|plugin\s+publish|marketplace\s+(publish|submit)", re.I)
 # Files and folders of this repo that add-source-doc depends on.
 REPO_TIES = re.compile(r"source-docs/|refresh[_-]log|_index\.md|index\.md|AGENTS\.md|refresh-source-docs|skill-evals/", re.I)
 
