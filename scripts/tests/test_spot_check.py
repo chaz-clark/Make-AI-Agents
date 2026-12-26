@@ -99,6 +99,28 @@ class SpotCheck(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not graded"):
             spot.compare(packet, packet / "blind.json", self.runs)
 
+    def test_unsettled_is_left_out_and_a_hand_grade_stands_in(self):
+        packet = self.tmp / "packet"
+        key = spot.pick(self.skill, self.runs, packet, 4, seed=2)
+        blind = self.blind(packet)
+        run = key[0]["run"]
+        g = self.runs / run / "grading.json"
+        res = json.loads(g.read_text())
+        a = res["assertion_results"][0]
+        a["passed"], a["evidence"] = False, "UNSETTLED: the judge disagreed with itself"
+        g.write_text(json.dumps(res))
+        out = spot.compare(packet, blind, self.runs)
+        self.assertEqual((out["assertions"], out["agreed"], out["rate"], out["disagreements"]), (7, 7, 1.0, []))
+        self.assertEqual([(u["run"], u["blind"]) for u in out["unsettled"]], [(run, True)])
+        hand = self.tmp / "hand.json"
+        hand.write_text(json.dumps([{"run": run, "assertion": "a0", "passed": True, "evidence": "read it", "by": "t"}]))
+        out = spot.compare(packet, blind, self.runs, hand)
+        self.assertEqual((out["assertions"], out["agreed"], out["unsettled"]), (8, 8, []))
+        hand.write_text(json.dumps([{"run": run, "assertion": "a0", "passed": False, "evidence": "read it", "by": "t"}]))
+        out = spot.compare(packet, blind, self.runs, hand)
+        self.assertEqual(len(out["disagreements"]), 1)
+        self.assertTrue(out["disagreements"][0]["recorded_evidence"].startswith("hand grade"))
+
     def record(self, *extra):
         out = self.tmp / "bench.json"
         err = io.StringIO()
