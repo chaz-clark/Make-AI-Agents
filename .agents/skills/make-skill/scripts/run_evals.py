@@ -426,9 +426,28 @@ def judged_coverage(skill_dir: Path, grader_path: Path | None = None,
     return errs, warns
 
 
-def write_report(out: Path, cases: list[dict], skill: str) -> Path:
+def grades(run: Path) -> dict[str, dict]:
+    """A run's results by assertion text, or {} if it isn't graded."""
+    g = run / "grading.json"
+    return {x["text"]: x for x in json.loads(g.read_text())["assertion_results"]} if g.is_file() else {}
+
+
+def regrade_changes(name: str, before: dict, after: dict) -> list[str]:
+    """Every result a regrade changed, both directions: what a grader change needs to show (#93)."""
+    def state(x):
+        return "UNSETTLED" if str(x["evidence"]).startswith("UNSETTLED") else ("pass" if x["passed"] else "fail")
+    out = []
+    for text in sorted(set(before) & set(after)):
+        was, now = state(before[text]), state(after[text])
+        if was != now:
+            out.append(f"- {name}: {was} -> {now}: {text}\n  - now: {str(after[text]['evidence'])[:300]}")
+    return out
+
+
+def write_report(out: Path, cases: list[dict], skill: str, changes: list[str] | None = None) -> Path:
     """<out>/report.md: what a reviewer reads before recording. Scores per side, every failure and
-    every judged result with its evidence, UNSETTLED results, and with-skill runs that didn't load it."""
+    every judged result with its evidence, UNSETTLED results, and with-skill runs that didn't load it.
+    After --grade-only, also every result the regrade changed, in both directions."""
     lines, rows = [f"# Test report: {skill}", ""], []
     for c in cases:
         for side in SIDES:
@@ -444,6 +463,8 @@ def write_report(out: Path, cases: list[dict], skill: str) -> Path:
         lines.append(f"- **{side}**: {len(graded)} graded runs, {perfect} passing everything, mean pass rate {rate:.1%}")
     def section(title, items):
         lines.extend(["", f"## {title}", ""] + (items or ["None."]))
+    if changes is not None:
+        section(f"Changed by regrading ({len(changes)}; list them all in a grader change's PR)", changes)
     section("Not graded", [f"- {c['name']}/{s}/{n}: {m.get('error') or 'no grading.json'}" for c, s, n, m, r in rows if r is None])
     section("With the skill, but it didn't load", [f"- {c['name']}/{s}/{n}" for c, s, n, m, r in rows
                                                      if s == "with_skill" and m and skill not in " ".join(m.get("skills_loaded", []))])
@@ -485,11 +506,15 @@ def output_runs(a, skill_dir: Path, plugin: Path, fixture, grader) -> int:
         cases = [c for c in cases if c["name"] in a.cases]
     jobs = [(c, side, n) for n in range(1, a.runs + 1) for c in cases for side in SIDES]
     if a.grade_only:
+        changes = []
         for c, side, n in jobs:
             run = a.out / "runs" / c["name"] / side / f"run-{n}"
             if (run / "baseline.json").is_file():
+                before = grades(run)
                 print(f"{c['name']} {side} run-{n}: {grade_run(grader, c, Path(baseline(run)['repo']), run)}")
-        print(f"report: {write_report(a.out, cases, skill_dir.name)}")
+                changes += regrade_changes(f"{c['name']}/{side}/run-{n}", before, grades(run))
+        print(f"changed by regrading: {len(changes)}")
+        print(f"report: {write_report(a.out, cases, skill_dir.name, changes)}")
         return 0
     print(f"{len(jobs)} runs: {len(cases)} cases x {len(SIDES)} sides x {a.runs} (agent: {a.agent})", flush=True)
     if a.dry_run:
