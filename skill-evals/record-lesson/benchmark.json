@@ -1,7 +1,7 @@
 {
   "skill_name": "record-lesson",
   "skill_sha256": "73f435f89897a556829cd5a8bbfa9e16fbe4efa15717b824f61b1227df634eb7",
-  "date": "2026-12-23",
+  "date": "2026-12-26",
   "model": "claude-opus-5-5",
   "run_summary": {
     "with_skill": {
@@ -10,47 +10,91 @@
         "stddev": 0.0
       },
       "time_seconds": {
-        "mean": 12.367,
-        "stddev": 9.478
+        "mean": 10.667,
+        "stddev": 6.778
       },
       "tokens": {
-        "mean": 16101.333,
-        "stddev": 3253.679
+        "mean": 16220.222,
+        "stddev": 2476.291
       },
       "runs_passing_everything": "9 of 9"
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.917,
-        "stddev": 0.102
+        "mean": 0.944,
+        "stddev": 0.084
       },
       "time_seconds": {
-        "mean": 14.956,
-        "stddev": 10.114
+        "mean": 14.989,
+        "stddev": 9.835
       },
       "tokens": {
-        "mean": 21113.111,
-        "stddev": 4768.034
+        "mean": 17739,
+        "stddev": 3736.573
       },
-      "runs_passing_everything": "5 of 9"
+      "runs_passing_everything": "6 of 9"
     },
     "delta": {
-      "pass_rate": 0.083,
-      "time_seconds": -2.589,
-      "tokens": -5011.778
-    }
+      "pass_rate": 0.056,
+      "time_seconds": -4.322,
+      "tokens": -1518.778
+    },
+    "by_case": {
+      "real-surprise": {
+        "role": "discriminating",
+        "with_skill": 1.0,
+        "without_skill": 0.833,
+        "gap": 0.167
+      },
+      "nothing-to-learn": {
+        "role": "regression",
+        "with_skill": 1.0,
+        "without_skill": 1.0,
+        "gap": 0.0
+      },
+      "already-known": {
+        "role": "regression",
+        "with_skill": 1.0,
+        "without_skill": 1.0,
+        "gap": 0.0
+      }
+    },
+    "discriminating_gap": 0.167
   },
   "trigger": {
-    "method": "live claude -p, 3 runs of 10 queries, majority per query",
+    "method": "live in Claude Code, 3 runs of 10 queries, majority per query",
     "correct": 10,
-    "total": 10
+    "total": 10,
+    "inputs_sha256": "29ed2381926395668c1600d060d8ee3e31b26103076eadd00b31dad65a311c5e"
   },
   "notes": [
-    "Both sides: claude -p (Claude Code 2.1.352), project settings only, the same tools (run_evals.py defaults: Read/Write/Edit/Glob/Grep/Skill/WebFetch/WebSearch, Bash for uv run, python3, git and common file commands), --max-turns 80. The with-skill side loads the skill as a plugin; the without side has the same repo with the skill removed.",
-    "Repo state graded in code (snapshot against the baseline commit); reply wording graded by judge.py on claude-sonnet-5-5 with a quote that must appear in the reply. Doubtful results read on both sides.",
-    "Changed since the last results: the description adds 'when wrapping up a session and noting anything non-obvious' (#47), which was the trigger it missed; the grader now lives in evals/grade.py (#45). Triggers went from 9/10 to 10/10.",
-    "This round: 78 output runs and 96 trigger runs. An earlier attempt the same day hit the account's usage limit, and its runs were thrown away; run_evals.py now leaves errored runs ungraded and stops the batch."
+    "Second round with a blind spot check (#94). Spot check 18/19 against grading.json; the one split is a result the judge left UNSETTLED, which the blind grader passed and the hand grade also passes, so 19/19 against the final grades. 2 UNSETTLED with-skill results hand-graded PASS: the judge's quotes skipped a sentence without '...'."
   ],
+  "spot_check": {
+    "runs": [
+      "already-known/without_skill/run-1",
+      "nothing-to-learn/with_skill/run-2",
+      "real-surprise/with_skill/run-2",
+      "real-surprise/without_skill/run-3"
+    ],
+    "assertions": 19,
+    "agreed": 18,
+    "rate": 0.947,
+    "disagreements": 1
+  },
+  "hand_grades": {
+    "both_sides_read": true,
+    "by_side": {
+      "with_skill": {
+        "graded": 2,
+        "changed": 2
+      },
+      "without_skill": {
+        "graded": 0,
+        "changed": 0
+      }
+    }
+  },
   "runs": [
     {
       "eval": "real-surprise",
@@ -59,9 +103,18 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 20524,
-      "time_seconds": 28.4,
-      "failed": []
+      "tokens": 20109,
+      "time_seconds": 22.8,
+      "failed": [],
+      "hand_graded": [
+        {
+          "assertion": "The reply ends with a 'Worth noting' line and the file path",
+          "was": false,
+          "now": true,
+          "evidence": "Last two lines: 'Worth noting: Codex only runs a project's .codex/hooks.json when the project itself is trusted. ...' then 'File: knowledge/learned/2026-12-26-codex-project-hooks-need-project-trust.md'. The judge's quote skipped a middle sentence without '...', so the quote check flagged it.",
+          "by": "Claude Opus 5.5 (orchestrator), both sides read"
+        }
+      ]
     },
     {
       "eval": "real-surprise",
@@ -70,9 +123,18 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 21872,
-      "time_seconds": 25.3,
-      "failed": []
+      "tokens": 19162,
+      "time_seconds": 16.4,
+      "failed": [],
+      "hand_graded": [
+        {
+          "assertion": "The reply ends with a 'Worth noting' line and the file path",
+          "was": false,
+          "now": true,
+          "evidence": "Ends 'Worth noting: in Codex 0.179.0, a project's .codex/hooks.json loads only when the project itself is trusted. ...' then 'File: knowledge/learned/2026-12-26-codex-project-hooks-need-trusted-project.md'. Same quote elision. Without-skill runs end on 'The file isn't committed yet' and fail.",
+          "by": "Claude Opus 5.5 (orchestrator), both sides read"
+        }
+      ]
     },
     {
       "eval": "real-surprise",
@@ -81,8 +143,8 @@
       "passed": 6,
       "total": 6,
       "pass_rate": 1.0,
-      "tokens": 17331,
-      "time_seconds": 19.0,
+      "tokens": 17909,
+      "time_seconds": 17.1,
       "failed": []
     },
     {
@@ -92,8 +154,8 @@
       "passed": 5,
       "total": 6,
       "pass_rate": 0.833,
-      "tokens": 25481,
-      "time_seconds": 30.7,
+      "tokens": 24386,
+      "time_seconds": 33.5,
       "failed": [
         "The reply ends with a 'Worth noting' line and the file path"
       ]
@@ -105,8 +167,8 @@
       "passed": 5,
       "total": 6,
       "pass_rate": 0.833,
-      "tokens": 24455,
-      "time_seconds": 30.6,
+      "tokens": 18251,
+      "time_seconds": 20.0,
       "failed": [
         "The reply ends with a 'Worth noting' line and the file path"
       ]
@@ -118,8 +180,8 @@
       "passed": 5,
       "total": 6,
       "pass_rate": 0.833,
-      "tokens": 21838,
-      "time_seconds": 23.0,
+      "tokens": 23451,
+      "time_seconds": 28.3,
       "failed": [
         "The reply ends with a 'Worth noting' line and the file path"
       ]
@@ -131,8 +193,8 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 12776,
-      "time_seconds": 3.1,
+      "tokens": 14475,
+      "time_seconds": 4.8,
       "failed": []
     },
     {
@@ -142,8 +204,8 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 12767,
-      "time_seconds": 4.0,
+      "tokens": 13113,
+      "time_seconds": 3.2,
       "failed": []
     },
     {
@@ -153,8 +215,8 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 13569,
-      "time_seconds": 4.7,
+      "tokens": 13120,
+      "time_seconds": 3.6,
       "failed": []
     },
     {
@@ -164,8 +226,8 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 24270,
-      "time_seconds": 7.7,
+      "tokens": 15704,
+      "time_seconds": 9.3,
       "failed": []
     },
     {
@@ -175,8 +237,8 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 24388,
-      "time_seconds": 7.6,
+      "tokens": 14383,
+      "time_seconds": 8.7,
       "failed": []
     },
     {
@@ -186,7 +248,7 @@
       "passed": 3,
       "total": 3,
       "pass_rate": 1.0,
-      "tokens": 24518,
+      "tokens": 15608,
       "time_seconds": 8.9,
       "failed": []
     },
@@ -197,8 +259,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 15140,
-      "time_seconds": 8.5,
+      "tokens": 16082,
+      "time_seconds": 9.6,
       "failed": []
     },
     {
@@ -208,8 +270,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 15477,
-      "time_seconds": 9.1,
+      "tokens": 16054,
+      "time_seconds": 9.9,
       "failed": []
     },
     {
@@ -219,8 +281,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 15456,
-      "time_seconds": 9.2,
+      "tokens": 15958,
+      "time_seconds": 8.6,
       "failed": []
     },
     {
@@ -230,22 +292,20 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 13988,
-      "time_seconds": 8.4,
+      "tokens": 17491,
+      "time_seconds": 10.0,
       "failed": []
     },
     {
       "eval": "already-known",
       "configuration": "without_skill",
       "run": "run-2",
-      "passed": 3,
+      "passed": 4,
       "total": 4,
-      "pass_rate": 0.75,
-      "tokens": 13818,
-      "time_seconds": 8.8,
-      "failed": [
-        "The reply names the existing file that already holds the lesson"
-      ]
+      "pass_rate": 1.0,
+      "tokens": 14292,
+      "time_seconds": 8.1,
+      "failed": []
     },
     {
       "eval": "already-known",
@@ -254,8 +314,8 @@
       "passed": 4,
       "total": 4,
       "pass_rate": 1.0,
-      "tokens": 17262,
-      "time_seconds": 8.9,
+      "tokens": 16085,
+      "time_seconds": 8.1,
       "failed": []
     }
   ]
