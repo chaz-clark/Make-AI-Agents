@@ -185,6 +185,15 @@ class EndToEnd(Base):
         with mock.patch.object(run_evals.subprocess, "run", side_effect=AssertionError("ran an agent")):
             code, out = self.main("--grader", str(g), "--runs", "2", "--grade-only")
         self.assertEqual(out.count("0/2"), 4)
+        report = (self.out / "report.md").read_text()
+        flips = re.findall(r"(?m)^- c1/\w+/run-\d: (\w+) -> (\w+): (\w+)$", report)
+        self.assertTrue(flips and all(f[:2] == ("pass", "fail") for f in flips), report)
+        self.assertIn(f"## Changed by regrading ({len(flips)};", report)
+        self.assertIn(f"changed by regrading: {len(flips)}", out)
+        with mock.patch.object(run_evals.subprocess, "run", side_effect=AssertionError("ran an agent")):
+            code, out = self.main("--grader", str(g), "--runs", "2", "--grade-only")
+        self.assertIn("changed by regrading: 0", out)
+        self.assertIn("## Changed by regrading (0;", (self.out / "report.md").read_text())
 
     def test_triggers_go_by_majority(self):
         fake, calls = fake_claude(lambda cmd, plugin: cmd[2] == "q yes" or len(calls) % 3 == 0)
