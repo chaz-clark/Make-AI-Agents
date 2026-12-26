@@ -14,6 +14,9 @@ doubtful results on BOTH sides before overriding any, and say so with --both-sid
 own statement; nothing checks it). A result whose evidence starts with UNSETTLED (judge.py
 couldn't decide) is refused until a hand grade covers it.
 
+Spot check: --spot-check <packet>/spot_check.json from spot_check.py (a blind regrade of a few
+random runs). Agreement is recorded; below 95% each disagreement needs a hand grade first.
+
 Trigger results: --trigger-correct/--trigger-total/--trigger-method from a trigger run, or
 --reuse-triggers to keep the ones already in --out. Reuse is allowed only when what triggering
 depends on is unchanged: the skill's name and description and evals/trigger_queries.json
@@ -181,6 +184,7 @@ def collect(runs_dir: Path, cases: dict[str, list[str]], hand: dict | None = Non
 
 
 ROLES = ("discriminating", "regression")
+SPOT_BAR = 0.95  # a blind spot check agreeing less than this holds the round until each disagreement is hand-graded
 MIN_GAP = 0.10  # a discriminating case whose with-vs-without gap is smaller looks like a regression guard
 
 
@@ -239,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="keep the trigger results already in --out (allowed only if the description and trigger queries are unchanged)")
     ap.add_argument("--note", action="append", default=[])
     ap.add_argument("--hand-grades", type=Path, help="a JSON list of hand grades (format above)")
+    ap.add_argument("--spot-check", type=Path, help="spot_check.json from spot_check.py compare (a blind regrade of a few runs)")
     ap.add_argument("--both-sides-read", action="store_true",
                     help="you read the doubtful results on both sides before hand-grading any")
     a = ap.parse_args(argv)
@@ -268,6 +273,16 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as e:
             sys.exit(f"error: nothing written\n  {e}")
     runs, problems = collect(a.runs, cases, hand)
+    spot = None
+    if a.spot_check:
+        try:
+            spot = json.loads(a.spot_check.read_text(encoding="utf-8"))
+            rate, off = float(spot["rate"]), spot["disagreements"]
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            sys.exit(f"error: nothing written\n  cannot read the spot check {a.spot_check}: {e}")
+        if rate < SPOT_BAR and (open_ := [d for d in off if (d["run"], d["assertion"]) not in hand]):
+            problems.append(f"the blind spot check agreed on {rate:.1%} (bar {SPOT_BAR:.0%}); hand-grade each disagreement first: "
+                            + "; ".join(f"{d['run']}: {d['assertion'][:60]}" for d in open_))
     if problems:
         sys.exit("error: nothing written\n  " + "\n  ".join(problems))
     summary = summarize(runs, load_roles(a.skill))
@@ -277,6 +292,8 @@ def main(argv: list[str] | None = None) -> int:
         "date": datetime.date.today().isoformat(), "model": a.model, "run_summary": summary,
         "trigger": trigger,
         "notes": a.note,
+        **({"spot_check": {k: spot[k] for k in ("runs", "assertions", "agreed", "rate")} | {"disagreements": len(spot["disagreements"])}}
+           if spot else {}),
         **({"hand_grades": {"both_sides_read": True, "by_side": {c: {
             "graded": sum(len(r.get("hand_graded", [])) for r in runs if r["configuration"] == c),
             "changed": sum(h["was"] != h["now"] for r in runs if r["configuration"] == c for h in r.get("hand_graded", []))}
@@ -284,6 +301,10 @@ def main(argv: list[str] | None = None) -> int:
         "runs": runs,
     }, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
+    if spot:
+        print(f"spot check: {spot['agreed']} of {spot['assertions']} agree ({float(spot['rate']):.1%})")
+    elif not a.spot_check:
+        print("warning: no blind spot check (spot_check.py); the grades are the grader's alone", file=sys.stderr)
     for w in role_warnings(summary):
         print(f"warning: {w}", file=sys.stderr)
     return 0
