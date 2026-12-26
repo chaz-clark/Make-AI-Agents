@@ -325,16 +325,27 @@ class Judge(unittest.TestCase):
         self.assertIn(self.reply, seen[0])
         self.assertNotIn("skill", seen[0].replace(self.reply, "").lower())
 
-    def test_judge_many_grades_in_one_call_with_real_quotes(self):
+    def test_judge_many_grades_in_one_call_per_pass_with_real_quotes(self):
         seen = []
         answer = json.dumps([self.item(1, True, "should be a git hook"), self.item(2, False, "")])
         results = judge.judge_many(["says hook", "says MCP"], self.reply, lambda p: seen.append(p) or answer)
-        self.assertEqual(len(seen), 1)
+        self.assertEqual(len(seen), judge.TIMES, "one call per pass, every assertion in each")
         self.assertEqual([r["passed"] for r in results], [True, False])
         self.assertEqual(results[0]["evidence"], "Model judge: 'should be a git hook'")
         self.assertEqual(results[1]["evidence"], "Model judge: nothing in the reply bears on it")
         self.assertIn('"n": 1', seen[0])
         self.assertIn('"n": 2', seen[0])
+
+    def test_judge_many_unsettles_an_assertion_its_passes_disagree_on(self):
+        agree, differ = self.item(1, True, "should be a git hook"), self.item(2, True, "should be a git hook")
+        answers = iter([json.dumps([agree, differ]), json.dumps([agree, self.item(2, False, "")])])
+        results = judge.judge_many(["first", "second"], self.reply, lambda p: next(answers))
+        self.assertTrue(results[0]["passed"])
+        self.assertFalse(results[1]["passed"])
+        self.assertIn("disagreed with itself", results[1]["evidence"])
+        self.assertTrue(results[1]["evidence"].startswith("UNSETTLED"))
+        one = iter([json.dumps([self.item(1, False, "")])])
+        self.assertFalse(judge.judge_many(["first"], self.reply, lambda p: next(one), times=1)[0]["passed"])
 
     def test_judge_many_unsettles_only_the_item_with_a_made_up_quote(self):
         answer = json.dumps([self.item(1, True, "should be a git hook"), self.item(2, True, "invented quote")])
