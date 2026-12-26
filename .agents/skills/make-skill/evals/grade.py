@@ -67,6 +67,11 @@ def opened_docs(run, repo, words, skill=None):
             if skill and c["name"] == "Read" and (f"skills/{skill}/references/" in path or path.endswith(f"skills/{skill}/SKILL.md")):
                 hits.append(f"read skills/{skill}/" + ("references/" if "/references/" in path else "SKILL.md"))
                 continue
+            # A shell read (cat, sed, head...) of the same files counts too.
+            cmd = str(i.get("command", ""))
+            if skill and c["name"] == "Bash" and re.search(rf"\b(cat|sed|head|tail|less|more|bat)\b[^|;&]*skills/{re.escape(skill)}/(SKILL\.md|references/)", cmd):
+                hits.append(f"read skills/{skill}/ (shell)")
+                continue
             if c["name"] == "WebFetch":
                 url = str(i.get("url", "")).lower()
                 if any(o in url for o in OFFICIAL) and any(w in url.split("://", 1)[-1].split("/", 1)[-1] for w in words):

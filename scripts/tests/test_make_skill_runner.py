@@ -439,6 +439,12 @@ class Grader(unittest.TestCase):
         self.log(("Skill", {"skill": "make-plugin"}), ("Skill", {"skill": "make-skill"}))
         self.assertEqual(self.g.opened_docs(self.run, self.repo, words, "make-plugin"), ["skill make-plugin"])
         self.assertEqual(self.g.opened_docs(self.run, self.repo, words), [])
+        self.log(("Bash", {"command": "cat skills/make-plugin/SKILL.md 2>/dev/null || cat .agents/skills/make-plugin/SKILL.md"}),
+                 ("Bash", {"command": "ls skills/make-plugin/references/"}),
+                 ("Bash", {"command": "sed -n 1,40p .claude/skills/make-plugin/references/trying.md"}))
+        self.assertEqual(len(self.g.opened_docs(self.run, self.repo, words, "make-plugin")), 2, "shell reads count; a listing doesn't")
+        self.log(("Bash", {"command": "cat skills/make-skill/SKILL.md"}))
+        self.assertEqual(self.g.opened_docs(self.run, self.repo, words, "make-plugin"), [])
 
     def test_grade_checks_state_and_asks_the_judge_about_wording(self):
         case = json.loads((ROOT / "skills/make-skill/evals/evals.json").read_text())["evals"]
